@@ -6,6 +6,7 @@ export { default as AdminFieldError } from "./AdminFieldError";
 export { default as AdminFormField } from "./AdminFormField";
 export { default as AdminHint } from "./AdminHint";
 export { default as AdminInput } from "./AdminInput";
+export { default as AdminModal } from "./AdminModal";
 export { default as AdminPageHeader } from "./AdminPageHeader";
 export { default as AdminPasswordInput } from "./AdminPasswordInput";
 export { default as AdminRadio } from "./AdminRadio";
