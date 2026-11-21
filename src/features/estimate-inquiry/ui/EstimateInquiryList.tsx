@@ -73,8 +73,8 @@ export default function EstimateInquiryList() {
     <div>
       <div className="mb-3 flex items-end justify-between gap-4">
         <div>
-          <h1 className="mb-1.5 text-[22px] font-bold">견적 문의</h1>
-          <p className="text-sm leading-relaxed text-[#666]">
+          <h1 className="mb-1.5 text-[22px] leading-[normal] font-bold">견적 문의</h1>
+          <p className="text-sm leading-[1.6] text-[#666]">
             매장 정보를 보내 주시면 담당자가 현장을 확인하고 견적서를 보내 드립니다.
           </p>
         </div>
@@ -103,7 +103,7 @@ function Row({ row, onOpen }: RowProps) {
         <Link
           href={`/support/estimate/${row.id}`}
           onClick={(event) => event.stopPropagation()}
-          className="block"
+          className="block leading-[normal]"
         >
           {row.storeName ? (
             <b className="block font-semibold">{row.storeName}</b>

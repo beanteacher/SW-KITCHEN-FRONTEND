@@ -22,7 +22,7 @@ export default function SupportShell({ children }: { children: ReactNode }) {
         aria-label="고객센터"
         className="flex gap-4 overflow-x-auto lg:sticky lg:top-4 lg:block lg:self-start"
       >
-        <b className="hidden pt-1 pb-2.5 text-xl font-bold lg:block">고객센터</b>
+        <b className="hidden pt-1 pb-2.5 text-xl leading-[normal] font-bold lg:block">고객센터</b>
         {MENU.map((item, index) =>
           item.href ? (
             <Link
@@ -30,7 +30,7 @@ export default function SupportShell({ children }: { children: ReactNode }) {
               href={item.href}
               aria-current={pathname.startsWith(item.href) ? "page" : undefined}
               className={cn(
-                "block py-3 text-[15px] whitespace-nowrap text-[#555] aria-[current=page]:font-bold aria-[current=page]:text-black",
+                "block py-3 text-[15px] leading-[normal] whitespace-nowrap text-[#555] aria-[current=page]:font-bold aria-[current=page]:text-black",
                 index > 0 && "lg:border-t lg:border-[#f0f0f0]",
               )}
             >
@@ -40,7 +40,7 @@ export default function SupportShell({ children }: { children: ReactNode }) {
             <span
               key={item.label}
               className={cn(
-                "block py-3 text-[15px] whitespace-nowrap text-[#c4c4c4]",
+                "block py-3 text-[15px] leading-[normal] whitespace-nowrap text-[#c4c4c4]",
                 index > 0 && "lg:border-t lg:border-[#f0f0f0]",
               )}
             >
