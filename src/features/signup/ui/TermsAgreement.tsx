@@ -64,6 +64,7 @@ export default function TermsAgreement({ value, onChange }: Props) {
         <li>만 14세 미만은 가입할 수 없습니다. 다음 단계의 본인확인으로 확인합니다.</li>
       </ul>
       <Dialog
+        variant="store"
         open={detail !== null}
         onClose={() => setDetail(null)}
         title={detail ?? ""}

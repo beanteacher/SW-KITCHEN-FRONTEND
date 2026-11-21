@@ -73,6 +73,7 @@ export default function WithdrawDialog({
 
   return (
     <Dialog
+      variant="store"
       open={open}
       onClose={close}
       title="회원 탈퇴"

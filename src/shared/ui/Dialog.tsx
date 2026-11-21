@@ -8,12 +8,39 @@ interface Props {
   onClose: () => void;
   title: string;
   titleClassName?: string;
+  // store 는 쇼핑몰 화면(넓고 둥글게), admin 은 관리자 화면(좁고 각지게)
+  variant?: "store" | "admin";
   children?: ReactNode;
   actions: ReactNode;
 }
 
+const VARIANT = {
+  store: {
+    dialog:
+      "w-[min(420px,calc(100vw-32px))] rounded-md px-6 pt-[26px] pb-[22px] text-sm backdrop:bg-black/45",
+    title: "mb-2.5 text-lg font-bold",
+    body: "leading-[1.6] text-[#555]",
+    actions: "mt-[22px]",
+  },
+  admin: {
+    dialog: "w-[380px] rounded-[2px] p-6 text-[13px] backdrop:bg-black/50",
+    title: "mb-3 text-base font-bold",
+    body: "mb-5 leading-relaxed text-gray-600",
+    actions: "",
+  },
+};
+
 // 브라우저 기본 <dialog> 를 써서 포커스 가두기, Esc 닫기, 닫은 뒤 원래 버튼으로 포커스 돌려주기를 맡긴다
-export default function Dialog({ open, onClose, title, titleClassName, children, actions }: Props) {
+export default function Dialog({
+  open,
+  onClose,
+  title,
+  titleClassName,
+  variant = "admin",
+  children,
+  actions,
+}: Props) {
+  const style = VARIANT[variant];
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -39,13 +66,13 @@ export default function Dialog({ open, onClose, title, titleClassName, children,
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[380px] rounded-[2px] p-6 text-[13px] text-ink backdrop:bg-black/50"
+      className={cn("m-auto text-ink", style.dialog)}
     >
-      <h2 id={titleId} className={cn("mb-3 text-base font-bold", titleClassName)}>
+      <h2 id={titleId} className={cn(style.title, titleClassName)}>
         {title}
       </h2>
-      {children && <div className="mb-5 leading-relaxed text-gray-600">{children}</div>}
-      <div className="flex justify-end gap-2">{actions}</div>
+      {children && <div className={style.body}>{children}</div>}
+      <div className={cn("flex justify-end gap-2", style.actions)}>{actions}</div>
     </dialog>
   );
 }

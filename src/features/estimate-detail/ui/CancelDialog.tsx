@@ -23,6 +23,7 @@ export default function CancelDialog({ open, onClose, estimateId, name, holdsSto
 
   return (
     <Dialog
+      variant="store"
       open={open}
       onClose={close}
       title="견적을 취소할까요?"
