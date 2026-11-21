@@ -98,3 +98,59 @@ export interface AdminItem {
   salePrice: number | null;
   visibleQty: number | null;
 }
+
+// 고객 견적 문의 목록 한 줄. 견적 수정일은 견적서를 다시 완료했을 때만 있다
+export interface Summary {
+  id: number;
+  storeName: string | null;
+  customerName: string;
+  businessType: BusinessType;
+  regionSido: string;
+  regionSigungu: string | null;
+  status: Status;
+  createdAt: string;
+  revisedAt: string | null;
+}
+
+// 고객 견적 상세. 견적서는 견적 완료 뒤에만 있다
+export interface Detail {
+  id: number;
+  status: Status;
+  version: number;
+  createdAt: string;
+  request: Sheet;
+  estimate: Estimate | null;
+}
+
+// 고객용 견적서. 상품 코드·옵션 번호는 없다
+export interface Estimate {
+  storeArea: number;
+  kitchenArea: number;
+  gasType: GasType;
+  powerType: PowerType | null;
+  address: string;
+  addressDetail: string;
+  deliveryDate: string | null;
+  staffComment: string | null;
+  staffName: string | null;
+  totalAmount: number;
+  quotedAt: string;
+  revisedAt: string | null;
+  hasCustomItem: boolean;
+  items: Item[];
+}
+
+export interface Item {
+  lineNo: number;
+  itemType: ItemType;
+  itemName: string;
+  spec: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+}
+
+export interface PageParams {
+  page?: number;
+  size?: number;
+}

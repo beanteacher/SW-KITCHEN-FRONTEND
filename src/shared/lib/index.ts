@@ -12,4 +12,5 @@ export { getPageWindow } from "./pagination";
 export { toast, useToastStore, type ToastKind } from "./toast";
 export { useListbox } from "./useListbox";
 export { useOnLeave } from "./useOnLeave";
+export { useRedirectWhenNotCustomer } from "./useRedirectWhenNotCustomer";
 export { loadPortOne, requestIdentityVerification } from "./portone";

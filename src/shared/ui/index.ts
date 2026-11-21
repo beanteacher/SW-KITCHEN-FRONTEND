@@ -14,6 +14,7 @@ export { default as Select, type SelectOption } from "./Select";
 export { default as StandalonePage, standaloneButtonClass } from "./StandalonePage";
 export { default as StandaloneHeading } from "./StandaloneHeading";
 export { default as StandaloneResult } from "./StandaloneResult";
+export { storeButtonClass } from "./StoreButton";
 export {
   StoreField,
   StoreFieldMessage,
