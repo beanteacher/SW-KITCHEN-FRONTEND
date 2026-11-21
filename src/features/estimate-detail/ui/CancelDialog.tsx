@@ -1,6 +1,6 @@
 "use client";
 
-import { toast } from "@/shared/lib";
+import { cn, toast } from "@/shared/lib";
 import { Dialog, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
 import { useCancelEstimate } from "../model/useCancelEstimate";
 
@@ -31,7 +31,7 @@ export default function CancelDialog({ open, onClose, estimateId, name, holdsSto
           <button
             type="button"
             onClick={close}
-            className={storeButtonClass({ variant: "line", size: "sm" })}
+            className={cn(storeButtonClass({ variant: "line", size: "sm" }), "px-6")}
           >
             닫기
           </button>
@@ -46,7 +46,7 @@ export default function CancelDialog({ open, onClose, estimateId, name, holdsSto
                 },
               })
             }
-            className={storeButtonClass({ variant: "danger", size: "sm" })}
+            className={cn(storeButtonClass({ variant: "danger", size: "sm" }), "px-6")}
           >
             견적 취소
           </button>
