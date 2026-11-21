@@ -1,5 +1,12 @@
 export { cn } from "./cn";
-export { formatDate, formatNumber, formatPhone, formatPrice, formatStoreDate } from "./format";
+export {
+  formatDate,
+  formatNumber,
+  formatPhone,
+  formatPrice,
+  formatStoreDate,
+  formatStoreTime,
+} from "./format";
 export { applyServerFieldErrors, toFormFieldPath } from "./formErrors";
 export { getPageWindow } from "./pagination";
 export { toast, useToastStore, type ToastKind } from "./toast";

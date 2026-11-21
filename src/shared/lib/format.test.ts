@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatPhone, formatPrice, formatStoreDate } from "./format";
+import { formatDate, formatPhone, formatPrice, formatStoreDate, formatStoreTime } from "./format";
 
 describe("가격 표시", () => {
   it("세 자리마다 쉼표를 찍고 원을 붙인다", () => {
@@ -18,6 +18,11 @@ describe("날짜 표시", () => {
   it("고객 화면은 점으로 나눈다", () => {
     expect(formatStoreDate("2026-11-20T14:22:00+09:00")).toBe("2026.11.20");
     expect(formatStoreDate("2026-11-20T16:00:00Z")).toBe("2026.11.21");
+  });
+
+  it("고객 화면 시각은 한국 시각으로 초까지, 자정은 00 시다", () => {
+    expect(formatStoreTime("2026-11-20T15:00:07.123456+09:00")).toBe("15:00:07");
+    expect(formatStoreTime("2026-11-20T15:00:00Z")).toBe("00:00:00");
   });
 });
 

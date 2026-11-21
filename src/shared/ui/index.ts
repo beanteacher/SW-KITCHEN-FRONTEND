@@ -22,4 +22,5 @@ export {
   StoreReadonlyInput,
 } from "./StoreField";
 export { default as StatusView } from "./StatusView";
+export { default as StepProgress, type Step } from "./StepProgress";
 export { default as Toaster } from "./Toaster";
