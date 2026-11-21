@@ -24,7 +24,7 @@ export default function StepProgress({ steps, current, color, stoppedNote }: Pro
     <div>
       <ol
         aria-label="진행 단계"
-        className="flex"
+        className="flex leading-[normal]"
         style={{ "--step-color": color } as React.CSSProperties}
       >
         {steps.map((step, index) => {

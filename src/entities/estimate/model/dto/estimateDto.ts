@@ -118,6 +118,12 @@ export interface Detail {
   status: Status;
   version: number;
   createdAt: string;
+  // 진행 단계마다 들어간 일시. 견적 완료 일시는 estimate.quotedAt
+  assignedAt: string | null;
+  canceledAt: string | null;
+  // 가게 이름이 없을 때 견적서 "○○ 귀하"에 쓴다
+  customerName: string;
+  staffName: string | null;
   request: Sheet;
   estimate: Estimate | null;
 }

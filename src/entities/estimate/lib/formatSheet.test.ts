@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatArea, formatFileSize, formatFloor, formatRegion, isPdf } from "./formatSheet";
+import {
+  formatArea,
+  formatFileSize,
+  formatFloor,
+  formatRegion,
+  formatSheetDate,
+  isPdf,
+} from "./formatSheet";
 
 describe("요청서 값 표시", () => {
   it("층은 지하·지상을 붙인다", () => {
@@ -25,5 +32,10 @@ describe("요청서 값 표시", () => {
   it("PDF 는 이름 끝으로 고른다", () => {
     expect(isPdf("평면도.PDF")).toBe(true);
     expect(isPdf("주방 사진.jpg")).toBe(false);
+  });
+
+  it("견적서 날짜는 한국 시각으로 년·월·일", () => {
+    expect(formatSheetDate("2026-11-24T18:00:00+09:00")).toBe("2026년 11월 24일");
+    expect(formatSheetDate("2026-12-10")).toBe("2026년 12월 10일");
   });
 });

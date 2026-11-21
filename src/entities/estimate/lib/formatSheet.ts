@@ -22,3 +22,11 @@ export function formatFileSize(bytes: number) {
 export function isPdf(fileName: string) {
   return fileName.toLowerCase().endsWith(".pdf");
 }
+
+// 견적서 날짜 "2026-11-24T18:00:00+09:00" 또는 "2026-12-10" → "2026년 11월 24일" (한국 시각)
+export function formatSheetDate(value: string) {
+  const [year, month, day] = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" })
+    .format(new Date(value))
+    .split("-");
+  return `${year}년 ${Number(month)}월 ${Number(day)}일`;
+}

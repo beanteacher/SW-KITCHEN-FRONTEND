@@ -50,7 +50,8 @@ export default function SupportShell({ children }: { children: ReactNode }) {
           ),
         )}
       </nav>
-      <div className="min-w-0 pt-6">{children}</div>
+      {/* 고객센터 화면은 브라우저 기본 줄 높이를 쓴다 */}
+      <div className="min-w-0 pt-6 leading-[normal]">{children}</div>
     </div>
   );
 }

@@ -1,0 +1,136 @@
+import { COMPANY } from "@/shared/config";
+import { formatNumber } from "@/shared/lib";
+import { formatKoreanAmount } from "../lib/formatKoreanAmount";
+import { formatSheetDate } from "../lib/formatSheet";
+import type { EstimateDto } from "../model/dto/estimateDto";
+
+// 품명 뒤 회색으로 붙인다. 신제품은 붙이지 않는다
+const ITEM_SUFFIX: Record<EstimateDto.ItemType, string> = {
+  NEW: "",
+  STOCK: "(재고품)",
+  USED: "(중고품)",
+  CUSTOM: "(주문제작)",
+};
+
+interface Props {
+  estimate: EstimateDto.Estimate;
+  // "○○ 귀하"
+  recipient: string;
+}
+
+// 고객 견적서: 사내 견적·납품서 종이 모양을 화면 폭에 맞춘다. 인쇄도 같은 내용이다
+export default function EstimateSheet({ estimate, recipient }: Props) {
+  const customItems = estimate.items
+    .filter((item) => item.itemType === "CUSTOM")
+    .map((item) => item.itemName);
+  const cell = "h-[38px] border border-[#222] px-2";
+
+  return (
+    <div className="rounded-[4px] border border-[#d0d0d0] bg-white px-7 pt-7 pb-[22px]">
+      <div className="grid grid-cols-2 gap-7">
+        <div className="text-sm">
+          <SheetLine label="견적일" value={formatSheetDate(estimate.quotedAt)} />
+          {estimate.deliveryDate && (
+            <SheetLine label="납품일" value={formatSheetDate(estimate.deliveryDate)} />
+          )}
+          {estimate.revisedAt && (
+            <SheetLine label="견적 수정일" value={formatSheetDate(estimate.revisedAt)} />
+          )}
+          <p className="mt-3 flex justify-center border-b border-[#222] pb-1.5 text-lg font-bold">
+            {recipient}
+            <span className="ml-6">귀하</span>
+          </p>
+        </div>
+        <div className="relative text-[13px] leading-[1.8] text-[#333]">
+          <div className="text-xl font-extrabold tracking-[6px] text-[#111]">{COMPANY.name}</div>
+          <div>
+            {COMPANY.business} · 대표 {COMPANY.ceo}
+          </div>
+          <div>TEL {COMPANY.phone}</div>
+          <div
+            aria-hidden
+            className="absolute top-1 right-0 grid size-14 -rotate-8 place-items-center rounded-full border-2 border-danger text-center text-[10px] leading-[1.1] font-extrabold text-danger opacity-85"
+          >
+            {COMPANY.name.slice(0, 2)}
+            <br />
+            {COMPANY.name.slice(2, 4)}
+            <br />
+            {COMPANY.name.slice(4)}
+          </div>
+        </div>
+      </div>
+      <table className="mt-[18px] w-full border-2 border-[#222] text-sm">
+        <tbody>
+          <tr>
+            <th className={`${cell} w-[110px] bg-[#fafafa] text-left font-semibold`}>합계금액</th>
+            <td className={`${cell} text-[15px] font-bold`}>
+              {formatKoreanAmount(estimate.totalAmount)} (₩{formatNumber(estimate.totalAmount)})
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table className="mt-[18px] w-full border-2 border-[#222] text-sm tabular-nums">
+        <thead className="bg-[#fafafa]">
+          <tr>
+            <th className={`${cell} w-11 font-semibold`}>No.</th>
+            <th className={`${cell} font-semibold`}>품명</th>
+            <th className={`${cell} w-[140px] font-semibold`}>규격</th>
+            <th className={`${cell} w-14 font-semibold`}>수량</th>
+            <th className={`${cell} w-[110px] font-semibold`}>단가</th>
+            <th className={`${cell} w-[120px] font-semibold`}>금액</th>
+          </tr>
+        </thead>
+        <tbody>
+          {estimate.items.map((item) => (
+            <tr key={item.lineNo}>
+              <td className={`${cell} text-center`}>{item.lineNo}</td>
+              <td className={cell}>
+                {item.itemName}{" "}
+                {ITEM_SUFFIX[item.itemType] && (
+                  <small className="text-[#666]">{ITEM_SUFFIX[item.itemType]}</small>
+                )}
+              </td>
+              <td className={`${cell} text-center`}>{item.spec}</td>
+              <td className={`${cell} text-center`}>{item.quantity}</td>
+              <td className={`${cell} text-right`}>{formatNumber(item.unitPrice)}</td>
+              <td className={`${cell} text-right`}>{formatNumber(item.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colSpan={4} className={`${cell} bg-[#fafafa] text-left font-semibold`}>
+              합　계 <small className="ml-1.5 font-normal text-[#666]">배송·설치 포함</small>
+            </th>
+            <td colSpan={2} className={`${cell} text-right text-[15px] font-bold`}>
+              ₩{formatNumber(estimate.totalAmount)}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      {estimate.staffComment && (
+        <div className="mt-3.5 border border-[#222] px-3.5 py-3 text-sm leading-[1.7] whitespace-pre-wrap">
+          <b className="block text-[13px]">담당자 의견</b>
+          {estimate.staffComment}
+        </div>
+      )}
+      {estimate.hasCustomItem && (
+        <p className="mt-2.5 text-[13px] font-semibold text-[#333]">
+          ※ 주문제작품({customItems.join(", ")})은 제작 착수 후 취소·반품·환불되지 않습니다.
+        </p>
+      )}
+      {estimate.staffName && (
+        <p className="mt-1.5 text-right text-[13px] text-[#555]">담당자 {estimate.staffName}</p>
+      )}
+    </div>
+  );
+}
+
+function SheetLine({ label, value }: { label: string; value: string }) {
+  return (
+    <p className="mb-2 flex gap-6 border-b border-[#222] pb-1.5">
+      <b className="w-14 font-medium whitespace-nowrap">{label}</b>
+      {value}
+    </p>
+  );
+}
