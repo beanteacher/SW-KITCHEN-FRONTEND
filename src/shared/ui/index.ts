@@ -2,6 +2,7 @@
 export { default as AlertDialog } from "./AlertDialog";
 export { default as BackButton } from "./BackButton";
 export { default as Button, buttonClass } from "./Button";
+export { default as DatePicker } from "./DatePicker";
 export { default as Dialog } from "./Dialog";
 export { default as ErrorScreen, errorButtonClass } from "./ErrorScreen";
 export { default as ErrorView } from "./ErrorView";

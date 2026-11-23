@@ -23,6 +23,8 @@ export type ItemType = "NEW" | "STOCK" | "USED" | "CUSTOM";
 // 일시는 서버가 +09:00 을 붙여 준다 (예: 2026-11-20T15:00:00+09:00)
 export interface File {
   id: number;
+  // 요청서 수정 때 남길 첨부를 돌려보내는 데 쓴다
+  key: string;
   originalName: string;
   sizeBytes: number;
 }
@@ -161,4 +163,28 @@ export interface Item {
 export interface PageParams {
   page?: number;
   size?: number;
+}
+
+// 요청·요청서 수정 본문 (요청은 customAgreement, 수정은 version 을 더한다). 첨부는 먼저 올려 받은 키
+export interface SaveBody {
+  businessType: BusinessType;
+  storeState: StoreState;
+  storeName: string | null;
+  openDate: string | null;
+  mainMenu: string | null;
+  zipCode: string;
+  address: string;
+  addressDetail: string;
+  regionSido: string;
+  regionSigungu: string | null;
+  floor: string;
+  hasElevator: boolean;
+  needsDemolition: boolean | null;
+  storeArea: number;
+  kitchenArea: number;
+  gasType: GasType;
+  powerType: PowerType | null;
+  requirement: string;
+  contactTime: string | null;
+  files: { key: string; originalName: string }[];
 }
