@@ -148,7 +148,7 @@ export default function StaffManager({ myId }: Props) {
                     </AdminButton>
                   ) : (
                     <AdminButton
-                      variant="danger"
+                      variant="dangerOutline"
                       size="compact"
                       onClick={() => setSuspendTarget(staff)}
                     >

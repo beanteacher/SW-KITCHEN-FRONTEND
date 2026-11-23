@@ -77,7 +77,7 @@ export default function ProductListPanel({
         <div className="mb-2 flex items-end justify-between">
           <p>{renderCount(totalElements)}</p>
           <AdminButton
-            variant="danger"
+            variant="dangerOutline"
             size="compact"
             disabled={picked.size === 0 || isDeleting}
             onClick={handleDelete}
