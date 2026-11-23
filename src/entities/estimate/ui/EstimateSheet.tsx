@@ -1,5 +1,5 @@
 import { COMPANY } from "@/shared/config";
-import { formatNumber } from "@/shared/lib";
+import { formatNumber, formatPhone } from "@/shared/lib";
 import { formatKoreanAmount } from "../lib/formatKoreanAmount";
 import { formatSheetDate } from "../lib/formatSheet";
 import type { EstimateDto } from "../model/dto/estimateDto";
@@ -16,10 +16,12 @@ interface Props {
   estimate: EstimateDto.Estimate;
   // "○○ 귀하"
   recipient: string;
+  // 담당자 연락처. 없으면 이름만 보인다
+  staffPhone: string | null;
 }
 
 // 고객 견적서: 사내 견적·납품서 종이 모양을 화면 폭에 맞춘다. 인쇄도 같은 내용이다
-export default function EstimateSheet({ estimate, recipient }: Props) {
+export default function EstimateSheet({ estimate, recipient, staffPhone }: Props) {
   const customItems = estimate.items
     .filter((item) => item.itemType === "CUSTOM")
     .map((item) => item.itemName);
@@ -120,7 +122,10 @@ export default function EstimateSheet({ estimate, recipient }: Props) {
         </p>
       )}
       {estimate.staffName && (
-        <p className="mt-1.5 text-right text-[13px] text-[#555]">담당자 {estimate.staffName}</p>
+        <p className="mt-1.5 text-right text-[13px] text-[#555]">
+          담당자 {estimate.staffName}
+          {staffPhone && ` · ${formatPhone(staffPhone)}`}
+        </p>
       )}
     </div>
   );

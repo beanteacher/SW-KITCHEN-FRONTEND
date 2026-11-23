@@ -63,7 +63,11 @@ export default function EstimateDetail({ id }: Props) {
       <section>
         <SectionTitle>견적서</SectionTitle>
         {hasEstimate ? (
-          <EstimateSheet estimate={estimate} recipient={sheet.storeName ?? data.customerName} />
+          <EstimateSheet
+            estimate={estimate}
+            recipient={sheet.storeName ?? data.customerName}
+            staffPhone={data.staffPhone}
+          />
         ) : (
           <Waiting detail={data} />
         )}

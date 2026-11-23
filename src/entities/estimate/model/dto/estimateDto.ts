@@ -124,6 +124,8 @@ export interface Detail {
   // 가게 이름이 없을 때 견적서 "○○ 귀하"에 쓴다
   customerName: string;
   staffName: string | null;
+  // 견적서 아래 "담당자 이름 · 연락처". 없으면 이름만
+  staffPhone: string | null;
   request: Sheet;
   estimate: Estimate | null;
 }
