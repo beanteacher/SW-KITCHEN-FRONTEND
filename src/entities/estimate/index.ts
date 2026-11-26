@@ -20,5 +20,6 @@ export type { EstimateDto } from "./model/dto/estimateDto";
 export { estimateKeys, useMyEstimate, useMyEstimates } from "./model/useEstimateQueries";
 export { default as EstimateStatusBadge, EstimateStatusDots } from "./ui/EstimateStatusBadge";
 export { default as CustomerRequestView } from "./ui/CustomerRequestView";
+export { default as EstimatePrintSheet } from "./ui/EstimatePrintSheet";
 export { default as EstimateSheet } from "./ui/EstimateSheet";
 export { default as RequestSheet } from "./ui/RequestSheet";

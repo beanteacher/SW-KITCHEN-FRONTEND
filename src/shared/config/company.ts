@@ -5,4 +5,8 @@ export const COMPANY = {
   business: "주방용품납품전문업체",
   ceo: "○○○",
   phone: "(000) 000-0000",
+  // 인쇄물에만 나온다
+  registrationNo: "000-00-00000",
+  address: "경기도 ○○시 ○○면 ○○로 000",
+  fax: "(000) 000-0000",
 };
