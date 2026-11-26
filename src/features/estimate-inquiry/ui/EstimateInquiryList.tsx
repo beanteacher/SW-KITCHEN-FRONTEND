@@ -41,11 +41,13 @@ export default function EstimateInquiryList() {
           <thead>
             <tr className="h-11 border-b border-[#ebebeb] text-[13px] text-[#666]">
               <th className="pl-3 text-left font-medium">가게</th>
-              <th className="w-[180px] font-medium">요청 일시</th>
-              <th className="w-[180px] font-medium">견적 수정 일시</th>
-              <th className="w-[130px] font-medium">업종</th>
-              <th className="w-[130px] font-medium">진행</th>
-              <th className="w-[140px] font-medium">상태</th>
+              <th className="w-[180px] font-medium max-xl:w-[120px] max-md:w-24">요청 일시</th>
+              <th className="w-[180px] font-medium max-xl:w-[120px] max-md:hidden">
+                견적 수정 일시
+              </th>
+              <th className="w-[130px] font-medium max-xl:w-[100px] max-md:hidden">업종</th>
+              <th className="w-[130px] font-medium max-xl:hidden">진행</th>
+              <th className="w-[140px] font-medium max-xl:w-[110px] max-md:w-24">상태</th>
             </tr>
           </thead>
           <tbody>
@@ -71,14 +73,17 @@ export default function EstimateInquiryList() {
 
   return (
     <div>
-      <div className="mb-3 flex items-end justify-between gap-4">
+      <div className="mb-3 flex items-end justify-between gap-4 max-md:items-start">
         <div>
           <h1 className="mb-1.5 text-[22px] leading-[normal] font-bold">견적 문의</h1>
           <p className="text-sm leading-[1.6] text-[#666]">
             매장 정보를 보내 주시면 담당자가 현장을 확인하고 견적서를 보내 드립니다.
           </p>
         </div>
-        <Link href="/support/estimate/new" className={storeButtonClass({ size: "sm" })}>
+        <Link
+          href="/support/estimate/new"
+          className={`${storeButtonClass({ size: "sm" })} shrink-0`}
+        >
           견적 요청
         </Link>
       </div>
@@ -118,9 +123,9 @@ function Row({ row, onOpen }: RowProps) {
       <td>
         <DateTime value={row.createdAt} />
       </td>
-      <td>{row.revisedAt && <DateTime value={row.revisedAt} />}</td>
-      <td>{BUSINESS_TYPE_LABEL[row.businessType]}</td>
-      <td>
+      <td className="max-md:hidden">{row.revisedAt && <DateTime value={row.revisedAt} />}</td>
+      <td className="max-md:hidden">{BUSINESS_TYPE_LABEL[row.businessType]}</td>
+      <td className="max-xl:hidden">
         <EstimateStatusDots status={row.status} />
       </td>
       <td>

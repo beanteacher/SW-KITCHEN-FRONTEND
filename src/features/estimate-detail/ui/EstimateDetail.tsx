@@ -85,7 +85,7 @@ export default function EstimateDetail({ id }: Props) {
         </section>
       )}
 
-      <div className="mt-7 flex justify-end gap-2">
+      <div className="mt-7 flex flex-wrap justify-end gap-2">
         <Link
           href="/support/estimate"
           className={`${storeButtonClass({ variant: "line", size: "action" })} mr-auto`}

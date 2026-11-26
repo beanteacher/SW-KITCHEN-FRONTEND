@@ -28,8 +28,8 @@ export default function EstimateSheet({ estimate, recipient, staffPhone }: Props
   const cell = "h-[38px] border border-[#222] px-2";
 
   return (
-    <div className="rounded-[4px] border border-[#d0d0d0] bg-white px-7 pt-7 pb-[22px]">
-      <div className="grid grid-cols-2 gap-7">
+    <div className="rounded-[4px] border border-[#d0d0d0] bg-white px-4 pt-5 pb-4 md:px-7 md:pt-7 md:pb-[22px]">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-7">
         <div className="text-sm">
           <SheetLine label="견적일" value={formatSheetDate(estimate.quotedAt)} />
           {estimate.deliveryDate && (
@@ -71,45 +71,48 @@ export default function EstimateSheet({ estimate, recipient, staffPhone }: Props
           </tr>
         </tbody>
       </table>
-      <table className="mt-[18px] w-full border-2 border-[#222] text-sm tabular-nums">
-        <thead className="bg-[#fafafa]">
-          <tr>
-            <th className={`${cell} w-11 font-semibold`}>No.</th>
-            <th className={`${cell} font-semibold`}>품명</th>
-            <th className={`${cell} w-[140px] font-semibold`}>규격</th>
-            <th className={`${cell} w-14 font-semibold`}>수량</th>
-            <th className={`${cell} w-[110px] font-semibold`}>단가</th>
-            <th className={`${cell} w-[120px] font-semibold`}>금액</th>
-          </tr>
-        </thead>
-        <tbody>
-          {estimate.items.map((item) => (
-            <tr key={item.lineNo}>
-              <td className={`${cell} text-center`}>{item.lineNo}</td>
-              <td className={cell}>
-                {item.itemName}{" "}
-                {ITEM_SUFFIX[item.itemType] && (
-                  <small className="text-[#666]">{ITEM_SUFFIX[item.itemType]}</small>
-                )}
-              </td>
-              <td className={`${cell} text-center`}>{item.spec}</td>
-              <td className={`${cell} text-center`}>{item.quantity}</td>
-              <td className={`${cell} text-right`}>{formatNumber(item.unitPrice)}</td>
-              <td className={`${cell} text-right`}>{formatNumber(item.amount)}</td>
+      {/* 좁은 화면에서는 품목 표만 가로로 밀어 본다 */}
+      <div className="mt-[18px] overflow-x-auto">
+        <table className="w-full border-2 border-[#222] text-sm tabular-nums max-md:min-w-[600px] max-md:whitespace-nowrap">
+          <thead className="bg-[#fafafa]">
+            <tr>
+              <th className={`${cell} w-11 font-semibold`}>No.</th>
+              <th className={`${cell} font-semibold`}>품명</th>
+              <th className={`${cell} w-[140px] font-semibold`}>규격</th>
+              <th className={`${cell} w-14 font-semibold`}>수량</th>
+              <th className={`${cell} w-[110px] font-semibold`}>단가</th>
+              <th className={`${cell} w-[120px] font-semibold`}>금액</th>
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th colSpan={4} className={`${cell} bg-[#fafafa] text-left font-semibold`}>
-              합　계 <small className="ml-1.5 font-normal text-[#666]">배송·설치 포함</small>
-            </th>
-            <td colSpan={2} className={`${cell} text-right text-[15px] font-bold`}>
-              ₩{formatNumber(estimate.totalAmount)}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            {estimate.items.map((item) => (
+              <tr key={item.lineNo}>
+                <td className={`${cell} text-center`}>{item.lineNo}</td>
+                <td className={cell}>
+                  {item.itemName}{" "}
+                  {ITEM_SUFFIX[item.itemType] && (
+                    <small className="text-[#666]">{ITEM_SUFFIX[item.itemType]}</small>
+                  )}
+                </td>
+                <td className={`${cell} text-center`}>{item.spec}</td>
+                <td className={`${cell} text-center`}>{item.quantity}</td>
+                <td className={`${cell} text-right`}>{formatNumber(item.unitPrice)}</td>
+                <td className={`${cell} text-right`}>{formatNumber(item.amount)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colSpan={4} className={`${cell} bg-[#fafafa] text-left font-semibold`}>
+                합　계 <small className="ml-1.5 font-normal text-[#666]">배송·설치 포함</small>
+              </th>
+              <td colSpan={2} className={`${cell} text-right text-[15px] font-bold`}>
+                ₩{formatNumber(estimate.totalAmount)}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
       {estimate.staffComment && (
         <div className="mt-3.5 border border-[#222] px-3.5 py-3 text-sm leading-[1.7] whitespace-pre-wrap">
           <b className="block text-[13px]">담당자 의견</b>
@@ -134,7 +137,7 @@ export default function EstimateSheet({ estimate, recipient, staffPhone }: Props
 function SheetLine({ label, value }: { label: string; value: string }) {
   return (
     <p className="mb-2 flex gap-6 border-b border-[#222] pb-1.5">
-      <b className="w-14 font-medium whitespace-nowrap">{label}</b>
+      <b className="w-14 shrink-0 font-medium whitespace-nowrap max-md:w-20">{label}</b>
       {value}
     </p>
   );
