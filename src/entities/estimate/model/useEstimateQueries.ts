@@ -9,6 +9,12 @@ export const estimateKeys = {
   all: ["estimate"] as const,
   myList: (params: EstimateDto.PageParams) => [...estimateKeys.all, "my-list", params] as const,
   myDetail: (id: number) => [...estimateKeys.all, "my-detail", id] as const,
+  // 백오피스. 맡기·완료·취소 뒤에는 admin 으로 목록·개수·상세를 함께 다시 읽는다
+  admin: () => [...estimateKeys.all, "admin"] as const,
+  adminList: (params: EstimateDto.AdminSearchParams) =>
+    [...estimateKeys.admin(), "list", params] as const,
+  adminDetail: (id: number) => [...estimateKeys.admin(), "detail", id] as const,
+  requestedCount: () => [...estimateKeys.admin(), "requested-count"] as const,
 };
 
 // 페이지를 넘기는 동안 이전 목록을 그대로 둔다
@@ -21,3 +27,25 @@ export const useMyEstimates = (params: EstimateDto.PageParams) =>
 
 export const useMyEstimate = (id: number) =>
   useQuery({ queryKey: estimateKeys.myDetail(id), queryFn: () => EstimateApi.myDetail(id) });
+
+export const useAdminEstimates = (params: EstimateDto.AdminSearchParams) =>
+  useQuery({
+    queryKey: estimateKeys.adminList(params),
+    queryFn: () => EstimateApi.adminList(params),
+    placeholderData: keepPreviousData,
+  });
+
+// id 가 없으면(창이 닫혀 있으면) 읽지 않는다
+export const useAdminEstimate = (id: number | null) =>
+  useQuery({
+    queryKey: estimateKeys.adminDetail(id ?? 0),
+    queryFn: () => EstimateApi.adminDetail(id ?? 0),
+    enabled: id !== null,
+  });
+
+export const useRequestedCount = () =>
+  useQuery({
+    queryKey: estimateKeys.requestedCount(),
+    queryFn: EstimateApi.requestedCount,
+    select: (data) => data.count,
+  });

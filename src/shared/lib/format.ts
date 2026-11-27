@@ -30,6 +30,11 @@ export function formatStoreTime(value: string) {
   }).format(new Date(value));
 }
 
+// 관리 화면 일시 "2026-11-20 15:00:00" (한국 시각, 초까지 한 줄)
+export function formatDateTime(value: string) {
+  return `${formatDate(value)} ${formatStoreTime(value)}`;
+}
+
 // "01012345678" → "010-1234-5678". 모양이 다르면 그대로 둔다
 export function formatPhone(value: string) {
   return value.replace(/^(01\d)(\d{3,4})(\d{4})$/, "$1-$2-$3");

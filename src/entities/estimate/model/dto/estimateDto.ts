@@ -101,6 +101,44 @@ export interface AdminItem {
   visibleQty: number | null;
 }
 
+// 백오피스 탭 목록 (견적 요청·담당자 배정·견적 완료 …). 정렬을 보내지 않으면 서버가 탭마다 정한다
+export type AdminOrderBy = "CREATED_ASC" | "CREATED_DESC" | "OPEN_DATE_ASC";
+
+export interface AdminSearchParams {
+  status: Status;
+  keyword?: string;
+  // 시·군·구는 시·도와 함께만 보낸다 (같은 이름이 여러 시·도에 있다)
+  regionSido?: string;
+  regionSigungu?: string;
+  orderBy?: AdminOrderBy;
+  page?: number;
+  size?: number;
+}
+
+// 백오피스 목록 한 줄. 견적서가 없으면 견적일·수정일·합계가 비어 있다
+export interface AdminSummary {
+  id: number;
+  status: Status;
+  customerName: string;
+  storeName: string | null;
+  businessType: BusinessType;
+  regionSido: string;
+  regionSigungu: string | null;
+  storeState: StoreState;
+  storeArea: number;
+  kitchenArea: number;
+  openDate: string | null;
+  createdAt: string;
+  staffName: string | null;
+  quotedAt: string | null;
+  revisedAt: string | null;
+  totalAmount: number | null;
+}
+
+export interface Count {
+  count: number;
+}
+
 // 고객 견적 문의 목록 한 줄. 견적 수정일은 견적서를 다시 완료했을 때만 있다
 export interface Summary {
   id: number;

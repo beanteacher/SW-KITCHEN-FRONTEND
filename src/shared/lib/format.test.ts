@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatPhone, formatPrice, formatStoreDate, formatStoreTime } from "./format";
+import {
+  formatDate,
+  formatDateTime,
+  formatPhone,
+  formatPrice,
+  formatStoreDate,
+  formatStoreTime,
+} from "./format";
 
 describe("가격 표시", () => {
   it("세 자리마다 쉼표를 찍고 원을 붙인다", () => {
@@ -31,5 +38,15 @@ describe("휴대폰 번호 표시", () => {
     expect(formatPhone("01012345678")).toBe("010-1234-5678");
     expect(formatPhone("0111234567")).toBe("011-123-4567");
     expect(formatPhone("+821012345678")).toBe("+821012345678");
+  });
+});
+
+describe("관리 화면 일시 표시", () => {
+  it("한국 시각으로 날짜와 초까지 한 줄로 보인다", () => {
+    expect(formatDateTime("2026-11-20T15:00:00+09:00")).toBe("2026-11-20 15:00:00");
+  });
+
+  it("UTC 로 온 시각도 한국 시각으로 바꾼다 (날짜가 넘어간다)", () => {
+    expect(formatDateTime("2026-11-20T16:30:05Z")).toBe("2026-11-21 01:30:05");
   });
 });

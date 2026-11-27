@@ -2,6 +2,7 @@ export { addDays, monthCells, todayIso, toIsoDate } from "./calendar";
 export { cn } from "./cn";
 export {
   formatDate,
+  formatDateTime,
   formatNumber,
   formatPhone,
   formatPrice,
