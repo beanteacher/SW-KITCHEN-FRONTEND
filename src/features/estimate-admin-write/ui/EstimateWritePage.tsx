@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { useAdminEstimate } from "@/entities/estimate";
 import { ApiError } from "@/shared/api";
 import { ErrorView, StatusView } from "@/shared/ui";
@@ -32,11 +32,9 @@ export default function EstimateWritePage() {
     validId ? id : null,
   );
 
-  if (!validId || (error instanceof ApiError && error.status === 404)) {
-    return <Notice message="찾는 견적이 없습니다." />;
-  }
-  if (error instanceof ApiError && error.status === 403) {
-    return <Notice message="다른 담당자가 맡은 견적입니다. 내가 맡은 견적만 열 수 있습니다." />;
+  // 다른 담당자가 맡은 견적(403)은 이 사람이 볼 수 없는 화면이라 없는 견적과 같이 "페이지를 찾을 수 없습니다"를 보인다
+  if (!validId || (error instanceof ApiError && (error.status === 404 || error.status === 403))) {
+    notFound();
   }
   if (error) {
     return (
