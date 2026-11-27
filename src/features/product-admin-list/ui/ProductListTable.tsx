@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type ProductDto, SalesTypeBadge } from "@/entities/product";
+import { formatSpec, type ProductDto, SalesTypeBadge } from "@/entities/product";
 import { cn, formatNumber, formatPrice } from "@/shared/lib";
 import { AdminCheckbox, AdminTd, AdminTh, adminButtonClass } from "@/shared/ui/admin";
 
@@ -12,6 +12,8 @@ const COLUMNS = [
   { label: "판매 구분", width: 72 },
   { label: "상품 코드", width: 130 },
   { label: "제조사 모델명", width: 120 },
+  // 가장 긴 규격(1260*800*1900)도 한 줄에 들어가는 폭
+  { label: "규격", width: 136, title: "가로*깊이*높이 (mm)" },
   { label: "판매가", width: 104 },
   { label: "재고", width: 56, title: "창고에 있는 수량" },
   { label: "예약", width: 56, title: "주문·견적에 묶여 아직 나가지 않은 수량" },
@@ -112,6 +114,7 @@ function ProductRows({ product, picked, readOnly, onTogglePick }: RowProps) {
       )}
       <AdminTd className={CODE}>{option.productCode}</AdminTd>
       <AdminTd className={CODE}>{option.modelName || MUTED}</AdminTd>
+      <AdminTd className={cn(CODE, "whitespace-nowrap")}>{formatSpec(option)}</AdminTd>
       <AdminTd className={NUM}>{formatPrice(option.salePrice ?? 0)}</AdminTd>
       <QtyCells option={option} />
       {index === 0 && !readOnly && (
@@ -154,7 +157,7 @@ export default function ProductListTable({
       <table
         className={cn(
           "w-full table-fixed border-collapse leading-[18px] [&_tbody>tr:first-child>td]:border-t-0",
-          readOnly ? "min-w-[992px]" : "min-w-[1056px]",
+          readOnly ? "min-w-[1128px]" : "min-w-[1192px]",
         )}
       >
         <colgroup>
