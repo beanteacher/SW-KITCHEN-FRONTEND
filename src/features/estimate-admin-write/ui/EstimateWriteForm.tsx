@@ -12,6 +12,7 @@ import {
 import { AdminButton, AdminPageHeader, AdminTextarea, adminButtonClass } from "@/shared/ui/admin";
 import { toWriteFormValues } from "../lib/writeFormValues";
 import { EstimateWriteSchema } from "../model/schema/estimateWriteSchema";
+import ItemsSection from "./ItemsSection";
 import SiteSection from "./SiteSection";
 import WriteSection from "./WriteSection";
 
@@ -46,8 +47,8 @@ export default function EstimateWriteForm({ detail }: Props) {
 
   return (
     <FormProvider {...form}>
-      {/* 저장은 [견적 완료]로만 한다. 입력칸에서 Enter 를 쳐도 보내지 않는다 */}
-      <form noValidate onSubmit={(event) => event.preventDefault()}>
+      {/* 저장은 [견적 완료]로만 한다. form 으로 감싸지 않아 입력칸에서 Enter 를 쳐도 보내지 않는다 */}
+      <div>
         <AdminPageHeader
           title={`${name} 견적서 작성`}
           description={description}
@@ -72,6 +73,8 @@ export default function EstimateWriteForm({ detail }: Props) {
         </WriteSection>
 
         <SiteSection request={detail.request} readOnly={readOnly} />
+
+        <ItemsSection readOnly={readOnly} />
 
         <WriteSection title="담당자 의견">
           {readOnly ? (
@@ -105,7 +108,7 @@ export default function EstimateWriteForm({ detail }: Props) {
             </AdminButton>
           )}
         </div>
-      </form>
+      </div>
     </FormProvider>
   );
 }

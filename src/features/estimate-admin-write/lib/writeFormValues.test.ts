@@ -22,6 +22,36 @@ const estimate = {
   addressDetail: "2층",
   deliveryDate: "2026-12-10",
   staffComment: null,
+  items: [
+    {
+      id: 11,
+      lineNo: 1,
+      itemType: "CUSTOM",
+      productOptionId: null,
+      productCode: null,
+      itemName: "맞춤 싱크대",
+      spec: "2400*700*850",
+      quantity: 1,
+      unitPrice: 1200000,
+      amount: 1200000,
+      salePrice: null,
+      visibleQty: null,
+    },
+    {
+      id: 12,
+      lineNo: 2,
+      itemType: "USED",
+      productOptionId: 30,
+      productCode: "WSSH-00003-01",
+      itemName: "상부선반",
+      spec: "1500*350*770",
+      quantity: 2,
+      unitPrice: 90000,
+      amount: 180000,
+      salePrice: 95000,
+      visibleQty: 2,
+    },
+  ],
 } as EstimateDto.AdminEstimate;
 
 describe("견적서 작성 폼 처음 값", () => {
@@ -36,6 +66,7 @@ describe("견적서 작성 폼 처음 값", () => {
       addressDetail: "1층",
       deliveryDate: "",
       staffComment: "",
+      items: [],
     });
   });
 
@@ -49,5 +80,35 @@ describe("견적서 작성 폼 처음 값", () => {
       deliveryDate: "2026-12-10",
       staffComment: "",
     });
+  });
+
+  it("견적서 품목은 서버가 준 줄 순서 그대로, 숫자 칸은 글자로 옮긴다", () => {
+    const { items } = toWriteFormValues(request, estimate);
+    expect(items).toEqual([
+      {
+        key: expect.any(String),
+        id: 11,
+        itemType: "CUSTOM",
+        itemName: "맞춤 싱크대",
+        spec: "2400*700*850",
+        productCode: null,
+        quantity: "1",
+        unitPrice: "1200000",
+        visibleQty: null,
+      },
+      {
+        key: expect.any(String),
+        id: 12,
+        itemType: "USED",
+        itemName: "상부선반",
+        spec: "1500*350*770",
+        productCode: "WSSH-00003-01",
+        quantity: "2",
+        unitPrice: "90000",
+        visibleQty: 2,
+      },
+    ]);
+    // 줄마다 다른 key 를 준다 (지운 뒤 다시 그릴 때 줄을 헷갈리지 않게)
+    expect(new Set(items.map((item) => item.key)).size).toBe(2);
   });
 });

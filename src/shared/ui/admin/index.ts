@@ -2,6 +2,7 @@
 export { default as AdminButton, adminButtonClass } from "./AdminButton";
 export { default as AdminCheckbox } from "./AdminCheckbox";
 export { default as AdminDatePicker } from "./AdminDatePicker";
+export { default as AdminDigitsInput } from "./AdminDigitsInput";
 export { default as AdminErrorNotice } from "./AdminErrorNotice";
 export { default as AdminFieldError } from "./AdminFieldError";
 export { default as AdminFormField } from "./AdminFormField";

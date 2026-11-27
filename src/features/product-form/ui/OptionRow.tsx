@@ -3,10 +3,16 @@
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { calcSalePrice, type ProductDto } from "@/entities/product";
 import { cn, formatPrice } from "@/shared/lib";
-import { AdminButton, AdminFieldError, AdminInput, AdminSegment, AdminTd } from "@/shared/ui/admin";
+import {
+  AdminButton,
+  AdminDigitsInput,
+  AdminFieldError,
+  AdminInput,
+  AdminSegment,
+  AdminTd,
+} from "@/shared/ui/admin";
 import { PRODUCT_FIELD_CLASS } from "../config/fieldClass";
 import type { ProductSchema } from "../model/schema/productSchema";
-import DigitsInput from "./DigitsInput";
 import ImageStrip from "./ImageStrip";
 import MainImageButton from "./MainImageButton";
 
@@ -92,13 +98,14 @@ export default function OptionRow({
         control={control}
         name={path(key)}
         render={({ field, fieldState }) => (
-          <DigitsInput
+          <AdminDigitsInput
             {...field}
             aria-label={`${index + 1}번 ${label}`}
             aria-invalid={Boolean(fieldState.error)}
             maxLength={maxLength}
             money={key === "listPrice"}
             disabled={removed}
+            className={PRODUCT_FIELD_CLASS}
           />
         )}
       />
@@ -160,13 +167,14 @@ export default function OptionRow({
               control={control}
               name={path("discountValue")}
               render={({ field, fieldState }) => (
-                <DigitsInput
+                <AdminDigitsInput
                   {...field}
                   aria-label={`${index + 1}번 할인 값`}
                   aria-invalid={Boolean(fieldState.error)}
                   maxLength={option.discountType === "RATE" ? 2 : 11}
                   money={option.discountType === "AMOUNT"}
                   disabled={removed || option.discountType === "NONE"}
+                  className={PRODUCT_FIELD_CLASS}
                 />
               )}
             />

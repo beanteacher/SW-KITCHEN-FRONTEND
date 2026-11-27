@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { toast } from "@/shared/lib";
-import { AdminButton, AdminFieldError, AdminTable, AdminTh } from "@/shared/ui/admin";
+import { cn, toast } from "@/shared/lib";
+import {
+  AdminButton,
+  AdminDigitsInput,
+  AdminFieldError,
+  AdminTable,
+  AdminTh,
+} from "@/shared/ui/admin";
+import { PRODUCT_FIELD_CLASS } from "../config/fieldClass";
 import { emptyOption } from "../lib/productFormValues";
 import type { ProductSchema } from "../model/schema/productSchema";
-import DigitsInput from "./DigitsInput";
 import OptionRow from "./OptionRow";
 import SectionHeader from "./SectionHeader";
 
@@ -106,7 +112,7 @@ export default function OptionSection({ isEdit }: Props) {
         {bulkFields.map(({ key, label, unit, maxLength }) => (
           <label key={key} className="inline-flex items-center gap-1 whitespace-nowrap">
             {label}
-            <DigitsInput
+            <AdminDigitsInput
               value={bulk[key]}
               onChange={(digits) => {
                 setBulkError(false);
@@ -114,7 +120,7 @@ export default function OptionSection({ isEdit }: Props) {
               }}
               maxLength={maxLength}
               money={key === "listPrice"}
-              className={key === "listPrice" ? "w-[100px]" : "w-16"}
+              className={cn(PRODUCT_FIELD_CLASS, key === "listPrice" ? "w-[100px]" : "w-16")}
             />
             {unit}
           </label>
