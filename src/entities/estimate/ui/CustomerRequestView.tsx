@@ -15,7 +15,8 @@ interface Props {
   sheet: EstimateDto.Sheet;
 }
 
-// 고객 견적 상세의 요청서: 입력 폼과 같은 네 묶음을 한 줄에 한 항목씩 (보낸 일시는 진행 단계에 있다)
+// 고객 견적 상세의 요청서: 입력 폼과 같은 네 묶음을 한 줄에 한 항목씩 (보낸 일시는 진행 단계에 있다).
+// 좁은 화면에서는 묶음마다 상자로 나눈다
 export default function CustomerRequestView({ estimateId, sheet }: Props) {
   const fileLinks = sheet.files.map((file, index) => (
     <span key={file.id}>
@@ -75,13 +76,15 @@ export default function CustomerRequestView({ estimateId, sheet }: Props) {
   ];
 
   return (
-    <div className="border-t-2 border-t-black">
+    <div className="border-t-2 border-t-black max-sm:grid max-sm:gap-3 max-sm:border-t-0">
       {groups.map(([title, rows]) => (
         <div
           key={title}
-          className="grid grid-cols-1 border-b border-[#ebebeb] px-1 py-4 sm:grid-cols-[120px_1fr]"
+          className="grid grid-cols-1 border-b border-[#ebebeb] px-1 py-4 max-sm:gap-3 max-sm:rounded-md max-sm:border max-sm:border-[#e5e5e5] max-sm:p-4 sm:grid-cols-[120px_1fr]"
         >
-          <h4 className="text-sm font-bold text-black">{title}</h4>
+          <h4 className="text-sm font-bold text-black max-sm:border-b max-sm:border-[#f0f0f0] max-sm:pb-2.5 max-sm:text-[15px]">
+            {title}
+          </h4>
           <dl className="grid gap-2">
             {/* 고객이 비워 둔 칸은 줄째 뺀다 */}
             {rows
@@ -89,7 +92,7 @@ export default function CustomerRequestView({ estimateId, sheet }: Props) {
               .map(([label, value]) => (
                 <div
                   key={label}
-                  className="grid grid-cols-1 text-sm leading-[1.6] sm:grid-cols-[120px_1fr]"
+                  className="grid grid-cols-[96px_1fr] gap-2 text-sm leading-[1.6] sm:grid-cols-[120px_1fr] sm:gap-0"
                 >
                   <dt className="text-[#8a8a8a]">{label}</dt>
                   <dd>{value}</dd>
