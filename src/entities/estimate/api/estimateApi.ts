@@ -30,3 +30,15 @@ export const adminDetail = (id: number) =>
 // 이미 누가 맡았으면 409 ESTIMATE_ALREADY_ASSIGNED, 고객이 취소했으면 409 ESTIMATE_NOT_EDITABLE
 export const assign = (id: number) =>
   apiRequest<void>(`admin/estimate/${id}/assign`, { method: "post" });
+
+// 처음 완료·다시 완료 모두 이것이다. 수량이 모자라면 409 ESTIMATE_STOCK_SHORT, 그 사이 누가 먼저 완료했으면 409 ESTIMATE_MODIFIED
+// 실패하면 아무것도 저장되지 않는다
+export const complete = (id: number, body: EstimateDto.CompleteBody) =>
+  apiRequest<EstimateDto.AdminDetail>(`admin/estimate/${id}/estimate`, {
+    method: "put",
+    json: body,
+  });
+
+// 잡아 둔 재고품·중고품을 풀고 취소한다. 주문 완료·이미 취소면 409 ESTIMATE_NOT_EDITABLE
+export const adminCancel = (id: number) =>
+  apiRequest<EstimateDto.AdminDetail>(`admin/estimate/${id}/cancel`, { method: "post" });

@@ -101,6 +101,34 @@ export interface AdminItem {
   visibleQty: number | null;
 }
 
+// [견적 완료] 본문. basedOn 은 화면을 열 때 받은 견적서의 revisedAt(없으면 quotedAt, 견적서가 없으면 null) 그대로다
+// 품목 줄 번호는 서버가 품명·규격순으로 매긴다
+export interface CompleteBody {
+  basedOn: string | null;
+  storeArea: number;
+  kitchenArea: number;
+  gasType: GasType;
+  powerType: PowerType | null;
+  zipCode: string;
+  address: string;
+  addressDetail: string;
+  deliveryDate: string | null;
+  staffComment: string | null;
+  items: ItemBody[];
+}
+
+// 이미 있던 품목은 id, 새 카탈로그 품목은 productOptionId, 새 주문제작품은 itemType CUSTOM 과 품명·규격·단가
+// 카탈로그 품목의 품명·규격·단가는 서버가 채운다
+export interface ItemBody {
+  id?: number;
+  productOptionId?: number;
+  itemType?: "CUSTOM";
+  itemName?: string;
+  spec?: string;
+  quantity: number;
+  unitPrice?: number;
+}
+
 // 백오피스 탭 목록 (견적 요청·담당자 배정·견적 완료 …). 정렬을 보내지 않으면 서버가 탭마다 정한다
 export type AdminOrderBy = "CREATED_ASC" | "CREATED_DESC" | "OPEN_DATE_ASC";
 
