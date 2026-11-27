@@ -141,7 +141,7 @@ interface Props {
   onTogglePickAll: () => void;
 }
 
-// 화면이 1280px 보다 좁으면 표만 가로로 스크롤된다
+// 표는 줄어들지 않는다. 화면이 좁으면 관리 화면 틀이 페이지 전체를 스크롤한다
 export default function ProductListTable({
   products,
   picked,
@@ -153,11 +153,11 @@ export default function ProductListTable({
   const columns = readOnly ? COLUMNS.filter((column) => column.label !== "관리") : COLUMNS;
 
   return (
-    <div className="overflow-x-auto border border-t-2 border-admin-line border-t-ink bg-white">
+    <div className="border border-t-2 border-admin-line border-t-ink bg-white">
       <table
         className={cn(
           "w-full table-fixed border-collapse leading-[18px] [&_tbody>tr:first-child>td]:border-t-0",
-          readOnly ? "min-w-[1128px]" : "min-w-[1192px]",
+          readOnly ? "min-w-[1126px]" : "min-w-[1190px]",
         )}
       >
         <colgroup>

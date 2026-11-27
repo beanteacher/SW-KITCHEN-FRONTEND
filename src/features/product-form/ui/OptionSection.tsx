@@ -130,8 +130,8 @@ export default function OptionSection({ isEdit }: Props) {
           <span className="text-xs text-admin-muted">채운 칸만 모든 옵션에 들어갑니다</span>
         )}
       </div>
-      {/* 칸 너비는 고정이고, 본문이 좁으면 옵션 표만 가로로 스크롤된다 */}
-      <AdminTable className="overflow-x-auto">
+      {/* 칸 너비는 고정이다. 본문이 좁으면 페이지 전체가 가로로 스크롤된다 */}
+      <AdminTable>
         <table className="w-full min-w-[1014px] table-fixed border-collapse leading-[18px]">
           <colgroup>
             <col className="w-9" />

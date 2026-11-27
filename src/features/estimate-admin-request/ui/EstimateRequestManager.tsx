@@ -183,7 +183,7 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
           onChange={sort}
         />
       </div>
-      <AdminTable className="overflow-x-auto">
+      <AdminTable>
         <table className="w-full min-w-[960px] table-fixed border-collapse text-[13px] leading-[18px]">
           <colgroup>
             <col className="w-14" />

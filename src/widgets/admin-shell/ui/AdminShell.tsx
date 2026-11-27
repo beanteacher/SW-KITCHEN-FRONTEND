@@ -12,13 +12,14 @@ interface Props {
   children: ReactNode;
 }
 
-// 관리 화면 틀: 검정 위 띠 56px + 왼쪽 메뉴 200px + 회색 본문, 1024px 보다 좁으면 가로로 스크롤
+// 관리 화면 틀: 검정 위 띠 56px + 왼쪽 메뉴 200px + 회색 본문
+// 표·입력칸은 줄이지 않는다. 화면이 1024px 또는 본문 내용보다 좁으면 틀이 내용만큼 넓어져 페이지 전체가 스크롤된다
 export default function AdminShell({ children }: Props) {
   useAdminAuthGuard();
 
   return (
     <StaffOnly>
-      <div className="flex min-h-screen min-w-[1024px] flex-col text-[13px]">
+      <div className="flex min-h-screen w-fit min-w-[max(1024px,100%)] flex-col text-[13px]">
         <header className="flex h-14 shrink-0 items-center justify-between bg-ink px-5 text-white">
           <Link href="/admin" className="text-[17px] font-bold">
             성원종합주방
@@ -32,7 +33,7 @@ export default function AdminShell({ children }: Props) {
               <AdminMenuWithPath />
             </Suspense>
           </aside>
-          <main className="min-w-0 flex-1 bg-admin-bg px-6 pt-5 pb-[60px]">{children}</main>
+          <main className="flex-1 bg-admin-bg px-6 pt-5 pb-[60px]">{children}</main>
         </div>
       </div>
     </StaffOnly>
