@@ -12,11 +12,22 @@ interface Props {
   onPick: (value: string) => void;
   onClose: () => void;
   rounded: string;
+  // 칸 아래 공간이 모자라면 칸 위로 연다
+  up?: boolean;
 }
 
 // 날짜 고르기의 달력. 쇼핑몰(DatePicker)·관리자(AdminDatePicker) 칸이 같이 쓴다
 // ←→ 하루, ↑↓ 한 주, Enter 고르기, Esc 닫기
-export default function Calendar({ value, min, max, label, onPick, onClose, rounded }: Props) {
+export default function Calendar({
+  value,
+  min,
+  max,
+  label,
+  onPick,
+  onClose,
+  rounded,
+  up = false,
+}: Props) {
   const today = todayIso();
   const [view, setView] = useState((value || today).slice(0, 7));
   const [focused, setFocused] = useState(value || today);
@@ -58,7 +69,8 @@ export default function Calendar({ value, min, max, label, onPick, onClose, roun
       aria-label={`${label} 달력`}
       onKeyDown={onKeyDown}
       className={cn(
-        "absolute top-[calc(100%+4px)] left-0 z-40 w-[280px] border border-ink bg-white p-3 text-[13px] text-[#222] shadow-[0_6px_18px_rgba(0,0,0,.12)]",
+        "absolute left-0 z-40 w-[280px] border border-ink bg-white p-3 text-[13px] text-[#222] shadow-[0_6px_18px_rgba(0,0,0,.12)]",
+        up ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]",
         rounded,
       )}
     >

@@ -49,12 +49,22 @@ export function EstimateStatusDots({ status }: Props) {
   );
 }
 
-// 고객 목록의 상태 칸: 상태 색 테두리 글자
-export default function EstimateStatusBadge({ status }: Props) {
+interface BadgeProps extends Props {
+  // 관리 화면은 각진 도장형(굵은 테두리·굵은 글자)
+  variant?: "store" | "admin";
+}
+
+// 상태 칸: 상태 색 테두리 글자
+export default function EstimateStatusBadge({ status, variant = "store" }: BadgeProps) {
   return (
     <span
       style={{ color: STATUS_COLOR[status], borderColor: STATUS_COLOR[status] }}
-      className="inline-flex h-6 items-center rounded-[4px] border px-2 text-xs font-semibold whitespace-nowrap"
+      className={cn(
+        "inline-flex items-center text-xs whitespace-nowrap",
+        variant === "admin"
+          ? "h-5 border-[1.5px] px-1.5 leading-[17px] font-bold"
+          : "h-6 rounded-[4px] border px-2 font-semibold",
+      )}
     >
       {STATUS_LABEL[status]}
     </span>
