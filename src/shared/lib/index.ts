@@ -12,6 +12,7 @@ export {
 export { applyServerFieldErrors, toFormFieldPath } from "./formErrors";
 export { getPageWindow } from "./pagination";
 export { toast, useToastStore, type ToastKind } from "./toast";
+export { useHydrated } from "./useHydrated";
 export { useLeaveGuard } from "./useLeaveGuard";
 export { useListbox } from "./useListbox";
 export { useOnLeave } from "./useOnLeave";
