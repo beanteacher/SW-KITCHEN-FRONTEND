@@ -13,13 +13,13 @@ interface Props {
 }
 
 // 관리 화면 틀: 검정 위 띠 56px + 왼쪽 메뉴 200px + 회색 본문
-// 표·입력칸은 줄이지 않는다. 화면이 1024px 또는 본문 내용보다 좁으면 틀이 내용만큼 넓어져 페이지 전체가 스크롤된다
+// 화면 너비와 상관없이 1440px 화면의 배치 그대로 둔다. 어떤 칸도 줄어들지 않고, 화면이 좁으면 페이지 전체가 스크롤된다
 export default function AdminShell({ children }: Props) {
   useAdminAuthGuard();
 
   return (
     <StaffOnly>
-      <div className="flex min-h-screen w-fit min-w-[max(1024px,100%)] flex-col text-[13px]">
+      <div className="flex min-h-screen w-fit min-w-[max(1440px,100%)] flex-col text-[13px]">
         <header className="flex h-14 shrink-0 items-center justify-between bg-ink px-5 text-white">
           <Link href="/admin" className="text-[17px] font-bold">
             성원종합주방

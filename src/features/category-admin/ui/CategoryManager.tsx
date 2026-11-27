@@ -67,8 +67,8 @@ export default function CategoryManager({ renderProductsPanel }: Props) {
     <>
       <Header />
       {actionError && <AdminErrorNotice className="mb-4">{actionError}</AdminErrorNotice>}
-      {/* 본문이 940px 보다 좁으면 두 표를 위아래로 놓는다 */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(460px,1fr))] items-start gap-x-5 gap-y-4">
+      {/* 대분류·중분류 표는 늘 나란히 둔다 */}
+      <div className="grid grid-cols-2 items-start gap-x-5 gap-y-4">
         <CategoryPanel
           parent={null}
           categories={categories}

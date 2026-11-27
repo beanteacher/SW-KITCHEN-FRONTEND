@@ -37,10 +37,11 @@ export default function AdminSidePanel({ open, onClose, title, description, chil
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(1100px,92vw)] max-w-none bg-admin-bg p-0 text-[13px] text-ink shadow-[-6px_0_24px_rgba(0,0,0,.18)] backdrop:bg-black/40"
+      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[1100px] max-w-[100vw] overflow-x-auto bg-admin-bg p-0 text-[13px] text-ink shadow-[-6px_0_24px_rgba(0,0,0,.18)] backdrop:bg-black/40"
     >
       {open && (
-        <div className="flex h-full flex-col">
+        // 패널 안은 줄이지 않는다. 화면이 패널보다 좁으면 패널 안이 가로로 스크롤된다
+        <div className="flex h-full min-w-[1100px] flex-col">
           <header className="flex items-start justify-between gap-4 border-b border-admin-line bg-white px-6 pt-[18px] pb-3.5">
             <div>
               <h2 id={titleId} className="text-[17px] font-bold">

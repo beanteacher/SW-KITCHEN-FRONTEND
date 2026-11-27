@@ -58,12 +58,18 @@ export default function AdminModal({
         if (event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        "m-auto max-h-[calc(100dvh-64px)] max-w-none rounded-[2px] bg-white p-0 text-[13px] text-ink shadow-[0_6px_24px_rgba(0,0,0,.2)] backdrop:bg-black/40",
-        wide ? "w-[min(1100px,calc(100vw-48px))]" : "w-[min(800px,calc(100vw-48px))]",
+        "m-auto max-h-[calc(100dvh-64px)] max-w-[calc(100vw-48px)] overflow-x-auto rounded-[2px] bg-white p-0 text-[13px] text-ink shadow-[0_6px_24px_rgba(0,0,0,.2)] backdrop:bg-black/40",
+        wide ? "w-[1100px]" : "w-[800px]",
       )}
     >
       {open && (
-        <div className="flex max-h-[calc(100dvh-64px)] flex-col">
+        // 창 안은 줄이지 않는다. 화면이 창보다 좁으면 창 안이 가로로 스크롤된다
+        <div
+          className={cn(
+            "flex max-h-[calc(100dvh-64px)] flex-col",
+            wide ? "min-w-[1100px]" : "min-w-[800px]",
+          )}
+        >
           <header className="flex items-start justify-between gap-4 border-b border-admin-line px-6 pt-[18px] pb-3.5">
             <div>
               <h2 id={titleId} className="text-[17px] font-bold">
