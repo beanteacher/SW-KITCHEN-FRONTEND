@@ -13,7 +13,8 @@ import {
   RequestSheet,
 } from "@/entities/estimate";
 import { toApiError } from "@/shared/api";
-import { applyServerFieldErrors } from "@/shared/lib";
+import { applyServerFieldErrors, useLeaveGuard } from "@/shared/lib";
+import { AlertDialog } from "@/shared/ui";
 import {
   AdminButton,
   AdminErrorNotice,
@@ -23,10 +24,12 @@ import {
 } from "@/shared/ui/admin";
 import { basedOnOf, toCompleteBody } from "../lib/completeBody";
 import { completeFailure, shortLineMessage } from "../lib/completeFailure";
+import { reservedSummary } from "../lib/reservedSummary";
 import { toWriteFormValues } from "../lib/writeFormValues";
 import type { RenderProductPicker } from "../model/productPicker";
 import { EstimateWriteSchema } from "../model/schema/estimateWriteSchema";
 import { useCompleteEstimate } from "../model/useCompleteEstimate";
+import CancelEstimateDialog from "./CancelEstimateDialog";
 import ItemsSection from "./ItemsSection";
 import SiteSection from "./SiteSection";
 import WriteSection from "./WriteSection";
@@ -61,6 +64,9 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
   // 수량이 모자란 줄(줄 key) → 이 견적이 가질 수 있는 수량
   const [shortByKey, setShortByKey] = useState<Record<string, number>>({});
   const noticeRef = useRef<HTMLDivElement>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  // 고친 게 있는 채 [← 목록]·메뉴를 누르면 묻고, 창 닫기·새로 고침은 브라우저가 묻는다
+  const leaveGuard = useLeaveGuard(!readOnly && form.formState.isDirty);
 
   const showNotice = (message: string, reload = false) => {
     setNotice({ message, reload });
@@ -190,7 +196,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
               ← 목록
             </Link>
             {!readOnly && (
-              <AdminButton variant="dangerOutline" disabled>
+              <AdminButton variant="dangerOutline" onClick={() => setCancelOpen(true)}>
                 견적 취소
               </AdminButton>
             )}
@@ -206,6 +212,25 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
           )}
         </div>
       </div>
+      {!readOnly && (
+        <CancelEstimateDialog
+          open={cancelOpen}
+          onClose={() => setCancelOpen(false)}
+          estimateId={detail.id}
+          name={name}
+          reserved={reservedSummary(detail.estimate)}
+        />
+      )}
+      <AlertDialog
+        open={leaveGuard.pendingHref !== null}
+        kind="confirm"
+        title="저장하지 않고 나갈까요?"
+        confirmLabel="나가기"
+        onClose={leaveGuard.stay}
+        onConfirm={leaveGuard.leave}
+      >
+        견적서 작성은 [견적 완료]를 눌러야 저장됩니다. 고친 내용은 사라집니다.
+      </AlertDialog>
     </FormProvider>
   );
 }
