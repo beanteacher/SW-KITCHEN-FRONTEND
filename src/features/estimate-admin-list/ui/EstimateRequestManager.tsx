@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import {
   BUSINESS_TYPE_LABEL,
   type EstimateDto,
@@ -10,7 +10,7 @@ import {
   useAdminEstimates,
   useRequestedCount,
 } from "@/entities/estimate";
-import { cn, formatDate, formatDateTime, formatNumber } from "@/shared/lib";
+import { formatDate, formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
@@ -22,9 +22,10 @@ import {
   AdminTh,
   adminButtonClass,
 } from "@/shared/ui/admin";
-import { toAdminSearchParams, toRequestListQuery } from "../lib/requestListFilters";
+import { REQUEST_TABS, toAdminSearchParams, toListQuery } from "../lib/requestListFilters";
 import { useRequestListSearchParams } from "../model/useRequestListSearchParams";
 import RequestSearchBox from "./RequestSearchBox";
+import { EmptyRow, TabLink } from "./ListParts";
 import RequestSheetModal from "./RequestSheetModal";
 
 const ORDER_OPTIONS: { value: EstimateDto.AdminOrderBy; label: string }[] = [
@@ -40,8 +41,9 @@ interface Props {
 
 // 견적 요청 화면: [견적 요청] 탭에서 요청서를 읽고 맡고, [담당자 배정] 탭에서 맡은 견적의 견적서를 쓰러 간다
 export default function EstimateRequestManager({ isAdmin }: Props) {
-  const { filters, hrefWith, tabHref, search, sort, reset } = useRequestListSearchParams();
-  const query = toRequestListQuery(filters);
+  const { filters, hrefWith, tabHref, search, sort, reset } =
+    useRequestListSearchParams(REQUEST_TABS);
+  const query = toListQuery(filters, REQUEST_TABS);
   const { data, isPending, isError, refetch } = useAdminEstimates(toAdminSearchParams(filters));
   const { data: requestedCount } = useRequestedCount();
   const [openRow, setOpenRow] = useState<EstimateDto.AdminSummary | null>(null);
@@ -229,41 +231,5 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
 
       <RequestSheetModal row={openRow} onClose={() => setOpenRow(null)} onStale={handleStale} />
     </>
-  );
-}
-
-function TabLink({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "-mb-px border border-b-0 px-[18px] py-[9px] text-[13px] leading-[normal]",
-        active
-          ? "border-admin-border bg-white font-bold text-black"
-          : "border-transparent text-admin-sub hover:text-ink",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function EmptyRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {
-  return (
-    <tr>
-      <td colSpan={colSpan} role="status" className="py-20 text-center text-admin-sub">
-        {children}
-      </td>
-    </tr>
   );
 }
