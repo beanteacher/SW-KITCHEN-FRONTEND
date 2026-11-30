@@ -9,11 +9,14 @@ import {
   AdminDigitsInput,
   AdminFieldError,
   AdminInput,
+  AdminSidePanel,
   AdminTable,
   AdminTd,
   AdminTh,
 } from "@/shared/ui/admin";
+import { toCatalogItem } from "../lib/catalogItem";
 import { lineAmount, totalAmount } from "../lib/itemAmount";
+import type { RenderProductPicker } from "../model/productPicker";
 import type { EstimateWriteSchema } from "../model/schema/estimateWriteSchema";
 import CustomItemDialog from "./CustomItemDialog";
 import WriteSection from "./WriteSection";
@@ -47,10 +50,12 @@ function ItemTypeTag({ itemType }: { itemType: EstimateWriteSchema.ItemValues["i
 
 interface Props {
   readOnly: boolean;
+  // [제품에서 추가] 패널 안의 제품 목록
+  renderProductPicker: RenderProductPicker;
 }
 
 // 품목 표: 넣은 순서대로 보인다 ([견적 완료] 때 서버가 품명·규격순으로 정렬해 저장한다)
-export default function ItemsSection({ readOnly }: Props) {
+export default function ItemsSection({ readOnly, renderProductPicker }: Props) {
   const {
     control,
     register,
@@ -59,6 +64,10 @@ export default function ItemsSection({ readOnly }: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: "items", keyName: "fieldKey" });
   const items = useWatch({ control, name: "items" }) ?? [];
   const [customOpen, setCustomOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const addedOptionIds = new Set(
+    items.flatMap((item) => (item.productOptionId ? [item.productOptionId] : [])),
+  );
   const columns = readOnly ? COLUMNS.filter((column) => column.label !== "관리") : COLUMNS;
   const lineError = (index: number) => {
     const line = errors.items?.[index];
@@ -77,7 +86,7 @@ export default function ItemsSection({ readOnly }: Props) {
       action={
         !readOnly && (
           <>
-            <AdminButton size="compact" disabled>
+            <AdminButton size="compact" onClick={() => setPickerOpen(true)}>
               + 제품에서 추가
             </AdminButton>
             <AdminButton size="compact" variant="outline" onClick={() => setCustomOpen(true)}>
@@ -264,6 +273,26 @@ export default function ItemsSection({ readOnly }: Props) {
           재고품·중고품은 [견적 완료] 때 이 수량만큼 잡아 둡니다. 신제품·주문제작은 잡지 않습니다.
           &quot;판매 가능&quot;은 지금 고객이 살 수 있는 수량입니다.
         </p>
+      )}
+      {!readOnly && (
+        <AdminSidePanel
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          title="제품에서 추가"
+          description="상품 코드를 골라 [선택 추가]를 누르거나 줄의 [추가]를 누르면 품목 맨 아래에 1개씩 들어갑니다. 패널은 닫히지 않아 이어서 추가할 수 있습니다."
+        >
+          {renderProductPicker({
+            addedOptionIds,
+            onAdd: (picked) => {
+              append(picked.map(({ product, option }) => toCatalogItem(product, option)));
+              toast(
+                picked.length > 1
+                  ? `품목 ${picked.length}개를 추가했습니다.`
+                  : "품목에 추가했습니다.",
+              );
+            },
+          })}
+        </AdminSidePanel>
       )}
       {!readOnly && (
         <CustomItemDialog

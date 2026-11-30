@@ -99,6 +99,7 @@ describe("견적서 작성 폼 처음 값", () => {
       {
         key: expect.any(String),
         id: 12,
+        productOptionId: 30,
         itemType: "USED",
         itemName: "상부선반",
         spec: "1500*350*770",

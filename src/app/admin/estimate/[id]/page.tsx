@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { EstimateWritePage } from "@/features/estimate-admin-write";
+import { EstimateWriteAdmin } from "@/widgets/estimate-admin";
 import { FreshPage } from "@/shared/ui";
 
 export default function AdminEstimateWriteRoute() {
@@ -7,7 +7,7 @@ export default function AdminEstimateWriteRoute() {
   return (
     <Suspense>
       <FreshPage>
-        <EstimateWritePage />
+        <EstimateWriteAdmin />
       </FreshPage>
     </Suspense>
   );

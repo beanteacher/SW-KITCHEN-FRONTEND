@@ -6,6 +6,7 @@ import { useAdminEstimate } from "@/entities/estimate";
 import { ApiError } from "@/shared/api";
 import { ErrorView, StatusView } from "@/shared/ui";
 import { adminButtonClass } from "@/shared/ui/admin";
+import type { RenderProductPicker } from "../model/productPicker";
 import EstimateWriteForm from "./EstimateWriteForm";
 
 const BACK = { href: "/admin/estimate/request?tab=assigned", label: "← 목록" };
@@ -23,8 +24,13 @@ function Notice({ message, back = BACK }: { message: string; back?: typeof BACK 
   );
 }
 
+interface Props {
+  // [제품에서 추가] 패널 안의 제품 목록. 화면을 조립하는 곳에서 넣는다
+  renderProductPicker: RenderProductPicker;
+}
+
 // 견적서 작성 화면: 주소의 견적을 받아 온 뒤 폼을 채운다
-export default function EstimateWritePage() {
+export default function EstimateWritePage({ renderProductPicker }: Props) {
   // 주소의 id. 숫자가 아니면 없는 견적으로 본다
   const id = Number(useParams<{ id: string }>().id);
   const validId = Number.isInteger(id) && id > 0;
@@ -53,5 +59,5 @@ export default function EstimateWritePage() {
       />
     );
   }
-  return <EstimateWriteForm detail={data} />;
+  return <EstimateWriteForm detail={data} renderProductPicker={renderProductPicker} />;
 }

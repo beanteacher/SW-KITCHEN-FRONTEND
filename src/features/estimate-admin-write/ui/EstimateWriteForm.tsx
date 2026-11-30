@@ -11,6 +11,7 @@ import {
 } from "@/entities/estimate";
 import { AdminButton, AdminPageHeader, AdminTextarea, adminButtonClass } from "@/shared/ui/admin";
 import { toWriteFormValues } from "../lib/writeFormValues";
+import type { RenderProductPicker } from "../model/productPicker";
 import { EstimateWriteSchema } from "../model/schema/estimateWriteSchema";
 import ItemsSection from "./ItemsSection";
 import SiteSection from "./SiteSection";
@@ -25,10 +26,11 @@ export const listHrefOf = (status: EstimateDto.Status) =>
 
 interface Props {
   detail: EstimateDto.AdminDetail;
+  renderProductPicker: RenderProductPicker;
 }
 
 // 견적서 작성: 위 요청서(읽기만), 아래 현장 확인 정보 · 담당자 의견, 맨 아래 고정 줄
-export default function EstimateWriteForm({ detail }: Props) {
+export default function EstimateWriteForm({ detail, renderProductPicker }: Props) {
   const readOnly = READ_ONLY.includes(detail.status);
   const first = detail.estimate === null;
   const form = useForm<EstimateWriteSchema.FormValues>({
@@ -74,7 +76,7 @@ export default function EstimateWriteForm({ detail }: Props) {
 
         <SiteSection request={detail.request} readOnly={readOnly} />
 
-        <ItemsSection readOnly={readOnly} />
+        <ItemsSection readOnly={readOnly} renderProductPicker={renderProductPicker} />
 
         <WriteSection title="담당자 의견">
           {readOnly ? (

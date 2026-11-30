@@ -24,6 +24,8 @@ export function toWriteFormValues(
     items: (estimate?.items ?? []).map((item) => ({
       key: newLineKey(),
       id: item.id,
+      // 패널에서 이미 넣은 상품 코드를 "추가됨"으로 보이는 데 쓴다. 서버에는 id 만 보낸다
+      productOptionId: item.productOptionId ?? undefined,
       itemType: item.itemType,
       itemName: item.itemName,
       spec: item.spec,

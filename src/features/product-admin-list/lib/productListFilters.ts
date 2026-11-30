@@ -1,3 +1,4 @@
+import type { CategoryDto } from "@/entities/category";
 import { type ProductDto, SALES_TYPE_LABEL } from "@/entities/product";
 
 export interface ProductListFilters {
@@ -31,4 +32,16 @@ export function toProductListQuery({ keyword, categoryId, salesType, page }: Pro
   if (salesType) params.set("salesType", salesType);
   if (page > 1) params.set("page", String(page));
   return params.toString();
+}
+
+// categoryId 가 대분류면 그 대분류, 중분류면 그 부모를 고른 것으로 본다
+export function categorySelection(tree: CategoryDto.Tree[], categoryId: number | null) {
+  const big = tree.find(
+    (item) => item.id === categoryId || item.children?.some((child) => child.id === categoryId),
+  );
+  return {
+    bigId: big?.id ?? null,
+    midId: big && big.id !== categoryId ? categoryId : null,
+    mids: big?.children ?? [],
+  };
 }
