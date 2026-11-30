@@ -38,3 +38,9 @@ export function completeFailure(error: ApiError): CompleteFailure | null {
   }
   return null;
 }
+
+// 수량이 모자란 줄 아래 빨간 글씨
+export const shortLineMessage = (remaining: number) =>
+  remaining > 0
+    ? `판매 가능 수량이 ${remaining}개입니다. 수량을 ${remaining} 이하로 줄이거나 빼 주세요.`
+    : "판매 가능 수량이 없습니다. 이 품목을 빼 주세요.";

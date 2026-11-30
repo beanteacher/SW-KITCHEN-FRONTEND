@@ -1,18 +1,32 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import {
   type EstimateDto,
+  estimateKeys,
   EstimateStatusBadge,
   estimateName,
   RequestSheet,
 } from "@/entities/estimate";
-import { AdminButton, AdminPageHeader, AdminTextarea, adminButtonClass } from "@/shared/ui/admin";
+import { toApiError } from "@/shared/api";
+import { applyServerFieldErrors } from "@/shared/lib";
+import {
+  AdminButton,
+  AdminErrorNotice,
+  AdminPageHeader,
+  AdminTextarea,
+  adminButtonClass,
+} from "@/shared/ui/admin";
+import { basedOnOf, toCompleteBody } from "../lib/completeBody";
+import { completeFailure, shortLineMessage } from "../lib/completeFailure";
 import { toWriteFormValues } from "../lib/writeFormValues";
 import type { RenderProductPicker } from "../model/productPicker";
 import { EstimateWriteSchema } from "../model/schema/estimateWriteSchema";
+import { useCompleteEstimate } from "../model/useCompleteEstimate";
 import ItemsSection from "./ItemsSection";
 import SiteSection from "./SiteSection";
 import WriteSection from "./WriteSection";
@@ -40,6 +54,62 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
   const name = estimateName(detail.request.storeName, detail.customerName);
   const listHref = listHrefOf(detail.status);
   const comment = useWatch({ control: form.control, name: "staffComment" });
+  const queryClient = useQueryClient();
+  const complete = useCompleteEstimate(detail.id);
+  // 막혀서 아무것도 저장하지 못했을 때 품목 표 위 빨간 안내. 다시 누르거나 다시 불러올 때까지 남는다
+  const [notice, setNotice] = useState<{ message: string; reload: boolean } | null>(null);
+  // 수량이 모자란 줄(줄 key) → 이 견적이 가질 수 있는 수량
+  const [shortByKey, setShortByKey] = useState<Record<string, number>>({});
+  const noticeRef = useRef<HTMLDivElement>(null);
+
+  const showNotice = (message: string, reload = false) => {
+    setNotice({ message, reload });
+    requestAnimationFrame(() => noticeRef.current?.scrollIntoView({ block: "center" }));
+  };
+
+  // 화면 검사를 먼저 하고, 틀리면 보내지 않는다 (첫 오류 칸으로 커서를 옮긴다)
+  const handleComplete = () =>
+    form.handleSubmit((values) => {
+      setNotice(null);
+      setShortByKey({});
+      complete.mutate(toCompleteBody(values, basedOnOf(detail.estimate)), {
+        // 성공하면 받은 견적서로 화면을 다시 채운다 (품목은 서버가 품명·규격순으로 정렬해 저장한다)
+        onError: (error) => {
+          const apiError = toApiError(error);
+          const failure = completeFailure(apiError);
+          if (failure) {
+            const short: Record<string, number> = {};
+            Object.entries(failure.remaining).forEach(([index, remaining]) => {
+              const line = values.items[Number(index)];
+              if (!line) return;
+              short[line.key] = remaining;
+              form.setError(`items.${Number(index)}.quantity`, {
+                type: "server",
+                message: shortLineMessage(remaining),
+              });
+            });
+            setShortByKey(short);
+            showNotice(failure.notice, failure.reload);
+            return;
+          }
+          if (applyServerFieldErrors(apiError, form.setError) > 0) return;
+          showNotice(`견적 완료하지 못했습니다. ${apiError.message} 아무것도 저장하지 않았습니다.`);
+        },
+      });
+    })();
+
+  // 그 사이 다른 사람이 완료한 견적서를 다시 받는다. 받으면 화면을 새로 채운다
+  // 받은 값이 같아 화면이 다시 그려지지 않아도 고친 내용을 버리고 안내를 지운다
+  const handleReload = async () => {
+    await queryClient.invalidateQueries({ queryKey: estimateKeys.adminDetail(detail.id) });
+    const fresh = queryClient.getQueryData<EstimateDto.AdminDetail>(
+      estimateKeys.adminDetail(detail.id),
+    );
+    if (!fresh) return;
+    form.reset(toWriteFormValues(fresh.request, fresh.estimate));
+    setNotice(null);
+    setShortByKey({});
+  };
 
   const description = readOnly
     ? undefined
@@ -76,7 +146,28 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
 
         <SiteSection request={detail.request} readOnly={readOnly} />
 
-        <ItemsSection readOnly={readOnly} renderProductPicker={renderProductPicker} />
+        {notice && (
+          <div ref={noticeRef}>
+            <AdminErrorNotice
+              className="mt-[22px] -mb-2"
+              action={
+                notice.reload && (
+                  <AdminButton size="compact" variant="outline" onClick={handleReload}>
+                    다시 불러오기
+                  </AdminButton>
+                )
+              }
+            >
+              {notice.message}
+            </AdminErrorNotice>
+          </div>
+        )}
+
+        <ItemsSection
+          readOnly={readOnly}
+          renderProductPicker={renderProductPicker}
+          shortByKey={shortByKey}
+        />
 
         <WriteSection title="담당자 의견">
           {readOnly ? (
@@ -105,7 +196,11 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
             )}
           </div>
           {!readOnly && (
-            <AdminButton className="h-9 min-w-[100px]" disabled>
+            <AdminButton
+              className="h-9 min-w-[100px]"
+              disabled={complete.isPending}
+              onClick={handleComplete}
+            >
               {first ? "견적 완료" : "다시 견적 완료"}
             </AdminButton>
           )}

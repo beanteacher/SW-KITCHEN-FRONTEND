@@ -52,10 +52,12 @@ interface Props {
   readOnly: boolean;
   // [제품에서 추가] 패널 안의 제품 목록
   renderProductPicker: RenderProductPicker;
+  // [견적 완료] 때 수량이 모자랐던 줄(줄 key) → 남은 수량
+  shortByKey: Record<string, number>;
 }
 
 // 품목 표: 넣은 순서대로 보인다 ([견적 완료] 때 서버가 품명·규격순으로 정렬해 저장한다)
-export default function ItemsSection({ readOnly, renderProductPicker }: Props) {
+export default function ItemsSection({ readOnly, renderProductPicker, shortByKey }: Props) {
   const {
     control,
     register,
@@ -207,7 +209,12 @@ export default function ItemsSection({ readOnly, renderProductPicker }: Props) {
                   </AdminTd>
                   <AdminTd className={NUM}>{formatNumber(lineAmount(item))}</AdminTd>
                   <AdminTd className={NUM}>
-                    {item.visibleQty == null ? (
+                    {/* 수량이 모자라 막힌 줄은 고칠 때까지 남은 수량을 빨갛게 */}
+                    {item.key in shortByKey && errors.items?.[index]?.quantity ? (
+                      <span className="font-semibold text-admin-error">
+                        남은 {shortByKey[item.key]}
+                      </span>
+                    ) : item.visibleQty == null ? (
                       DASH
                     ) : (
                       <span

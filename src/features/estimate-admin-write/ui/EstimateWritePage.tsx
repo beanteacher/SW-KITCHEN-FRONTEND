@@ -59,5 +59,12 @@ export default function EstimateWritePage({ renderProductPicker }: Props) {
       />
     );
   }
-  return <EstimateWriteForm detail={data} renderProductPicker={renderProductPicker} />;
+  return (
+    <EstimateWriteForm
+      // 완료·다시 불러오기로 견적서가 바뀌면 폼을 새 값으로 다시 채운다
+      key={`${data.status}-${data.estimate?.revisedAt ?? data.estimate?.quotedAt ?? "new"}`}
+      detail={data}
+      renderProductPicker={renderProductPicker}
+    />
+  );
 }
