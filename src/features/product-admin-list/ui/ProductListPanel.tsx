@@ -3,9 +3,30 @@
 import type { ReactNode } from "react";
 import type { ProductDto } from "@/entities/product";
 import { AlertDialog, Pagination } from "@/shared/ui";
-import { AdminButton, AdminErrorNotice, AdminTable } from "@/shared/ui/admin";
+import Link from "next/link";
+import {
+  AdminButton,
+  AdminCheckbox,
+  AdminErrorNotice,
+  AdminTable,
+  adminButtonClass,
+} from "@/shared/ui/admin";
 import { useProductListBody } from "../model/useProductListBody";
-import ProductListTable from "./ProductListTable";
+import ProductListTable, { type ProductTableSlot } from "./ProductListTable";
+
+const editHref = (product: ProductDto.AdminSummary) => `/admin/product/${product.id}/edit`;
+
+// 제품마다 [수정]. 제품명 링크와 같은 곳으로 간다
+const EDIT_SLOT: ProductTableSlot = {
+  label: "관리",
+  width: 64,
+  per: "product",
+  cell: (product) => (
+    <Link href={editHref(product)} className={adminButtonClass({ variant: "edit", size: "xs" })}>
+      수정
+    </Link>
+  ),
+};
 
 type PageTarget = { getHref: (page: number) => string } | { onPageChange: (page: number) => void };
 
@@ -88,11 +109,31 @@ export default function ProductListPanel({
         {deleteError && <AdminErrorNotice className="mb-2">{deleteError}</AdminErrorNotice>}
         <ProductListTable
           products={products}
-          picked={picked}
-          allPicked={allPicked}
-          readOnly={readOnly}
-          onTogglePick={handleTogglePick}
-          onTogglePickAll={handleTogglePickAll}
+          // 제품마다 고른다 (선택 삭제는 제품 단위)
+          pickSlot={{
+            label: "고르기",
+            width: 36,
+            per: "product",
+            header: (
+              <AdminCheckbox
+                label="이 페이지 제품 모두 고르기"
+                hideLabel
+                checked={allPicked}
+                onChange={handleTogglePickAll}
+              />
+            ),
+            cell: (product) => (
+              <AdminCheckbox
+                label={`${product.name} 고르기`}
+                hideLabel
+                checked={picked.has(product.id)}
+                onChange={() => handleTogglePick(product.id)}
+              />
+            ),
+          }}
+          manageSlot={readOnly ? undefined : EDIT_SLOT}
+          nameHref={readOnly ? undefined : editHref}
+          isPicked={(product) => picked.has(product.id)}
         />
         <div className="mt-5">
           <Pagination page={params.page} totalPages={totalPages} size="sm" {...pageTarget} />
