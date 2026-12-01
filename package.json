@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "playwright test --project=chromium --project=webkit",
+    "e2e:customer-login": "E2E_WATCH=1 playwright test --project=customer-login",
     "format": "prettier --write ."
   },
   "packageManager": "pnpm@12.3.4",

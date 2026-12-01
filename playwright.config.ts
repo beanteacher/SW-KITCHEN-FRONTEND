@@ -23,6 +23,12 @@ export default defineConfig({
       },
     },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    // 카카오 고객 로그인 저장. 사람이 로그인해야 해서 눈으로 보는 창에서만 돈다 (pnpm e2e:customer-login)
+    {
+      name: "customer-login",
+      testMatch: /customer-login\.setup\.ts/,
+      use: devices["Desktop Chrome"],
+    },
   ],
   webServer: {
     command: "pnpm dev",

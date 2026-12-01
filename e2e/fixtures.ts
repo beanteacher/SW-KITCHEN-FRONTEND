@@ -5,6 +5,8 @@ import {
   test as playwrightTest,
   type Page,
 } from "@playwright/test";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { WATCH_BROWSER_URL } from "./watchBrowser";
 
 // 로컬 첫 관리자 계정. DB 에 다른 비밀번호로 만들어져 있으면 E2E_PASSWORD 로 넘긴다
@@ -26,11 +28,55 @@ export async function login(page: Page, path = "/login") {
   await page.waitForURL((url) => url.pathname !== "/login");
 }
 
+// 카카오로 가입한 고객. 카카오 화면은 테스트가 대신 넘길 수 없어서, 사람이 한 번 로그인한 쿠키를 저장해 두고 쓴다
+// (pnpm e2e:customer-login). 이 파일은 git 에 올리지 않는다
+const CUSTOMER_STATE = resolve("e2e/.auth/customer.json");
+const API_HEADERS = { "X-Requested-With": "XMLHttpRequest" };
+
+// 이 앱(localhost)의 로그인 쿠키만 남긴다. 같은 창에 있는 카카오 쿠키는 남기지 않는다
+export async function saveCustomerState(page: Page) {
+  const cookies = (await page.context().cookies()).filter((cookie) =>
+    ["access_token", "refresh_token"].includes(cookie.name),
+  );
+  mkdirSync(dirname(CUSTOMER_STATE), { recursive: true });
+  writeFileSync(CUSTOMER_STATE, JSON.stringify({ cookies }, null, 2));
+}
+
+// 저장해 둔 카카오 고객 쿠키로 들어간다. 재발급으로 새 쿠키를 받아 다시 저장해, 돌릴 때마다 14일이 이어진다
+export async function loginAsCustomer(page: Page, to = "/") {
+  if (!existsSync(CUSTOMER_STATE)) {
+    throw new Error(
+      "카카오 고객 로그인이 없습니다. pnpm e2e:customer-login 으로 한 번 로그인해 주세요",
+    );
+  }
+  const { cookies } = JSON.parse(readFileSync(CUSTOMER_STATE, "utf8")) as {
+    cookies: Parameters<BrowserContext["addCookies"]>[0];
+  };
+  const context = page.context();
+  await context.clearCookies();
+  await context.addCookies(cookies);
+  const refreshed = await context.request.post("/api/v1/auth/refresh", { headers: API_HEADERS });
+  if (!refreshed.ok()) {
+    throw new Error(
+      "카카오 고객 로그인이 끝났습니다 (14일). pnpm e2e:customer-login 으로 다시 로그인해 주세요",
+    );
+  }
+  await saveCustomerState(page);
+  await page.goto(to);
+}
+
 // 로그인 안 한 상태에서 내 정보·재발급이 401 을 받는 건 정상 흐름이다. 브라우저가 이걸 콘솔 오류로 남긴다
 const EXPECTED = [/Failed to load resource: the server responded with a status of 401/];
 
+// 로컬 이미지 저장소(LocalStack 무료판)는 다시 켜면 올린 파일이 사라진다. 로컬에서는 사진이 없어도 되므로
+// 그 저장소의 파일을 못 불러온 오류는 세지 않는다 (다른 주소의 404 는 그대로 센다)
+const LOCAL_STORAGE_ORIGIN = "http://localhost:4566/";
+const isLocalStorageMiss = (message: ConsoleMessage) =>
+  message.text().startsWith("Failed to load resource") &&
+  message.location().url.startsWith(LOCAL_STORAGE_ORIGIN);
+
 // 눈으로 보며 돌릴 때(E2E_WATCH=1)는 미리 띄운 Chrome 에 붙어 첫 탭 하나에서 이어 간다. 테스트가 실패해도 창은 닫지 않는다.
-// 테스트 사이에는 쿠키만 지운다. 다른 사람으로 로그인해 보는 테스트(browser.newPage)만 창이 하나 더 뜬다
+// 테스트 사이에는 쿠키와 바꿔 끼운 응답(page.route)을 지운다. 다른 사람으로 로그인해 보는 테스트(browser.newPage)만 창이 하나 더 뜬다
 const watchTest = playwrightTest.extend<
   object,
   { sharedContext: BrowserContext; sharedPage: Page }
@@ -67,9 +113,11 @@ const watchTest = playwrightTest.extend<
   ],
   // 이름이 use 이면 lint 가 React 훅으로 잘못 본다
   context: async ({ sharedContext }, provide) => provide(sharedContext),
+  // 한 탭을 이어 쓰므로, 테스트가 page.route 로 바꿔 끼운 응답도 다음 테스트로 넘어가지 않게 뗀다
   page: async ({ sharedContext, sharedPage }, provide) => {
     await sharedContext.clearCookies();
     await provide(sharedPage);
+    await sharedPage.unrouteAll({ behavior: "ignoreErrors" });
   },
 });
 const base = process.env.E2E_WATCH ? watchTest : playwrightTest;
@@ -85,6 +133,7 @@ export const test = base.extend<{ consoleErrors: string[]; expectedConsoleErrors
       const onConsole = (message: ConsoleMessage) => {
         if (message.type() !== "error") return;
         if (expected.some((pattern) => pattern.test(message.text()))) return;
+        if (isLocalStorageMiss(message)) return;
         errors.push(`${new URL(page.url()).pathname}: ${message.text().split("\n")[0]}`);
       };
       const onPageError = (error: Error) => {
