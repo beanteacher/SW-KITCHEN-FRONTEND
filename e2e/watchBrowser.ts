@@ -29,6 +29,11 @@ export default async function startWatchBrowser() {
       `--window-size=${width},${height}`,
       "--no-first-run",
       "--no-default-browser-check",
+      // 창이 다른 창에 가려지거나 뒤에 있으면 Chrome 이 탭의 타이머를 늦춰(심하면 1분에 한 번) 3초 알림이 1분 넘게 남았다.
+      // Playwright 가 직접 띄우는 브라우저에 붙이는 것과 같은 옵션으로 늦추지 않게 한다
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
       "about:blank",
     ],
     { detached: true, stdio: "ignore" },
