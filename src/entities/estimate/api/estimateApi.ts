@@ -37,6 +37,10 @@ export const changeStaff = (id: number, staffId: number) =>
     json: { staffId },
   });
 
+// 그 제품 옵션을 잡아 둔 견적. 제품 저장이 재고 < 잡아 둔 수량으로 막힐 때 본다
+export const reservations = (optionId: number) =>
+  apiRequest<EstimateDto.Reservation[]>(`admin/product/option/${optionId}/reservation`);
+
 // 아무도 맡지 않은 견적 요청 수 (왼쪽 메뉴 빨간 동그라미)
 export const requestedCount = () => apiRequest<EstimateDto.Count>("admin/estimate/requested-count");
 

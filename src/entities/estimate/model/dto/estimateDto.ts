@@ -179,6 +179,21 @@ export interface AdminSummary {
   totalAmount: number | null;
 }
 
+// 제품 옵션을 잡아 둔 견적 한 줄. 남의 견적(editable false)은 가게 이름·지역·요청일이 없다
+export interface Reservation {
+  estimateRequestId: number;
+  staffName: string;
+  quantity: number;
+  // 내가 맡았거나 관리자면 견적서를 고치러 갈 수 있다
+  editable: boolean;
+  // 내가 맡은 견적
+  mine: boolean;
+  storeName: string | null;
+  regionSido: string | null;
+  regionSigungu: string | null;
+  createdAt: string | null;
+}
+
 export interface Count {
   count: number;
 }

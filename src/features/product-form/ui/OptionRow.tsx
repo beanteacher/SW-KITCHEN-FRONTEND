@@ -39,6 +39,8 @@ interface Props {
   imagesOpen: boolean;
   onToggleImages: () => void;
   onRemove: () => void;
+  // 재고를 잡아 둔 수량보다 줄이려다 막힌 옵션의 잡아 둔 견적을 연다
+  onShowReservations: (optionId: number, productCode: string) => void;
 }
 
 // 옵션 표 한 줄 (+ 펼치면 그 아래 추가 이미지 줄). 지울 옵션은 흐리게 두고 [↺] 로 되돌린다
@@ -50,6 +52,7 @@ export default function OptionRow({
   imagesOpen,
   onToggleImages,
   onRemove,
+  onShowReservations,
 }: Props) {
   const {
     register,
@@ -110,6 +113,15 @@ export default function OptionRow({
         )}
       />
       {error?.[key] && <AdminFieldError>{error[key].message}</AdminFieldError>}
+      {key === "stockQty" && error?.stockQty && option.id && option.reservedQty > 0 && (
+        <button
+          type="button"
+          onClick={() => option.id && onShowReservations(option.id, option.productCode ?? "")}
+          className="mt-0.5 block cursor-pointer text-left text-xs text-[#1a56c4] underline"
+        >
+          잡아 둔 견적 보기
+        </button>
+      )}
       {key === "stockQty" && option.reservedQty > 0 && (
         <span
           title="주문·견적에 묶인 수량. 재고는 이보다 작게 못 바꿉니다"

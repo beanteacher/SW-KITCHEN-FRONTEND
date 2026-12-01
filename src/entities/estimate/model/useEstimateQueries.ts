@@ -17,6 +17,7 @@ export const estimateKeys = {
   adminAll: (params: EstimateDto.AllSearchParams) =>
     [...estimateKeys.admin(), "all", params] as const,
   requestedCount: () => [...estimateKeys.admin(), "requested-count"] as const,
+  reservations: (optionId: number) => [...estimateKeys.admin(), "reservations", optionId] as const,
 };
 
 // 페이지를 넘기는 동안 이전 목록을 그대로 둔다
@@ -50,6 +51,14 @@ export const useAdminEstimate = (id: number | null) =>
     queryKey: estimateKeys.adminDetail(id ?? 0),
     queryFn: () => EstimateApi.adminDetail(id ?? 0),
     enabled: id !== null,
+  });
+
+// optionId 가 없으면 읽지 않는다
+export const useReservations = (optionId: number | null) =>
+  useQuery({
+    queryKey: estimateKeys.reservations(optionId ?? 0),
+    queryFn: () => EstimateApi.reservations(optionId ?? 0),
+    enabled: optionId !== null,
   });
 
 export const useRequestedCount = () =>

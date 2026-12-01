@@ -39,10 +39,11 @@ const EMPTY_BULK: Record<BulkKey, string> = {
 
 interface Props {
   isEdit: boolean;
+  onShowReservations: (optionId: number, productCode: string) => void;
 }
 
 // 옵션(사이즈) 표. 한 줄이 한 사이즈. 위에 "모든 옵션에 같은 값", 아래 [+ 옵션 추가]
-export default function OptionSection({ isEdit }: Props) {
+export default function OptionSection({ isEdit, onShowReservations }: Props) {
   const {
     control,
     getValues,
@@ -202,6 +203,7 @@ export default function OptionSection({ isEdit }: Props) {
                 imagesOpen={openRows.has(field.id)}
                 onToggleImages={() => toggleImages(field.id)}
                 onRemove={() => handleRemove(index)}
+                onShowReservations={onShowReservations}
               />
             ))}
           </tbody>
