@@ -130,7 +130,9 @@ export interface ItemBody {
 }
 
 // 백오피스 탭 목록 (견적 요청·담당자 배정·견적 완료 …). 정렬을 보내지 않으면 서버가 탭마다 정한다
-export type AdminOrderBy = "CREATED_ASC" | "CREATED_DESC" | "OPEN_DATE_ASC";
+// QUOTED_* 는 견적일(처음 견적 완료한 시각) 순
+export type AdminOrderBy =
+  "CREATED_ASC" | "CREATED_DESC" | "OPEN_DATE_ASC" | "QUOTED_DESC" | "QUOTED_ASC";
 
 export interface AdminSearchParams {
   status: Status;

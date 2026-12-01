@@ -29,16 +29,22 @@ const TAB_STATUS: Record<ListTab, EstimateDto.Status> = {
   canceled: "CANCELED",
 };
 
-// 견적 요청은 오래 기다린 것부터, 담당자 배정은 오픈이 가까운 것부터, 견적서는 최근 요청부터
+// 견적 요청은 오래 기다린 것부터, 담당자 배정은 오픈이 가까운 것부터, 견적서는 최근 견적부터
 export const DEFAULT_ORDER: Record<ListTab, EstimateDto.AdminOrderBy> = {
   requested: "CREATED_ASC",
   assigned: "OPEN_DATE_ASC",
-  quoted: "CREATED_DESC",
-  ordered: "CREATED_DESC",
-  canceled: "CREATED_DESC",
+  quoted: "QUOTED_DESC",
+  ordered: "QUOTED_DESC",
+  canceled: "QUOTED_DESC",
 };
 
-const ORDERS: EstimateDto.AdminOrderBy[] = ["CREATED_ASC", "CREATED_DESC", "OPEN_DATE_ASC"];
+const ORDERS: EstimateDto.AdminOrderBy[] = [
+  "CREATED_ASC",
+  "CREATED_DESC",
+  "OPEN_DATE_ASC",
+  "QUOTED_DESC",
+  "QUOTED_ASC",
+];
 
 const isOrder = (value: string | null): value is EstimateDto.AdminOrderBy =>
   ORDERS.some((order) => order === value);

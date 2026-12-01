@@ -74,9 +74,10 @@ describe("견적 요청 목록 서버 조건", () => {
 describe("견적서 목록 주소 조건", () => {
   const parseQuoted = (query: string) => parseListFilters(new URLSearchParams(query), QUOTED_TABS);
 
-  it("첫 탭은 견적 완료, 기본은 최근 요청순이고 주소에 남기지 않는다", () => {
+  it("첫 탭은 견적 완료, 기본은 최근 견적순이고 주소에 남기지 않는다", () => {
     const filters = parseQuoted("");
-    expect(filters).toMatchObject({ tab: "quoted", orderBy: "CREATED_DESC", page: 1 });
+    expect(filters).toMatchObject({ tab: "quoted", orderBy: "QUOTED_DESC", page: 1 });
+    expect(parseQuoted("order=QUOTED_ASC").orderBy).toBe("QUOTED_ASC");
     expect(toListQuery(filters, QUOTED_TABS)).toBe("");
     expect(toAdminSearchParams(filters).status).toBe("QUOTED");
   });

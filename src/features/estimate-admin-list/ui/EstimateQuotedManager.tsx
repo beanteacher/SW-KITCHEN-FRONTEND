@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatRegion, useAdminEstimates } from "@/entities/estimate";
+import { type EstimateDto, formatRegion, useAdminEstimates } from "@/entities/estimate";
 import { formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
   AdminPageHeader,
+  AdminSelect,
   AdminTable,
   AdminTd,
   AdminTh,
@@ -30,13 +31,19 @@ const EMPTY_MESSAGE: Partial<Record<ListTab, string>> = {
   canceled: "취소된 견적이 없습니다.",
 };
 
+const ORDER_OPTIONS: { value: EstimateDto.AdminOrderBy; label: string }[] = [
+  { value: "QUOTED_DESC", label: "최근 견적순" },
+  { value: "QUOTED_ASC", label: "오래된 견적순" },
+];
+
 const COLUMN_COUNT = 9;
 const DASH = <span className="text-admin-muted">-</span>;
 
 // 견적서 화면: 견적 완료 뒤의 견적. 견적 완료는 [수정], 주문 완료·취소는 [조회]로 견적서 작성 화면을 연다
 // 담당자에게는 서버가 자기가 맡은 견적만 준다
 export default function EstimateQuotedManager() {
-  const { filters, hrefWith, tabHref, search, reset } = useRequestListSearchParams(QUOTED_TABS);
+  const { filters, hrefWith, tabHref, search, sort, reset } =
+    useRequestListSearchParams(QUOTED_TABS);
   const { data, isPending, isError, refetch } = useAdminEstimates(toAdminSearchParams(filters));
   const editable = filters.tab === "quoted";
   const searching = !!(filters.keyword || filters.sido);
@@ -120,9 +127,18 @@ export default function EstimateQuotedManager() {
         onReset={reset}
       />
 
-      <p className="mb-2">
-        검색 결과 <b className="text-admin-error">{formatNumber(data?.totalElements ?? 0)}</b>건
-      </p>
+      <div className="mb-2 flex items-end justify-between gap-2">
+        <p>
+          검색 결과 <b className="text-admin-error">{formatNumber(data?.totalElements ?? 0)}</b>건
+        </p>
+        <AdminSelect
+          aria-label="정렬"
+          className="w-[150px]"
+          options={ORDER_OPTIONS}
+          value={filters.orderBy}
+          onChange={sort}
+        />
+      </div>
       <AdminTable>
         <table className="w-full table-fixed border-collapse text-[13px] leading-[18px]">
           <colgroup>
