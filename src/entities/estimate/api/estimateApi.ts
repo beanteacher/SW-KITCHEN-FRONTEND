@@ -20,6 +20,23 @@ export const adminList = (params: EstimateDto.AdminSearchParams) =>
     ),
   });
 
+// 관리자만. 상태는 status=A&status=B 처럼 여러 번 붙인다
+export const adminAll = ({ status, ...rest }: EstimateDto.AllSearchParams) => {
+  const searchParams = new URLSearchParams();
+  status?.forEach((item) => searchParams.append("status", item));
+  Object.entries(rest).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") searchParams.set(key, String(value));
+  });
+  return apiRequest<PageResponse<EstimateDto.AdminSummary>>("admin/estimate/all", { searchParams });
+};
+
+// 관리자만. 담당자 배정·견적 완료 상태에서만 된다 (그 밖은 409 ESTIMATE_NOT_EDITABLE), 정지했거나 없는 직원은 404 STAFF_NOT_FOUND
+export const changeStaff = (id: number, staffId: number) =>
+  apiRequest<EstimateDto.AdminDetail>(`admin/estimate/${id}/staff`, {
+    method: "patch",
+    json: { staffId },
+  });
+
 // 아무도 맡지 않은 견적 요청 수 (왼쪽 메뉴 빨간 동그라미)
 export const requestedCount = () => apiRequest<EstimateDto.Count>("admin/estimate/requested-count");
 

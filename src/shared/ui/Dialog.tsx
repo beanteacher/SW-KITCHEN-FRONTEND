@@ -23,7 +23,8 @@ const VARIANT = {
     actions: "mt-[22px]",
   },
   admin: {
-    dialog: "w-[380px] rounded-[2px] p-6 text-[13px] backdrop:bg-black/50",
+    // 안의 드롭다운 목록이 창 밖으로 펼쳐질 수 있게 자르지 않는다
+    dialog: "w-[380px] overflow-visible rounded-[2px] p-6 text-[13px] backdrop:bg-black/50",
     title: "mb-3 text-base font-bold",
     body: "mb-5 leading-relaxed text-gray-600",
     actions: "",

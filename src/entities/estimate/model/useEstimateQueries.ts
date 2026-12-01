@@ -14,6 +14,8 @@ export const estimateKeys = {
   adminList: (params: EstimateDto.AdminSearchParams) =>
     [...estimateKeys.admin(), "list", params] as const,
   adminDetail: (id: number) => [...estimateKeys.admin(), "detail", id] as const,
+  adminAll: (params: EstimateDto.AllSearchParams) =>
+    [...estimateKeys.admin(), "all", params] as const,
   requestedCount: () => [...estimateKeys.admin(), "requested-count"] as const,
 };
 
@@ -32,6 +34,13 @@ export const useAdminEstimates = (params: EstimateDto.AdminSearchParams) =>
   useQuery({
     queryKey: estimateKeys.adminList(params),
     queryFn: () => EstimateApi.adminList(params),
+    placeholderData: keepPreviousData,
+  });
+
+export const useAdminAllEstimates = (params: EstimateDto.AllSearchParams) =>
+  useQuery({
+    queryKey: estimateKeys.adminAll(params),
+    queryFn: () => EstimateApi.adminAll(params),
     placeholderData: keepPreviousData,
   });
 

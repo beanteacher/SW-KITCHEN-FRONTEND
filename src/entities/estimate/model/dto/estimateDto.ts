@@ -145,6 +145,20 @@ export interface AdminSearchParams {
   size?: number;
 }
 
+// 관리자의 전체 견적. 상태는 여러 개(없으면 모두), 요청 기간은 요청일 기준이고 끝날도 넣는다 ("YYYY-MM-DD")
+export interface AllSearchParams {
+  status?: Status[];
+  staffId?: number;
+  from?: string;
+  to?: string;
+  keyword?: string;
+  regionSido?: string;
+  regionSigungu?: string;
+  orderBy?: AdminOrderBy;
+  page?: number;
+  size?: number;
+}
+
 // 백오피스 목록 한 줄. 견적서가 없으면 견적일·수정일·합계가 비어 있다
 export interface AdminSummary {
   id: number;
