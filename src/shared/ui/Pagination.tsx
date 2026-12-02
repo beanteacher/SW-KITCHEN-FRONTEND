@@ -31,12 +31,13 @@ export default function Pagination({ page, totalPages, size = "md", ...target }:
     SIZE[size],
   );
 
-  const go = (number: number, props: ComponentProps<"a">) =>
+  // 키는 칸마다 다르게 준다. 두 쪽뿐이면 [다음]·[마지막]이 같은 쪽 번호로 가서 번호를 키로 쓰면 겹친다
+  const go = (number: number, props: ComponentProps<"a">, key: string | number = number) =>
     "getHref" in target ? (
-      <Link key={number} href={target.getHref(number)} {...props} />
+      <Link key={key} href={target.getHref(number)} {...props} />
     ) : (
       <button
-        key={number}
+        key={key}
         type="button"
         onClick={() => target.onPageChange(number)}
         {...(props as ComponentProps<"button">)}
@@ -45,9 +46,13 @@ export default function Pagination({ page, totalPages, size = "md", ...target }:
 
   const arrow = (number: number, enabled: boolean, label: string, icon: ReactNode) =>
     enabled ? (
-      go(number, { "aria-label": label, className: cn(cell, "hover:bg-gray-50"), children: icon })
+      go(
+        number,
+        { "aria-label": label, className: cn(cell, "hover:bg-gray-50"), children: icon },
+        label,
+      )
     ) : (
-      <span aria-hidden className={cn(cell, "text-gray-300")}>
+      <span key={label} aria-hidden className={cn(cell, "text-gray-300")}>
         {icon}
       </span>
     );
