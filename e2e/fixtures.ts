@@ -14,6 +14,7 @@ export const USER_ID = process.env.E2E_USER_ID ?? "admin";
 const PASSWORD = process.env.E2E_PASSWORD ?? "1234";
 
 export async function login(page: Page, path = "/login") {
+  await leaveCustomer(page);
   await page.goto(path);
   await page.getByLabel("아이디").fill(USER_ID);
   await page.getByLabel("비밀번호", { exact: true }).fill(PASSWORD);
@@ -38,8 +39,19 @@ export async function saveCustomerState(page: Page) {
   const cookies = (await page.context().cookies()).filter((cookie) =>
     ["access_token", "refresh_token"].includes(cookie.name),
   );
+  if (!cookies.some((cookie) => cookie.name === "refresh_token")) return;
   mkdirSync(dirname(CUSTOMER_STATE), { recursive: true });
   writeFileSync(CUSTOMER_STATE, JSON.stringify({ cookies }, null, 2));
+}
+
+// 고객으로 있는 동안 화면이 스스로 재발급하면 저장해 둔 쿠키는 곧 못 쓰게 된다 (재발급하면 앞 토큰은 잠시 뒤 막힘).
+// 그래서 고객에서 벗어날 때(관리자 로그인·테스트 끝) 지금 쿠키를 다시 저장한다
+let customerActive = false;
+
+async function leaveCustomer(page: Page) {
+  if (!customerActive) return;
+  customerActive = false;
+  await saveCustomerState(page);
 }
 
 // 저장해 둔 카카오 고객 쿠키로 들어간다. 재발급으로 새 쿠키를 받아 다시 저장해, 돌릴 때마다 14일이 이어진다
@@ -62,6 +74,7 @@ export async function loginAsCustomer(page: Page, to = "/") {
     );
   }
   await saveCustomerState(page);
+  customerActive = true;
   await page.goto(to);
 }
 
@@ -148,6 +161,9 @@ export const test = base.extend<{ consoleErrors: string[]; expectedConsoleErrors
       // 한 창을 이어 쓸 때 다음 테스트로 넘어가지 않게 뗀다
       page.off("console", onConsole);
       page.off("pageerror", onPageError);
+      // 고객 쿠키를 저장하고 지운다. 남겨 두면 테스트가 끝난 뒤 열린 화면이 혼자 재발급해 저장한 쿠키를 못 쓰게 만든다
+      await leaveCustomer(page);
+      await page.context().clearCookies();
       expect(errors, "브라우저 콘솔 오류").toEqual([]);
     },
     { auto: true },

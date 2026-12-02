@@ -34,6 +34,8 @@ export default async function startWatchBrowser() {
       "--disable-background-timer-throttling",
       "--disable-backgrounding-occluded-windows",
       "--disable-renderer-backgrounding",
+      // 위 셋으로도 창을 오래 가려 두면 1분 단위로 늦추는 강한 늦춤이 남았다. 그것과 창 가림 판단을 끈다
+      "--disable-features=IntensiveWakeUpThrottling,CalculateNativeWinOcclusion",
       "about:blank",
     ],
     { detached: true, stdio: "ignore" },
