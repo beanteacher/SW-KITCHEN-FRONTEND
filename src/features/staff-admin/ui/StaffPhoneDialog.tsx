@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import type { MemberDto } from "@/entities/member";
 import { toast } from "@/shared/lib";
@@ -23,18 +22,13 @@ export default function StaffPhoneDialog({ staff, onClose }: Props) {
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors },
   } = useForm<StaffSchema.PhoneFormInput, unknown, StaffSchema.PhoneFormValues>({
     resolver: zodResolver(StaffSchema.PhoneSchema),
-    defaultValues: { phone: "" },
+    // 그 직원의 지금 번호를 처음부터 넣어 둔다. 열린 뒤에 채우면 그 사이 친 번호를 덮어썼다 (부르는 곳이 직원마다 key 를 바꿔 새로 만든다)
+    defaultValues: { phone: staff?.phone ?? "" },
   });
-
-  // 창을 열 때 그 직원의 지금 번호를 채운다
-  useEffect(() => {
-    if (staff) reset({ phone: staff.phone ?? "" });
-  }, [staff, reset]);
 
   const onSubmit = ({ phone }: StaffSchema.PhoneFormValues) => {
     if (!staff) return;

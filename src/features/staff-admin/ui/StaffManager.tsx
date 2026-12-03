@@ -208,7 +208,11 @@ export default function StaffManager({ myId }: Props) {
 
       <StaffAddDialog open={adding} onClose={() => setAdding(false)} />
       <StaffPasswordDialog staff={passwordTarget} onClose={() => setPasswordTarget(null)} />
-      <StaffPhoneDialog staff={phoneTarget} onClose={() => setPhoneTarget(null)} />
+      <StaffPhoneDialog
+        key={phoneTarget?.id ?? "closed"}
+        staff={phoneTarget}
+        onClose={() => setPhoneTarget(null)}
+      />
       <AlertDialog
         open={suspendTarget !== null}
         kind="confirm"
