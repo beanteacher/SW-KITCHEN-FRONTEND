@@ -308,7 +308,11 @@ test("재고를 잡아 둔 수량보다 줄이려 하면 막히고, 잡아 둔 �
   const panel = page.getByRole("dialog", {
     name: `${PRODUCTS.gasRange.name} ${gasRangeCode} 잡아 둔 견적`,
   });
-  const mine = panel.getByRole("row").filter({ hasText: seed.storeName }).first();
+  // 같은 가게 이름이 지난 실행에도 있을 수 있어 이 견적으로 가는 링크가 있는 줄을 집는다
+  const mine = panel
+    .getByRole("row")
+    .filter({ has: page.locator(`a[href="/admin/estimate/${idFor(MAIN)}"]`) });
+  await expect(mine).toContainText(seed.storeName);
   await expect(mine).toContainText("(나)");
   await expect(mine).toContainText("2");
   await mine.getByRole("link", { name: "견적 수정" }).click();
@@ -405,6 +409,9 @@ test("관리자 목록: 대기 중인 요청, 견적서 검색, 전체 견적의
   page,
 }) => {
   await login(page, "/login?redirect=%2Fadmin%2Festimate%2Frequest");
+  // 대기 목록은 오래된 순이 기본이라, 지난 실행의 요청이 쌓이면 이번 가게는 뒤쪽에 있다. 최근 요청순으로 본다
+  await pick(page, "정렬", "최근 요청순");
+  await expect(page).toHaveURL(/order=CREATED_DESC/);
   for (const index of WAITING) {
     await expect(
       page

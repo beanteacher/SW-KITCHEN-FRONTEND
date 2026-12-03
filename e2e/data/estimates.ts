@@ -508,10 +508,21 @@ export const STORES: EstimateRequestSeed[] = [
   },
 ];
 
-// 실행마다 쓸 가게 10곳 (지난 실행 수만큼 밀어서 고른다)
-export function storesForRun(existingRequests: number) {
-  const start = (Math.floor(existingRequests / 10) * 10) % STORES.length;
-  return Array.from({ length: 10 }, (_, i) => STORES[(start + i) % STORES.length]);
+// 실행마다 쓸 가게 10곳 (지난 실행 수만큼 밀어서 고른다). 20곳을 한 바퀴 다 쓰면
+// 같은 가게의 다음 지점(○○2호점)으로 이름을 바꿔, 실행이 쌓여도 같은 가게 이름이 겹치지 않게 한다
+export function storesForRun(existingRequests: number): EstimateRequestSeed[] {
+  const runIndex = Math.floor(existingRequests / 10);
+  const start = (runIndex * 10) % STORES.length;
+  const round = Math.floor((runIndex * 10) / STORES.length);
+  return Array.from({ length: 10 }, (_, i) => {
+    const seed = STORES[(start + i) % STORES.length];
+    if (round === 0) return seed;
+    const branch = `${round + 1}호점`;
+    const storeName = seed.storeName.endsWith("점")
+      ? seed.storeName.replace(/점$/, branch)
+      : `${seed.storeName} ${branch}`;
+    return { ...seed, storeName };
+  });
 }
 
 // 담당자가 직접 넣는 주문제작 품목

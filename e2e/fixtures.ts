@@ -14,10 +14,15 @@ export const USER_ID = process.env.E2E_USER_ID ?? "admin";
 const PASSWORD = process.env.E2E_PASSWORD ?? "1234";
 
 export async function login(page: Page, path = "/login") {
+  await loginWith(page, USER_ID, PASSWORD, path);
+}
+
+// 아이디·비밀번호로 로그인한다 (관리자·직원). 처음 받은 비밀번호면 뜨는 안내 창은 닫고 넘어간다
+export async function loginWith(page: Page, userId: string, password: string, path = "/login") {
   await leaveCustomer(page);
   await page.goto(path);
-  await page.getByLabel("아이디").fill(USER_ID);
-  await page.getByLabel("비밀번호", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("아이디").fill(userId);
+  await page.getByLabel("비밀번호", { exact: true }).fill(password);
   await page.getByRole("button", { name: "로그인" }).click();
   // 처음 받은 비밀번호면 안내 창이 뜬다. 닫으면 이동한다. 첫 화면을 만드느라 늦게 뜰 수 있어 이동과 창 중 먼저 오는 쪽을 기다린다
   const notice = page.getByRole("dialog", { name: "비밀번호 변경 권장" });
