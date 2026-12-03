@@ -1,5 +1,5 @@
-// 시나리오가 화면으로 넣는 매장 데이터. 업소용 주방 설비 쇼핑몰의 실제 제품 구성·가격대를 참고했다
-// 돌릴 때마다 지우지 않고 쌓인다. 분류는 이미 있으면 그대로 쓴다
+// 시나리오가 화면으로 넣는 매장 데이터. 업소용 주방 설비 쇼핑몰(주방뱅크)의 실제 제품 구성·가격대를 참고했고,
+// 사진은 photo(그 쇼핑몰 제품 번호)의 페이지 사진을 pnpm e2e:photos 로 받아 쓴다. 돌릴 때마다 지우지 않고 쌓인다
 
 export interface CategorySeed {
   name: string;
@@ -12,7 +12,8 @@ export const CATEGORIES: CategorySeed[] = [
     name: "냉장·냉동",
     abbr: "RF",
     children: [
-      { name: "테이블 냉장고", abbr: "TB" },
+      { name: "쇼케이스", abbr: "SC" },
+      { name: "육수냉장고", abbr: "BR" },
       { name: "제빙기", abbr: "IM" },
     ],
   },
@@ -29,7 +30,8 @@ export const CATEGORIES: CategorySeed[] = [
     name: "조리기기",
     abbr: "CK",
     children: [
-      { name: "그리들", abbr: "GR" },
+      { name: "가스렌지", abbr: "GS" },
+      { name: "인덕션", abbr: "IH" },
       { name: "온장고", abbr: "WM" },
     ],
   },
@@ -48,8 +50,10 @@ export interface OptionSeed {
 }
 
 export interface ProductSeed {
-  // 화면 이미지 파일 이름 (e2e/assets)
-  image: string;
+  // 사진을 받아 올 쇼핑몰 제품 번호 (e2e/assets/photos/<키>/main.jpg, detail-N.jpg)
+  photo: number;
+  // 상세 이미지로 올릴 사진 수
+  detailImages?: number;
   name: string;
   category: [string, string];
   salesType: SalesType;
@@ -58,13 +62,13 @@ export interface ProductSeed {
   materials: Material[];
   specs: [string, string][];
   options: OptionSeed[];
-  detailImages?: string[];
   description?: string;
 }
 
 export const PRODUCTS = {
   worktable: {
-    image: "worktable",
+    photo: 21807,
+    detailImages: 2,
     name: "2단 작업대",
     category: ["작업대·싱크대", "작업대"],
     salesType: "신제품",
@@ -90,7 +94,8 @@ export const PRODUCTS = {
       "식자재 손질과 기본 작업을 하는 평면 작업대입니다.\n상판 아래를 보강해 무거운 기물을 올려도 처지지 않습니다.\n수평 조절 발이 달려 있어 바닥이 고르지 않아도 흔들리지 않습니다.",
   },
   sink: {
-    image: "sink",
+    photo: 21897,
+    detailImages: 1,
     name: "2조 좌날 싱크대",
     category: ["작업대·싱크대", "싱크대"],
     salesType: "신제품",
@@ -106,35 +111,35 @@ export const PRODUCTS = {
     description:
       "수조 두 개와 왼쪽 날개가 있는 싱크대입니다.\n수전·배수 호스는 따로 구매해 주세요.",
   },
-  griddle: {
-    image: "griddle",
-    name: "업소용 전기 그리들",
-    category: ["조리기기", "그리들"],
+  gasRange: {
+    photo: 47627,
+    detailImages: 2,
+    name: "가마솥 렌지 1.5~5통 겸용",
+    category: ["조리기기", "가스렌지"],
     salesType: "재고품",
-    manufacturer: "한성기기",
+    manufacturer: "시그마",
     origin: "국산",
     materials: ["스테인리스", "철"],
     specs: [
-      ["소비전력", "6kW"],
-      ["전원", "삼상 380V"],
-      ["철판 두께", "12mm"],
+      ["화력", "24,000kcal/h"],
+      ["가스", "LNG·LPG 겸용"],
+      ["화구", "1구 (주물 버너)"],
     ],
     options: [
-      { modelName: "HS-EG900", size: [900, 600, 300], listPrice: 890000, stock: 0 },
+      { modelName: "SGM-GR600", size: [600, 600, 450], listPrice: 1450000, stock: 0 },
       {
-        modelName: "HS-EG1200",
-        size: [1200, 600, 300],
-        listPrice: 1150000,
+        modelName: "SGM-GR900",
+        size: [900, 600, 450],
+        listPrice: 1620000,
         discount: { type: "%", value: 10 },
         stock: 3,
       },
     ],
-    detailImages: ["detail1", "detail2"],
     description:
-      "두께 12mm 철판이라 열이 고르게 퍼져 계란·전·볶음밥을 한 번에 굽기 좋습니다.\n앞쪽 기름받이는 빼서 씻을 수 있습니다.",
+      "1.5통부터 5통까지 가마솥을 바꿔 올려 쓰는 국밥·육수용 렌지입니다.\n버너 아래 국물받이는 빼서 씻을 수 있습니다.",
   },
   icemaker: {
-    image: "icemaker",
+    photo: 39095,
     name: "눈꽃 제빙기",
     category: ["냉장·냉동", "제빙기"],
     salesType: "신제품",
@@ -158,7 +163,7 @@ export const PRODUCTS = {
       "빙수용 눈꽃 얼음을 바로 갈아 내는 제빙기입니다.\n물 필터는 6개월마다 바꿔 주세요.",
   },
   warmer: {
-    image: "warmer",
+    photo: 54932,
     name: "45박스 온장고",
     category: ["조리기기", "온장고"],
     salesType: "재고품",
@@ -171,47 +176,77 @@ export const PRODUCTS = {
     ],
     options: [{ modelName: "LH-1045G", size: [1260, 800, 1900], listPrice: 2760000, stock: 2 }],
   },
-  fridge: {
-    image: "fridge",
-    name: "간냉식 테이블 냉장고 1500",
-    category: ["냉장·냉동", "테이블 냉장고"],
+  showcase: {
+    photo: 42460,
+    name: "고급형 스시 쇼케이스 냉장고",
+    category: ["냉장·냉동", "쇼케이스"],
     salesType: "재고품",
-    manufacturer: "그랜드우성",
+    manufacturer: "유니크대성",
     origin: "국산",
     materials: ["스테인리스"],
     specs: [
-      ["냉각 방식", "간냉식 (성에 없음)"],
-      ["용량", "340L"],
-      ["온도", "-2~5℃"],
+      ["용량", "44L"],
+      ["온도", "2~8℃"],
+      ["유리", "곡면 복층 유리"],
     ],
     options: [
-      { modelName: "CWSM-150RT", size: [1500, 700, 800], listPrice: 1290000, stock: 4 },
-      { modelName: "CWSM-180RT", size: [1800, 700, 800], listPrice: 1480000, stock: 2 },
+      { modelName: "UDS-1500SC", size: [1500, 400, 320], listPrice: 1500000, stock: 4 },
+      { modelName: "UDS-1800SC", size: [1800, 400, 320], listPrice: 1680000, stock: 2 },
     ],
     description:
-      "앞쪽 높이가 낮아 작업대로도 쓰는 테이블 냉장고입니다.\n문 안쪽 가스켓은 손으로 빼서 씻을 수 있습니다.",
+      "초밥·회 재료를 손님 앞에 진열하는 카운터용 쇼케이스입니다.\n앞 유리는 위로 열어 닦을 수 있습니다.",
   },
-  shelf: {
-    image: "shelf",
-    name: "중고 2단 벽선반",
-    category: ["작업대·싱크대", "선반"],
-    salesType: "중고품",
-    manufacturer: "대성스텐",
+  brothFridge: {
+    photo: 38218,
+    detailImages: 1,
+    name: "육수냉장고 슬러시아 SL-30",
+    category: ["냉장·냉동", "육수냉장고"],
+    salesType: "재고품",
+    manufacturer: "슬러시아",
     origin: "국산",
     materials: ["스테인리스"],
-    specs: [["상태", "생활 기스 조금, 휨 없음"]],
-    options: [{ size: [1400, 350, 600], listPrice: 70000, stock: 1 }],
+    specs: [
+      ["용량", "30L"],
+      ["냉각 방식", "직냉식 교반"],
+    ],
+    options: [{ modelName: "SL-30", size: [400, 600, 800], listPrice: 1500000, stock: 3 }],
+    description: "냉면 육수를 살얼음 상태로 유지하는 육수냉장고입니다.",
+  },
+  induction: {
+    photo: 35530,
+    name: "테이블 매립형 인덕션",
+    category: ["조리기기", "인덕션"],
+    salesType: "신제품",
+    manufacturer: "키친아트",
+    origin: "중국",
+    materials: ["플라스틱"],
+    specs: [
+      ["소비전력", "3.5kW"],
+      ["전원", "단상 220V"],
+    ],
+    options: [{ modelName: "KISB035-N", size: [400, 400, 120], listPrice: 605000 }],
   },
   usedTable: {
-    image: "usedtable",
-    name: "중고 2단 작업대 2100",
+    photo: 61920,
+    name: "중고 작업대 600 (하부 3면 파이프)",
     category: ["작업대·싱크대", "작업대"],
     salesType: "중고품",
     manufacturer: "대성스텐",
     origin: "국산",
     materials: ["스테인리스"],
-    specs: [["상태", "상판 긁힘 있음"]],
-    options: [{ size: [2100, 600, 800], listPrice: 150000, stock: 0 }],
+    specs: [["상태", "상판 생활 기스, 휨 없음"]],
+    options: [{ size: [600, 600, 800], listPrice: 50000, stock: 0 }],
+  },
+  usedShelf: {
+    photo: 61921,
+    name: "중고 상부선반 1200 (각파이프)",
+    category: ["작업대·싱크대", "선반"],
+    salesType: "중고품",
+    manufacturer: "대성스텐",
+    origin: "국산",
+    materials: ["스테인리스"],
+    specs: [["상태", "볼트 구멍 조금, 녹 없음"]],
+    options: [{ size: [1200, 300, 400], listPrice: 80000, stock: 1 }],
   },
 } satisfies Record<string, ProductSeed>;
 
