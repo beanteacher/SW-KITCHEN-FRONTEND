@@ -15,6 +15,10 @@ export const CATEGORIES: CategorySeed[] = [
       { name: "쇼케이스", abbr: "SC" },
       { name: "육수냉장고", abbr: "BR" },
       { name: "제빙기", abbr: "IM" },
+      { name: "업소용 냉장고", abbr: "UR" },
+      { name: "테이블 냉장고", abbr: "TB" },
+      { name: "반찬 냉장고", abbr: "BC" },
+      { name: "주류 냉장고", abbr: "BV" },
     ],
   },
   {
@@ -24,6 +28,7 @@ export const CATEGORIES: CategorySeed[] = [
       { name: "작업대", abbr: "WT" },
       { name: "싱크대", abbr: "SK" },
       { name: "선반", abbr: "SH" },
+      { name: "세척기 싱크대", abbr: "DW" },
     ],
   },
   {
@@ -33,6 +38,27 @@ export const CATEGORIES: CategorySeed[] = [
       { name: "가스렌지", abbr: "GS" },
       { name: "인덕션", abbr: "IH" },
       { name: "온장고", abbr: "WM" },
+      { name: "중화렌지", abbr: "CW" },
+      { name: "튀김기", abbr: "FR" },
+      { name: "밥솥", abbr: "RC" },
+      { name: "찜기", abbr: "ST" },
+    ],
+  },
+  {
+    name: "식품기계",
+    abbr: "FM",
+    children: [
+      { name: "반죽기", abbr: "MX" },
+      { name: "슬라이서", abbr: "SL" },
+      { name: "냉면기계", abbr: "NM" },
+    ],
+  },
+  {
+    name: "로스타",
+    abbr: "RS",
+    children: [
+      { name: "가스 로스타", abbr: "GR" },
+      { name: "숯불 로스타", abbr: "CH" },
     ],
   },
 ];

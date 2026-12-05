@@ -280,6 +280,49 @@ test("가입·비밀번호 찾기 화면은 다른 화면에 다녀오면 넣던
   await expect(field(page, "비밀번호를 찾으려는 아이디")).toHaveValue("");
 });
 
+test.describe("직원 교대", () => {
+  test.use({ expectedConsoleErrors: [/status of 403/] });
+
+  test("새 직원을 한 명 더 들이고, 먼저 들인 직원은 퇴사로 정지해 둔다", async ({ page }) => {
+    await login(page, "/login?redirect=%2Fadmin%2Fstaff");
+    const list = await page.request.get("/api/v1/admin/staff", { headers: API_HEADERS });
+    const { data } = (await list.json()) as { data: { userId: string }[] };
+    const next = nextStaff(data.map((item) => item.userId));
+
+    await page.getByRole("button", { name: "+ 직원 추가" }).click();
+    const add = page.getByRole("dialog", { name: "직원 추가" });
+    await add.getByRole("textbox", { name: "아이디", exact: true }).fill(next.userId);
+    await add.getByRole("textbox", { name: "이름", exact: true }).fill(next.name);
+    await add.getByRole("textbox", { name: "연락처", exact: true }).fill(next.phone);
+    await add.getByLabel("비밀번호", { exact: true }).fill(next.firstPassword);
+    await add.getByLabel("비밀번호 확인").fill(next.firstPassword);
+    await add.getByRole("button", { name: "추가" }).click();
+    await expectToast(page, "직원 계정을 만들었습니다.");
+    await expect(staffRow(page, next.userId)).toContainText("사용 중");
+
+    const leaving = staffRow(page, staff.userId);
+    await leaving.getByRole("button", { name: "정지", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "정지할까요?" })
+      .getByRole("button", { name: "정지" })
+      .click();
+    await expectToast(page, `${staff.userId} 계정을 정지했습니다.`);
+    await expect(leaving).toContainText("정지");
+
+    // 새 직원은 들어오고, 나간 직원은 들어오지 못한다
+    await loginWith(page, next.userId, next.firstPassword);
+    await expect(page.getByText(`${next.userId} · 담당자`)).toBeVisible();
+    await page.context().clearCookies();
+    await page.goto("/login");
+    await field(page, "아이디").fill(staff.userId);
+    await field(page, "비밀번호").fill(staff.firstPassword);
+    await page.getByRole("button", { name: "로그인" }).click();
+    await expect(
+      page.getByText("사용이 정지된 계정입니다. 관리자에게 문의해 주세요."),
+    ).toBeVisible();
+  });
+});
+
 test("관리자가 로그아웃하면 쿠키가 지워지고, 관리 화면은 로그인 화면으로 보낸다", async ({
   page,
   context,

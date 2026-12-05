@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "@playwright/test";
-import { PRODUCTS } from "./data/catalog";
+import { PRODUCTS, type ProductSeed } from "./data/catalog";
+import { MORE_PRODUCTS } from "./data/catalogMore";
+import { STORES } from "./data/estimates";
 
 // 시나리오 제품 사진을 내려받는다 (pnpm e2e:photos). 업소용 주방 설비 쇼핑몰(주방뱅크)의 그 제품 페이지 사진이다.
 // 남의 사진이라 저장소에 올리지 않고 내 컴퓨터의 e2e/assets/photos 에만 둔다 (.gitignore). 이미 받은 것은 건너뛴다
@@ -16,11 +18,31 @@ async function download(path: string, file: string) {
   writeFileSync(file, Buffer.from(await response.arrayBuffer()));
 }
 
+// 견적 요청에 붙이는 가게 현장 사진 (위키미디어 공용, 자유 이용 사진)
+test("가게 현장 사진을 받는다", async () => {
+  const dir = resolve(OUT, "sites");
+  mkdirSync(dir, { recursive: true });
+  for (const [index, store] of STORES.entries()) {
+    const file = resolve(dir, `${index}.jpg`);
+    if (existsSync(file)) continue;
+    const response = await fetch(store.sitePhoto.url, {
+      headers: { "User-Agent": "sw-kitchen-e2e/1.0 (local test data)" },
+    });
+    if (!response.ok) throw new Error(`${store.storeName} 현장 사진 ${response.status}`);
+    writeFileSync(file, Buffer.from(await response.arrayBuffer()));
+    await new Promise((done) => setTimeout(done, 1_000));
+  }
+});
+
 test("시나리오 제품 사진을 받는다", async () => {
-  test.setTimeout(5 * 60_000);
-  for (const [key, product] of Object.entries(PRODUCTS)) {
+  test.setTimeout(10 * 60_000);
+  const all: (readonly [string, ProductSeed])[] = [
+    ...Object.entries(PRODUCTS),
+    ...MORE_PRODUCTS.map((product) => [product.key, product] as const),
+  ];
+  for (const [key, product] of all) {
     const dir = resolve(OUT, key);
-    const detailCount = "detailImages" in product ? product.detailImages : 0;
+    const detailCount = product.detailImages ?? 0;
     const files = [
       "main.jpg",
       ...Array.from({ length: detailCount }, (_, i) => `detail-${i + 1}.jpg`),

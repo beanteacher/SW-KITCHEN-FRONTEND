@@ -1,5 +1,5 @@
 // 견적 시나리오에서 고객이 보내는 요청서. 업소용 주방을 새로 차리거나 고치는 흔한 경우를 골랐다.
-// 가게 20곳 가운데 실행마다 10곳을 차례로 쓴다 (지난 실행과 겹치지 않게). 주소는 실제 도로명 형식이다
+// E2E 를 시작할 때 데이터를 비우므로 실행마다 같은 가게 10곳이 요청한다. 주소는 실제 도로명 형식이다
 
 export interface PostcodeAddress {
   zonecode: string;
@@ -28,8 +28,8 @@ export interface EstimateRequestSeed {
   power: "단상 220V" | "삼상 380V" | "미확인";
   requirement: string;
   contactTime: string;
-  // 현장 사진을 붙이는가 (e2e/assets/site-kitchen.jpg)
-  sitePhoto?: boolean;
+  // 가게마다 다른 현장 사진 (위키미디어 공용의 자유 이용 사진). pnpm e2e:photos 가 e2e/assets/photos/sites 에 받는다
+  sitePhoto: { url: string; license: string };
 }
 
 const road = (
@@ -71,7 +71,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "테이블 18개 규모 고깃집입니다. 국물용 가마솥 렌지, 스시 쇼케이스처럼 생긴 반찬 진열 냉장고, 2조 싱크대가 필요하고 후드와 덕트도 새로 해야 합니다.\n예산은 3,000만 원 안쪽입니다.",
     contactTime: "평일 오후 3~5시",
-    sitePhoto: true,
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Quality_izakaya_in_Ebisu.jpg/1280px-Quality_izakaya_in_Ebisu.jpg",
+      license: "CC0",
+    },
   },
   {
     businessType: "카페·베이커리",
@@ -97,6 +100,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "영업 중인 매장인데 오븐 옆 작업대와 벽선반을 바꾸고 싶습니다. 기존 작업대 2개는 철거해 주세요.",
     contactTime: "오전 10시 이전",
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Bakery-2.jpg/1280px-Bakery-2.jpg",
+      license: "CC BY-SA 3.0",
+    },
   },
   {
     businessType: "한식",
@@ -121,7 +128,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "24시간 국밥집입니다. 육수 끓일 가마솥 렌지 2대와 작업대가 필요합니다. 기존 주방이 없는 빈 상가입니다.",
     contactTime: "오후 2~4시",
-    sitePhoto: true,
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Parn%C3%AD_kulat%C3%A9_varn%C3%A9_kotle_v_prvn%C3%AD_%C5%99ad%C4%9B.jpg/1280px-Parn%C3%AD_kulat%C3%A9_varn%C3%A9_kotle_v_prvn%C3%AD_%C5%99ad%C4%9B.jpg",
+      license: "CC BY-SA 4.0",
+    },
   },
   {
     businessType: "일식",
@@ -146,6 +156,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "카운터 10석 오마카세입니다. 카운터용 스시 쇼케이스 1800 사이즈와 제빙기가 꼭 필요합니다.",
     contactTime: "평일 오전 11시~오후 1시",
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Magurojin_izakaya_Osaka_2022-07-20.jpg/1280px-Magurojin_izakaya_Osaka_2022-07-20.jpg",
+      license: "CC BY-SA 2.0",
+    },
   },
   {
     businessType: "분식",
@@ -171,6 +185,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "떡볶이판과 튀김기 자리를 바꾸고 테이블 매립 인덕션을 넣고 싶습니다. 영업 중이라 일요일 공사를 원합니다.",
     contactTime: "오후 3시 이후",
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Willer_Kyoto_Restaurant_Bus_kitchen.jpeg/1280px-Willer_Kyoto_Restaurant_Bus_kitchen.jpeg",
+      license: "CC0",
+    },
   },
   {
     businessType: "중식",
@@ -189,7 +207,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "중화렌지 2구와 면 삶는 솥, 대형 작업대가 필요합니다. 배달 위주라 온장고도 생각 중입니다.",
     contactTime: "평일 오전",
-    sitePhoto: true,
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Din_Tai_Fung_kitchen_by_Richard_Moross_in_Singapore.jpg/1280px-Din_Tai_Fung_kitchen_by_Richard_Moross_in_Singapore.jpg",
+      license: "CC BY 2.0",
+    },
   },
   {
     businessType: "치킨·호프",
@@ -213,6 +234,10 @@ export const STORES: EstimateRequestSeed[] = [
     power: "단상 220V",
     requirement: "튀김기 2대, 염지용 작업대, 맥주 냉장고가 필요합니다. 예산은 1,200만 원입니다.",
     contactTime: "주말 오후",
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/N%C3%A1%C5%99ad%C3%AD_a_n%C3%A1dob%C3%AD_pro_velkokapacitn%C3%AD_kuchyn%C4%9B.jpg/1280px-N%C3%A1%C5%99ad%C3%AD_a_n%C3%A1dob%C3%AD_pro_velkokapacitn%C3%AD_kuchyn%C4%9B.jpg",
+      license: "CC BY-SA 4.0",
+    },
   },
   {
     businessType: "양식",
@@ -238,6 +263,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "오픈 키친으로 바꾸려고 합니다. 앞쪽 작업대는 손님에게 보여서 마감이 깔끔한 것으로 부탁드립니다.",
     contactTime: "월요일 오후(휴무일)",
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Motojuku-Kyudaikanyashiki-2.jpg/1280px-Motojuku-Kyudaikanyashiki-2.jpg",
+      license: "CC0",
+    },
   },
   {
     businessType: "단체급식",
@@ -256,7 +285,10 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "회사 구내식당입니다. 국솥 2대, 대형 싱크대 3대, 온장고와 배식대가 필요합니다. 입찰 서류용으로 견적서가 필요합니다.",
     contactTime: "평일 오전 9시~오후 6시",
-    sitePhoto: true,
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Kitchen_at_CIA_Copia.jpg/1280px-Kitchen_at_CIA_Copia.jpg",
+      license: "CC0",
+    },
   },
   {
     businessType: "뷔페",
@@ -275,255 +307,12 @@ export const STORES: EstimateRequestSeed[] = [
     requirement:
       "뷔페 라인의 온장고와 쇼케이스를 늘리려고 합니다. 화물 엘리베이터 사용 시간은 오전 7~9시입니다.",
     contactTime: "평일 오후 2시 이후",
-  },
-  {
-    businessType: "한식",
-    storeState: "신규 창업",
-    storeName: "청기와 냉면 일산점",
-    openInDays: 55,
-    mainMenu: "평양냉면, 녹두전, 만두",
-    address: road(
-      "10403",
-      "경기 고양시 일산동구 중앙로 1275",
-      "경기 고양시 일산동구 장항동 868",
-      "경기",
-      "고양시 일산동구",
-    ),
-    addressDetail: "1층 103호",
-    floor: { level: "지상", number: 1 },
-    elevator: "있음",
-    storeArea: "33",
-    kitchenArea: "10",
-    gas: "LNG (도시가스)",
-    power: "삼상 380V",
-    requirement:
-      "냉면 육수냉장고(슬러시) 2대와 면 뽑는 기계 자리가 필요합니다. 여름 오픈이라 일정이 중요합니다.",
-    contactTime: "평일 오후 4시 이후",
-  },
-  {
-    businessType: "카페·베이커리",
-    storeState: "신규 창업",
-    storeName: "모래알카페 송도점",
-    openInDays: 42,
-    mainMenu: "빙수, 크로플, 스페셜티 커피",
-    address: road("21984", "인천 연수구 센트럴로 160", "인천 연수구 송도동 23-3", "인천", "연수구"),
-    addressDetail: "1층 112호",
-    floor: { level: "지상", number: 1 },
-    elevator: "있음",
-    storeArea: "18",
-    kitchenArea: "5",
-    gas: "미확인",
-    power: "단상 220V",
-    requirement:
-      "빙수 전문이라 눈꽃 제빙기가 꼭 필요합니다. 작업대 하나와 벽선반도 같이 부탁드립니다.",
-    contactTime: "언제든 문자 주세요",
-  },
-  {
-    businessType: "고기구이",
-    storeState: "리모델링",
-    storeName: "한우마당 천안점",
-    openInDays: 28,
-    mainMenu: "한우 등심, 육회, 된장찌개",
-    address: road(
-      "31116",
-      "충남 천안시 서북구 불당21로 67",
-      "충남 천안시 서북구 불당동 1488",
-      "충남",
-      "천안시 서북구",
-    ),
-    addressDetail: "1층",
-    floor: { level: "지상", number: 1 },
-    elevator: "없음",
-    demolition: true,
-    storeArea: "52",
-    kitchenArea: "14",
-    gas: "LPG",
-    power: "삼상 380V",
-    requirement:
-      "고기 숙성 냉장고 옆 작업대를 바꾸고 2조 싱크대를 하나 더 놓고 싶습니다. 기존 싱크대는 철거해 주세요.",
-    contactTime: "오전 10~11시",
-  },
-  {
-    businessType: "분식",
-    storeState: "신규 창업",
-    storeName: "꼬마김밥 해운대점",
-    openInDays: 21,
-    mainMenu: "꼬마김밥, 어묵탕, 라면",
-    address: road(
-      "48094",
-      "부산 해운대구 해운대해변로 264",
-      "부산 해운대구 우동 627",
-      "부산",
-      "해운대구",
-    ),
-    addressDetail: "1층 7호",
-    floor: { level: "지상", number: 1 },
-    elevator: "없음",
-    storeArea: "10",
-    kitchenArea: "4",
-    gas: "LPG",
-    power: "단상 220V",
-    requirement:
-      "작은 매장이라 테이블 매립 인덕션 2구와 600 작업대 정도면 됩니다. 중고도 괜찮습니다.",
-    contactTime: "오후 1~3시",
-  },
-  {
-    businessType: "중식",
-    storeState: "리모델링",
-    storeName: "만리장성 수성점",
-    openInDays: 33,
-    mainMenu: "코스요리, 깐풍기, 해물짬뽕",
-    address: road(
-      "42110",
-      "대구 수성구 동대구로 341",
-      "대구 수성구 범어동 177-1",
-      "대구",
-      "수성구",
-    ),
-    addressDetail: "2층",
-    floor: { level: "지상", number: 2 },
-    elevator: "있음",
-    demolition: true,
-    storeArea: "65",
-    kitchenArea: "18",
-    gas: "LNG (도시가스)",
-    power: "삼상 380V",
-    requirement:
-      "코스요리 주방이라 화구가 부족합니다. 렌지 교체와 함께 후드 덕트 청소도 같이 가능한지 궁금합니다.",
-    contactTime: "평일 오후 3~5시",
-  },
-  {
-    businessType: "치킨·호프",
-    storeState: "리모델링",
-    storeName: "골목호프 신림점",
-    openInDays: 18,
-    mainMenu: "노가리, 골뱅이무침, 생맥주",
-    address: road(
-      "08754",
-      "서울 관악구 신림로 330",
-      "서울 관악구 신림동 1433-63",
-      "서울",
-      "관악구",
-    ),
-    addressDetail: "지하 1층",
-    floor: { level: "지하", number: 1 },
-    elevator: "없음",
-    storeArea: "24",
-    kitchenArea: "5",
-    gas: "LPG",
-    power: "단상 220V",
-    requirement:
-      "지하라 장비 반입이 좁은 계단입니다. 작업대와 냉장고 폭을 미리 맞춰 주셨으면 합니다.",
-    contactTime: "오후 5시 이후",
-    sitePhoto: true,
-  },
-  {
-    businessType: "일식",
-    storeState: "리모델링",
-    storeName: "라멘 이치방 전주점",
-    openInDays: 27,
-    mainMenu: "돈코츠라멘, 차슈동, 교자",
-    address: road(
-      "54999",
-      "전북 전주시 완산구 전주객사3길 22",
-      "전북 전주시 완산구 고사동 1-12",
-      "전북특별자치도",
-      "전주시 완산구",
-    ),
-    addressDetail: "1층",
-    floor: { level: "지상", number: 1 },
-    elevator: "없음",
-    storeArea: "16",
-    kitchenArea: "6",
-    gas: "LNG (도시가스)",
-    power: "단상 220V",
-    requirement:
-      "돈코츠 육수를 18시간 끓여서 가마솥 렌지 화력이 중요합니다. 면 삶는 솥 자리도 필요합니다.",
-    contactTime: "브레이크타임 오후 3~5시",
-  },
-  {
-    businessType: "양식",
-    storeState: "신규 창업",
-    storeName: "버거스테이션 광주상무점",
-    openInDays: 38,
-    mainMenu: "수제버거, 감자튀김, 밀크셰이크",
-    address: road("61949", "광주 서구 상무중앙로 110", "광주 서구 치평동 1209", "광주", "서구"),
-    addressDetail: "1층 104호",
-    floor: { level: "지상", number: 1 },
-    elevator: "있음",
-    storeArea: "21",
-    kitchenArea: "7",
-    gas: "LNG (도시가스)",
-    power: "삼상 380V",
-    requirement: "패티 굽는 그리들, 튀김기, 테이블 냉장고 1500이 필요합니다. 오픈 키친입니다.",
-    contactTime: "평일 오전",
-  },
-  {
-    businessType: "단체급식",
-    storeState: "리모델링",
-    storeName: "새싹어린이집 조리실",
-    openInDays: 15,
-    mainMenu: "영유아 급식 (1일 60식)",
-    address: road(
-      "14066",
-      "경기 안양시 동안구 평촌대로 223",
-      "경기 안양시 동안구 호계동 1039",
-      "경기",
-      "안양시 동안구",
-    ),
-    addressDetail: "1층 조리실",
-    floor: { level: "지상", number: 1 },
-    elevator: "없음",
-    storeArea: "40",
-    kitchenArea: "6",
-    gas: "LNG (도시가스)",
-    power: "단상 220V",
-    requirement:
-      "위생 점검 전에 싱크대와 작업대를 스테인리스로 바꾸려고 합니다. 아이들이 있어 모서리 마감에 신경 써 주세요.",
-    contactTime: "낮잠 시간 오후 1~3시",
-  },
-  {
-    businessType: "뷔페",
-    storeState: "신규 창업",
-    storeName: "바다향 해산물뷔페 제주점",
-    openInDays: 70,
-    mainMenu: "해산물·초밥 뷔페",
-    address: road(
-      "63309",
-      "제주 제주시 연북로 450",
-      "제주 제주시 아라일동 2368",
-      "제주특별자치도",
-      "제주시",
-    ),
-    addressDetail: "2층",
-    floor: { level: "지상", number: 2 },
-    elevator: "있음",
-    storeArea: "140",
-    kitchenArea: "40",
-    gas: "LPG",
-    power: "삼상 380V",
-    requirement:
-      "초밥 코너용 스시 쇼케이스 3대, 제빙기 2대, 온장고 2대가 필요합니다. 섬 배송이라 운송비도 같이 알려 주세요.",
-    contactTime: "평일 오후 2~6시",
+    sitePhoto: {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Central_Restaurante_Kitchen_-_Lima%2C_Peru.jpg/1280px-Central_Restaurante_Kitchen_-_Lima%2C_Peru.jpg",
+      license: "CC BY-SA 3.0",
+    },
   },
 ];
-
-// 실행마다 쓸 가게 10곳 (지난 실행 수만큼 밀어서 고른다). 20곳을 한 바퀴 다 쓰면
-// 같은 가게의 다음 지점(○○2호점)으로 이름을 바꿔, 실행이 쌓여도 같은 가게 이름이 겹치지 않게 한다
-export function storesForRun(existingRequests: number): EstimateRequestSeed[] {
-  const runIndex = Math.floor(existingRequests / 10);
-  const start = (runIndex * 10) % STORES.length;
-  const round = Math.floor((runIndex * 10) / STORES.length);
-  return Array.from({ length: 10 }, (_, i) => {
-    const seed = STORES[(start + i) % STORES.length];
-    if (round === 0) return seed;
-    const branch = `${round + 1}호점`;
-    const storeName = seed.storeName.endsWith("점")
-      ? seed.storeName.replace(/점$/, branch)
-      : `${seed.storeName} ${branch}`;
-    return { ...seed, storeName };
-  });
-}
 
 // 담당자가 직접 넣는 주문제작 품목
 export const CUSTOM_ITEMS = [

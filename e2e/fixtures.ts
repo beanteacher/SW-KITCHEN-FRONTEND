@@ -20,6 +20,7 @@ export async function login(page: Page, path = "/login") {
 // 아이디·비밀번호로 로그인한다 (관리자·직원). 처음 받은 비밀번호면 뜨는 안내 창은 닫고 넘어간다
 export async function loginWith(page: Page, userId: string, password: string, path = "/login") {
   await leaveCustomer(page);
+  await page.goto("about:blank");
   await page.goto(path);
   await page.getByLabel("아이디").fill(userId);
   await page.getByLabel("비밀번호", { exact: true }).fill(password);
@@ -45,6 +46,18 @@ export async function saveCustomerState(page: Page) {
     ["access_token", "refresh_token"].includes(cookie.name),
   );
   if (!cookies.some((cookie) => cookie.name === "refresh_token")) return;
+  // 고객 로그인일 때만 저장한다. 같은 창에 관리자 쿠키가 남아 있으면 그걸 고객 쿠키로 덮어쓰게 된다
+  const access = cookies.find((cookie) => cookie.name === "access_token")?.value ?? "";
+  const role = (() => {
+    try {
+      return JSON.parse(Buffer.from(access.split(".")[1] ?? "", "base64url").toString()).role;
+    } catch {
+      return undefined;
+    }
+  })();
+  if (role !== "CUSTOMER") {
+    throw new Error(`고객이 아닌 로그인(${role ?? "알 수 없음"})이라 고객 쿠키로 저장하지 않았습니다`);
+  }
   mkdirSync(dirname(CUSTOMER_STATE), { recursive: true });
   writeFileSync(CUSTOMER_STATE, JSON.stringify({ cookies }, null, 2));
 }
@@ -69,6 +82,8 @@ export async function loginAsCustomer(page: Page, to = "/") {
   const { cookies } = JSON.parse(readFileSync(CUSTOMER_STATE, "utf8")) as {
     cookies: Parameters<BrowserContext["addCookies"]>[0];
   };
+  // 열려 있던 화면(앞 테스트의 관리 화면 등)이 바뀐 쿠키로 요청하지 않게 먼저 빈 화면으로 나간다
+  await page.goto("about:blank");
   const context = page.context();
   await context.clearCookies();
   await context.addCookies(cookies);
@@ -84,7 +99,13 @@ export async function loginAsCustomer(page: Page, to = "/") {
 }
 
 // 로그인 안 한 상태에서 내 정보·재발급이 401 을 받는 건 정상 흐름이다. 브라우저가 이걸 콘솔 오류로 남긴다
-const EXPECTED = [/Failed to load resource: the server responded with a status of 401/];
+const EXPECTED = [
+  /Failed to load resource: the server responded with a status of 401/,
+  // 개발 서버에서만 나는 React 서버 컴포넌트 성능 기록 버그. 서버가 미리 그려 둔(Prerender) 화면의 시각을 브라우저 시각으로 바꾸면
+  // 음수가 되는데, React 가 시작만 0 으로 맞추고 끝 시각은 그대로 performance.measure 에 넘겨 오류가 난다
+  // (next/dist/compiled/react-server-dom-turbopack/cjs/...client.browser.development.js). 배포 빌드에는 이 기록 코드가 없다
+  /Failed to execute 'measure' on 'Performance': '\u200b.+ \[Prerender\]' cannot have a negative time stamp/,
+];
 
 // 로컬 이미지 저장소(LocalStack 무료판)는 다시 켜면 올린 파일이 사라진다. 로컬에서는 사진이 없어도 되므로
 // 그 저장소의 파일을 못 불러온 오류는 세지 않는다 (다른 주소의 404 는 그대로 센다)
@@ -109,7 +130,10 @@ const watchTest = playwrightTest.extend<
   sharedContext: [
     async ({ browser }, provide, workerInfo) => {
       const context = browser.contexts()[0];
-      const baseURL = workerInfo.project.use.baseURL;
+      const { baseURL, actionTimeout, navigationTimeout } = workerInfo.project.use;
+      // 붙은 창에는 설정의 시간 제한이 들어가지 않는다. 여기서 넣어야 막힌 클릭이 무한정 기다리지 않는다
+      if (actionTimeout) context.setDefaultTimeout(actionTimeout);
+      if (navigationTimeout) context.setDefaultNavigationTimeout(navigationTimeout);
       const withBase = <T extends object>(target: T, names: string[]) => {
         const methods = target as Record<string, (url: string, ...rest: unknown[]) => unknown>;
         for (const name of names) {

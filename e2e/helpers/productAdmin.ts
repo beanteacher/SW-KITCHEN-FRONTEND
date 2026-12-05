@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { CategorySeed, ProductSeed } from "../data/catalog";
@@ -26,6 +26,18 @@ export async function expectToast(page: Page, message: string | RegExp) {
   const toast = page.getByRole("status").filter({ hasText: message });
   await expect(toast).toBeVisible();
   await expect(toast).toBeHidden();
+}
+
+// 분류 표의 한 줄에서 [수정]을 눌러 이름을 바꾸고 Enter 로 저장한다
+export async function renameCategory(page: Page, panel: Locator, from: Locator, name: string) {
+  await from.getByRole("button", { name: "수정" }).click();
+  const editing = panel
+    .getByRole("row")
+    .filter({ has: page.getByRole("button", { name: "저장" }) });
+  const input = editing.getByRole("textbox", { name: "이름", exact: true });
+  await input.fill(name);
+  await input.press("Enter");
+  await expectToast(page, "저장했습니다.");
 }
 
 // 분류 관리 화면에서 없는 분류만 맨 아래 추가 줄로 넣는다
@@ -56,11 +68,12 @@ export async function ensureCategories(page: Page, categories: CategorySeed[]) {
   }
 }
 
+const API_HEADERS = { "X-Requested-With": "XMLHttpRequest" };
+
 const box = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
 
-// 등록·수정 화면 폼을 카탈로그 값으로 채운다. 수정이면 이미 있는 줄·사진은 두고 값만 맞추고,
-// 재고는 견적에 잡혀 있는 수량 위에 카탈로그 재고만큼 더해 판매 가능 수량이 카탈로그와 같게 한다 (재고 조사)
-async function fillProduct(page: Page, key: string, product: ProductSeed, isEdit: boolean) {
+// 제품 등록 화면 폼을 카탈로그 값으로 채운다
+async function fillProduct(page: Page, key: string, product: ProductSeed) {
   await box(page, "제품명").fill(product.name);
   await pick(page, "대분류", product.category[0]);
   await pick(page, "중분류", product.category[1]);
@@ -68,45 +81,33 @@ async function fillProduct(page: Page, key: string, product: ProductSeed, isEdit
   await box(page, "제조사").fill(product.manufacturer);
   await box(page, "원산지").fill(product.origin);
   const materials = page.getByRole("group", { name: "재질" });
-  for (const material of ["스테인리스", "알루미늄", "철", "플라스틱"] as const) {
-    await materials
-      .getByRole("checkbox", { name: material })
-      .setChecked(product.materials.includes(material));
+  for (const material of product.materials) {
+    await materials.getByRole("checkbox", { name: material }).check();
   }
 
   for (const [index, [name, value]] of product.specs.entries()) {
-    if ((await page.getByRole("textbox", { name: `${index + 1}번 항목` }).count()) === 0) {
-      await page.getByRole("button", { name: "+ 항목 추가" }).click();
-    }
+    await page.getByRole("button", { name: "+ 항목 추가" }).click();
     await box(page, `${index + 1}번 항목`).fill(name);
     await box(page, `${index + 1}번 내용`).fill(value);
   }
 
   for (const [index, option] of product.options.entries()) {
     const n = index + 1;
-    if (!isEdit && index > 0) await page.getByRole("button", { name: "+ 옵션 추가" }).click();
-    await box(page, `${n}번 제조사 모델명`).fill(option.modelName ?? "");
+    if (index > 0) await page.getByRole("button", { name: "+ 옵션 추가" }).click();
+    if (option.modelName) await box(page, `${n}번 제조사 모델명`).fill(option.modelName);
     const [width, depth, height] = option.size;
     await box(page, `${n}번 가로 mm`).fill(String(width));
     await box(page, `${n}번 깊이 mm`).fill(String(depth));
     await box(page, `${n}번 높이 mm`).fill(String(height));
     await box(page, `${n}번 정상가`).fill(String(option.listPrice));
-    const discount = option.discount ?? { type: "없음", value: 0 };
-    await page
-      .getByRole("group", { name: `${n}번 할인 종류` })
-      .getByRole("button", { name: discount.type, exact: true })
-      .click();
-    if (option.discount) await box(page, `${n}번 할인 값`).fill(String(discount.value));
-    if (option.stock !== undefined) {
-      const stock = box(page, `${n}번 재고`);
-      const reservedText = await stock
-        .locator("xpath=ancestor::td[1]")
-        .getByText(/^예약 \d+$/)
-        .textContent({ timeout: 500 })
-        .catch(() => null);
-      const reserved = Number(/\d+/.exec(reservedText ?? "")?.[0] ?? 0);
-      await stock.fill(String(option.stock + reserved));
+    if (option.discount) {
+      await page
+        .getByRole("group", { name: `${n}번 할인 종류` })
+        .getByRole("button", { name: option.discount.type, exact: true })
+        .click();
+      await box(page, `${n}번 할인 값`).fill(String(option.discount.value));
     }
+    if (option.stock !== undefined) await box(page, `${n}번 재고`).fill(String(option.stock));
     const upload = page.getByRole("button", { name: `${n}번 옵션 대표 이미지 올리기` });
     if (await upload.isVisible()) {
       await upload
@@ -119,46 +120,106 @@ async function fillProduct(page: Page, key: string, product: ProductSeed, isEdit
   }
 
   const detail = page.getByRole("group", { name: "상세 이미지" });
-  if (product.detailImages && (await detail.getByRole("img").count()) === 0) {
+  if (product.detailImages) {
     const files = Array.from({ length: product.detailImages }, (_, i) =>
       photo(key, `detail-${i + 1}.jpg`),
     );
     await detail.locator("input[type=file]").setInputFiles(files);
     await expect(detail.getByRole("img")).toHaveCount(files.length);
   }
-  await box(page, "설명 글").fill(product.description ?? "");
+  if (product.description) await box(page, "설명 글").fill(product.description);
 }
 
-// 같은 이름의 제품이 이미 있으면 그 번호, 없으면 null (관리 목록 API 로 찾는다)
-async function findProduct(page: Page, name: string): Promise<number | null> {
-  const response = await page.request.get("/api/v1/admin/product", {
-    headers: { "X-Requested-With": "XMLHttpRequest" },
-    params: { keyword: name, page: 1, size: 50 },
+// 제품 등록 화면에서 사람이 치듯 넣어 [등록]한다. 시작할 때 DB 를 비우므로 늘 새로 만든다
+// (이름이 같은 다른 모델이 있을 수 있어 이름으로 찾아 고치지 않는다). 새 제품 번호를 돌려준다
+export async function registerProduct(page: Page, key: string, product: ProductSeed) {
+  await page.goto("/admin/product/new");
+  await expect(page.getByRole("heading", { name: "제품 등록" })).toBeVisible();
+  await fillProduct(page, key, product);
+  await page.getByRole("button", { name: "등록", exact: true }).click();
+  await expectToast(page, "등록했습니다.");
+  await expect(page).toHaveURL(/\/admin\/product\/\d+\/edit$/);
+  return Number(/\/admin\/product\/(\d+)\/edit/.exec(page.url())![1]);
+}
+
+const MATERIAL_CODE = {
+  스테인리스: "STAINLESS",
+  알루미늄: "ALUMINUM",
+  철: "STEEL",
+  플라스틱: "PLASTIC",
+};
+const SALES_TYPE_CODE = { 신제품: "NEW", 재고품: "STOCK", 중고품: "USED" };
+const DISCOUNT_CODE = { "%": "RATE", 원: "AMOUNT" };
+
+// 분류 이름("대분류/중분류") → 중분류 번호
+export async function categoryIds(page: Page) {
+  type Node = { id: number; name: string; children?: Node[] };
+  const response = await page.request.get("/api/v1/admin/category", { headers: API_HEADERS });
+  const { data } = (await response.json()) as { data: Node[] };
+  return new Map(
+    data.flatMap((big) => (big.children ?? []).map((mid) => [`${big.name}/${mid.name}`, mid.id])),
+  );
+}
+
+// 사진을 관리자 사진 API 로 올린다 (로컬 S3 에 저장된다). 저장소 키를 돌려준다
+async function uploadPhoto(page: Page, key: string, file: string) {
+  const response = await page.request.post("/api/v1/admin/image", {
+    headers: API_HEADERS,
+    multipart: {
+      file: {
+        name: `${key}-${file}`,
+        mimeType: "image/jpeg",
+        buffer: readFileSync(photo(key, file)),
+      },
+    },
   });
-  const { data } = (await response.json()) as {
-    data: { content: { id: number; name: string }[] };
-  };
-  return data.content.find((item) => item.name === name)?.id ?? null;
+  if (!response.ok()) throw new Error(`${key}/${file} 사진 올리기 ${response.status()}`);
+  return ((await response.json()) as { data: { key: string } }).data.key;
 }
 
-// 없으면 제품 등록 화면에서 사람이 치듯 넣어 [등록]하고, 있으면 수정 화면에서 카탈로그 값으로 맞춰 [저장]한다.
-// 같은 제품이 실행마다 한 벌씩 쌓이지 않는다. 제품 번호를 돌려준다
-export async function upsertProduct(page: Page, key: string, product: ProductSeed) {
-  const existing = await findProduct(page, product.name);
-  if (existing === null) {
-    await page.goto("/admin/product/new");
-    await expect(page.getByRole("heading", { name: "제품 등록" })).toBeVisible();
-    await fillProduct(page, key, product, false);
-    await page.getByRole("button", { name: "등록", exact: true }).click();
-    await expectToast(page, "등록했습니다.");
-    await expect(page).toHaveURL(/\/admin\/product\/\d+\/edit$/);
-    return Number(/\/admin\/product\/(\d+)\/edit/.exec(page.url())![1]);
+// 제품을 관리자 API 로 바로 등록한다 (화면을 거치지 않는 대량 등록). 사진도 같은 API 로 올린다
+export async function createProductByApi(
+  page: Page,
+  key: string,
+  product: ProductSeed,
+  categories: Map<string, number>,
+) {
+  const categoryId = categories.get(product.category.join("/"));
+  if (!categoryId)
+    throw new Error(`${product.name}: 분류 ${product.category.join("/")} 가 없습니다`);
+  const mainImageKey = await uploadPhoto(page, key, "main.jpg");
+  const detailImageKeys = [];
+  for (let i = 1; i <= (product.detailImages ?? 0); i++) {
+    detailImageKeys.push(await uploadPhoto(page, key, `detail-${i}.jpg`));
   }
-
-  await page.goto(`/admin/product/${existing}/edit`);
-  await expect(box(page, "제품명")).toHaveValue(product.name);
-  await fillProduct(page, key, product, true);
-  await page.getByRole("button", { name: "저장", exact: true }).click();
-  await expectToast(page, "저장했습니다.");
-  return existing;
+  const response = await page.request.post("/api/v1/admin/product", {
+    headers: API_HEADERS,
+    data: {
+      categoryId,
+      name: product.name,
+      salesType: SALES_TYPE_CODE[product.salesType],
+      manufacturer: product.manufacturer,
+      origin: product.origin,
+      description: product.description ?? "",
+      materials: product.materials.map((material) => MATERIAL_CODE[material]),
+      specs: product.specs.map(([name, value]) => ({ name, value })),
+      imageKeys: [],
+      detailImageKeys,
+      options: product.options.map((option) => ({
+        modelName: option.modelName ?? "",
+        widthMm: option.size[0],
+        depthMm: option.size[1],
+        heightMm: option.size[2],
+        listPrice: option.listPrice,
+        discountType: option.discount ? DISCOUNT_CODE[option.discount.type] : "NONE",
+        discountValue: option.discount?.value ?? null,
+        stockQty: product.salesType === "신제품" ? null : (option.stock ?? 0),
+        mainImageKey,
+        imageKeys: [],
+      })),
+    },
+  });
+  if (!response.ok())
+    throw new Error(`${product.name} 등록 ${response.status()} ${await response.text()}`);
+  return ((await response.json()) as { data: { id: number } }).data.id;
 }
