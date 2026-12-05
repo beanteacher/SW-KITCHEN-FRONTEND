@@ -3,14 +3,32 @@
 import Link from "next/link";
 import type { AuthDto } from "@/features/auth";
 import { cn } from "@/shared/lib";
+import { findActiveHref } from "../lib/activeMenu";
 
-// 메뉴 묶음. 다른 기능을 만들면 묶음을 더한다. adminOnly 는 관리자에게만 보인다 (실제로 막는 건 서버다)
-const MENU_GROUPS = [
+interface MenuItem {
+  href: string;
+  label: string;
+  // 관리자에게만 보인다 (실제로 막는 건 서버다)
+  adminOnly?: boolean;
+  // 옆에 빨간 동그라미로 개수를 붙인다
+  countOf?: "requested";
+}
+
+// 메뉴 묶음. 다른 기능을 만들면 묶음을 더한다
+const MENU_GROUPS: { title: string; items: MenuItem[] }[] = [
   {
     title: "제품",
     items: [
       { href: "/admin/product", label: "제품 관리" },
       { href: "/admin/category", label: "분류 관리" },
+    ],
+  },
+  {
+    title: "견적",
+    items: [
+      { href: "/admin/estimate/request", label: "견적 요청", countOf: "requested" },
+      { href: "/admin/estimate", label: "견적서" },
+      { href: "/admin/estimate/all", label: "전체 견적", adminOnly: true },
     ],
   },
   {
@@ -22,13 +40,20 @@ const MENU_GROUPS = [
   },
 ];
 
+const ALL_HREFS = MENU_GROUPS.flatMap((group) => group.items.map((item) => item.href));
+
 interface Props {
   activePath?: string;
   role?: AuthDto.Role;
+  // 아무도 맡지 않은 견적 요청 수
+  requestedCount?: number;
 }
 
 // 고른 메뉴는 회색 바탕 + 굵게 + 왼쪽 검정 막대
-export default function AdminMenu({ activePath, role }: Props) {
+export default function AdminMenu({ activePath, role, requestedCount }: Props) {
+  const activeHref = findActiveHref(activePath, ALL_HREFS);
+  const counts = { requested: requestedCount };
+
   return (
     <nav aria-label="관리 메뉴">
       {MENU_GROUPS.map((group) => (
@@ -38,9 +63,10 @@ export default function AdminMenu({ activePath, role }: Props) {
           </p>
           <ul>
             {group.items
-              .filter((item) => !("adminOnly" in item) || role === "ADMIN")
+              .filter((item) => !item.adminOnly || role === "ADMIN")
               .map((item) => {
-                const active = activePath?.startsWith(item.href) ?? false;
+                const active = item.href === activeHref;
+                const count = item.countOf ? counts[item.countOf] : undefined;
                 return (
                   <li key={item.href}>
                     <Link
@@ -54,6 +80,7 @@ export default function AdminMenu({ activePath, role }: Props) {
                       )}
                     >
                       {item.label}
+                      {!!count && <CountBadge count={count} />}
                     </Link>
                   </li>
                 );
@@ -62,5 +89,16 @@ export default function AdminMenu({ activePath, role }: Props) {
         </div>
       ))}
     </nav>
+  );
+}
+
+// 0 이면 붙이지 않는다
+function CountBadge({ count }: { count: number }) {
+  return (
+    <span className="ml-1 inline-block h-[18px] min-w-[18px] rounded-[9px] bg-admin-error px-[5px] text-center align-[1px] text-[11px] leading-[18px] font-bold text-white">
+      <span className="sr-only">대기 </span>
+      {count > 99 ? "99+" : count}
+      <span className="sr-only">건</span>
+    </span>
   );
 }

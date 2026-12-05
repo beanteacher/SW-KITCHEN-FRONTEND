@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { cn } from "@/shared/lib";
 
-const MENU = [
+const MENU: { href: string; label: string; match?: string }[] = [
   { href: "/product/new", label: "신제품" },
   { href: "/product/stock", label: "재고·중고품" },
+  { href: "/support/estimate", label: "고객센터", match: "/support" },
 ];
 
 // 지금 화면의 메뉴는 흰색 굵게, 나머지는 옅은 흰색
@@ -17,7 +18,7 @@ export default function StoreNav({ activePath }: Props) {
   return (
     <nav aria-label="주 메뉴" className="flex h-full items-center">
       {MENU.map((item) => {
-        const active = activePath?.startsWith(item.href) ?? false;
+        const active = activePath?.startsWith(item.match ?? item.href) ?? false;
         return (
           <Link
             key={item.href}

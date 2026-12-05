@@ -7,6 +7,7 @@ const valid = {
   role: "STAFF",
   password: "1",
   passwordConfirm: "1",
+  phone: "",
 };
 
 describe("직원 추가 입력", () => {
@@ -20,5 +21,15 @@ describe("직원 추가 입력", () => {
 
     expect(badId.error?.issues[0].path).toEqual(["userId"]);
     expect(mismatch.error?.issues[0].path).toEqual(["passwordConfirm"]);
+  });
+
+  it("연락처는 비워도 되고, 줄표를 빼고 숫자만 보낸다", () => {
+    expect(StaffSchema.CreateSchema.parse(valid).phone).toBe("");
+    expect(StaffSchema.CreateSchema.parse({ ...valid, phone: "010-1234-5678" }).phone).toBe(
+      "01012345678",
+    );
+    expect(
+      StaffSchema.PhoneSchema.safeParse({ phone: "02-123-4567" }).error?.issues[0].path,
+    ).toEqual(["phone"]);
   });
 });

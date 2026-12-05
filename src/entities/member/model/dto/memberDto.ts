@@ -25,6 +25,8 @@ export interface Staff {
   id: number;
   userId?: string;
   name?: string;
+  // 담당자 개인 휴대폰. 견적서에 담당자 이름과 함께 보인다
+  phone?: string | null;
   role?: StaffRole;
   status?: AccountStatus;
   createdAt?: string;

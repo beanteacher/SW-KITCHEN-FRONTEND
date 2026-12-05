@@ -1,0 +1,27 @@
+// 날짜는 "YYYY-MM-DD" 글자로 다룬다. 글자끼리 비교해도 날짜 순서와 같다
+const pad = (value: number) => String(value).padStart(2, "0");
+
+export function toIsoDate(date: Date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function todayIso() {
+  return toIsoDate(new Date());
+}
+
+// "2026-12-15" 에서 며칠 옮긴 날 (달·해가 넘어가도 맞다)
+export function addDays(iso: string, days: number) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return toIsoDate(new Date(year, month - 1, day + days));
+}
+
+// 달력 한 달: 앞 빈칸(일요일 시작) + 그 달의 날짜들
+export function monthCells(year: number, month: number) {
+  const blanks = new Date(year, month - 1, 1).getDay();
+  const days = new Date(year, month, 0).getDate();
+  const dates = Array.from(
+    { length: days },
+    (_, index) => `${year}-${pad(month)}-${pad(index + 1)}`,
+  );
+  return { blanks, dates };
+}

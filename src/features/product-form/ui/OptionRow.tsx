@@ -3,10 +3,16 @@
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { calcSalePrice, type ProductDto } from "@/entities/product";
 import { cn, formatPrice } from "@/shared/lib";
-import { AdminButton, AdminFieldError, AdminInput, AdminSegment, AdminTd } from "@/shared/ui/admin";
+import {
+  AdminButton,
+  AdminDigitsInput,
+  AdminFieldError,
+  AdminInput,
+  AdminSegment,
+  AdminTd,
+} from "@/shared/ui/admin";
 import { PRODUCT_FIELD_CLASS } from "../config/fieldClass";
 import type { ProductSchema } from "../model/schema/productSchema";
-import DigitsInput from "./DigitsInput";
 import ImageStrip from "./ImageStrip";
 import MainImageButton from "./MainImageButton";
 
@@ -33,6 +39,8 @@ interface Props {
   imagesOpen: boolean;
   onToggleImages: () => void;
   onRemove: () => void;
+  // 재고를 잡아 둔 수량보다 줄이려다 막힌 옵션의 잡아 둔 견적을 연다
+  onShowReservations: (optionId: number, productCode: string) => void;
 }
 
 // 옵션 표 한 줄 (+ 펼치면 그 아래 추가 이미지 줄). 지울 옵션은 흐리게 두고 [↺] 로 되돌린다
@@ -44,6 +52,7 @@ export default function OptionRow({
   imagesOpen,
   onToggleImages,
   onRemove,
+  onShowReservations,
 }: Props) {
   const {
     register,
@@ -92,17 +101,27 @@ export default function OptionRow({
         control={control}
         name={path(key)}
         render={({ field, fieldState }) => (
-          <DigitsInput
+          <AdminDigitsInput
             {...field}
             aria-label={`${index + 1}번 ${label}`}
             aria-invalid={Boolean(fieldState.error)}
             maxLength={maxLength}
             money={key === "listPrice"}
             disabled={removed}
+            className={PRODUCT_FIELD_CLASS}
           />
         )}
       />
       {error?.[key] && <AdminFieldError>{error[key].message}</AdminFieldError>}
+      {key === "stockQty" && error?.stockQty && option.id && option.reservedQty > 0 && (
+        <button
+          type="button"
+          onClick={() => option.id && onShowReservations(option.id, option.productCode ?? "")}
+          className="mt-0.5 block cursor-pointer text-left text-xs text-[#1a56c4] underline"
+        >
+          잡아 둔 견적 보기
+        </button>
+      )}
       {key === "stockQty" && option.reservedQty > 0 && (
         <span
           title="주문·견적에 묶인 수량. 재고는 이보다 작게 못 바꿉니다"
@@ -160,13 +179,14 @@ export default function OptionRow({
               control={control}
               name={path("discountValue")}
               render={({ field, fieldState }) => (
-                <DigitsInput
+                <AdminDigitsInput
                   {...field}
                   aria-label={`${index + 1}번 할인 값`}
                   aria-invalid={Boolean(fieldState.error)}
                   maxLength={option.discountType === "RATE" ? 2 : 11}
                   money={option.discountType === "AMOUNT"}
                   disabled={removed || option.discountType === "NONE"}
+                  className={PRODUCT_FIELD_CLASS}
                 />
               )}
             />

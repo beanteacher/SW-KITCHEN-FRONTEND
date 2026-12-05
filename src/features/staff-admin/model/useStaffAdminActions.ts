@@ -23,6 +23,7 @@ export const useUpdateStaff = () => {
       id: number;
       role?: MemberDto.StaffRole;
       status?: MemberDto.AccountStatus;
+      phone?: string;
     }) => StaffAdminApi.update(id, data),
     onSettled: () => queryClient.invalidateQueries({ queryKey: memberKeys.staff() }),
   });

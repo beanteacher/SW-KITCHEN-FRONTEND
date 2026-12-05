@@ -14,3 +14,8 @@ playwright-report
 # 도구가 만드는 개인 설정 (Claude Code·headroom, Serena)
 .claude/
 .serena/
+
+# 카카오 고객 로그인 쿠키 (pnpm e2e:customer-login)
+/e2e/.auth
+# 시나리오 제품 사진 (pnpm e2e:photos 로 쇼핑몰에서 받음, 남의 사진이라 올리지 않음)
+/e2e/assets/photos

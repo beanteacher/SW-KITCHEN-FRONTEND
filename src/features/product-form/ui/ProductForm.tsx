@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { FormProvider } from "react-hook-form";
 import type { ProductDto } from "@/entities/product";
 import { AlertDialog } from "@/shared/ui";
@@ -9,6 +10,7 @@ import BasicInfoSection from "./BasicInfoSection";
 import DescriptionSection from "./DescriptionSection";
 import ImageSection from "./ImageSection";
 import OptionSection from "./OptionSection";
+import ReservationPanel, { type ReservationTarget } from "./ReservationPanel";
 import SpecSection from "./SpecSection";
 
 interface Props {
@@ -36,6 +38,7 @@ export default function ProductForm({ product: initialProduct }: Props) {
     handleConfirmLeave,
     handleCancelLeave,
   } = useProductFormActions(initialProduct);
+  const [reservationTarget, setReservationTarget] = useState<ReservationTarget | null>(null);
 
   return (
     <FormProvider {...form}>
@@ -68,7 +71,16 @@ export default function ProductForm({ product: initialProduct }: Props) {
         <div key={formKey}>
           <BasicInfoSection originalSalesType={originalSalesType} hasReserved={hasReserved} />
           <SpecSection />
-          <OptionSection isEdit={isEdit} />
+          <OptionSection
+            isEdit={isEdit}
+            onShowReservations={(optionId, productCode) =>
+              setReservationTarget({
+                optionId,
+                productCode,
+                productName: form.getValues("name"),
+              })
+            }
+          />
           <ImageSection />
           <DescriptionSection />
         </div>
@@ -94,6 +106,7 @@ export default function ProductForm({ product: initialProduct }: Props) {
           </AdminButton>
         </div>
       </form>
+      <ReservationPanel target={reservationTarget} onClose={() => setReservationTarget(null)} />
       <AlertDialog
         open={leaveOpen}
         kind="confirm"

@@ -2,6 +2,7 @@
 
 import { useCategoryTree } from "@/entities/category";
 import type { ProductDto } from "@/entities/product";
+import { categorySelection } from "../lib/productListFilters";
 import { useProductListSearchParams } from "./useProductListSearchParams";
 
 export const PAGE_SIZE = 20;
@@ -11,13 +12,7 @@ export function useProductListActions() {
   const { filters, hrefWith, applyFilters, resetFilters } = useProductListSearchParams();
   const { data: tree = [] } = useCategoryTree();
 
-  // categoryId 가 대분류면 그 대분류, 중분류면 그 부모를 고른 것으로 본다
-  const big = tree.find(
-    (item) =>
-      item.id === filters.categoryId ||
-      item.children?.some((child) => child.id === filters.categoryId),
-  );
-  const midId = big && big.id !== filters.categoryId ? filters.categoryId : null;
+  const { bigId, midId, mids } = categorySelection(tree, filters.categoryId);
 
   const params: ProductDto.AdminSearchParams = {
     keyword: filters.keyword || undefined,
@@ -31,16 +26,16 @@ export function useProductListActions() {
   return {
     filters,
     tree,
-    bigId: big?.id ?? null,
+    bigId,
     midId,
-    mids: big?.children ?? [],
+    mids,
     params,
     isFiltered,
     pageHref: (page: number) => hrefWith({ page }),
     handleSearch: (keyword: string) => applyFilters({ keyword: keyword.trim() }),
     // 대분류를 바꾸면 중분류는 "전체"로 돌아간다. 0 은 "전체"
     handleSelectBig: (id: number) => applyFilters({ categoryId: id || null }),
-    handleSelectMid: (id: number) => applyFilters({ categoryId: id || big?.id || null }),
+    handleSelectMid: (id: number) => applyFilters({ categoryId: id || bigId }),
     handleSelectSalesType: (salesType: ProductDto.SalesType | null) => applyFilters({ salesType }),
     handleReset: resetFilters,
   };

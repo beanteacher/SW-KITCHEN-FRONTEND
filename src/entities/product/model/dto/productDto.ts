@@ -172,6 +172,10 @@ export interface AdminSummaryOption {
   id: number;
   productCode?: string;
   modelName?: string | null;
+  // 규격 칸은 화면이 이어 붙인다
+  widthMm?: number;
+  depthMm?: number;
+  heightMm?: number;
   salePrice?: number;
   stockQty?: number | null;
   reservedQty?: number;

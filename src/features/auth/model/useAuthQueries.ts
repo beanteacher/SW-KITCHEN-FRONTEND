@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useHydrated } from "@/shared/lib";
 import { AuthApi } from "../api/authApi";
 
 // 쿼리 키 팩토리
@@ -9,12 +10,23 @@ export const authKeys = {
   me: () => [...authKeys.all, "me"] as const,
 };
 
+// 서버는 로그인 쿠키 없이 그려서 내 정보를 모른다. 서버 화면에 붙이는 동안 브라우저가 먼저 받은 내 정보로 다르게 그리면
+// 화면이 어긋났다는 오류가 나므로, 붙이는 동안은 서버처럼 "아직 모름"으로 보이고 다 붙인 뒤 실제 값을 쓴다
 export const useMe = () => {
-  return useQuery({
+  const hydrated = useHydrated();
+  const query = useQuery({
     queryKey: authKeys.me(),
     queryFn: AuthApi.me,
     retry: false,
   });
+  if (hydrated) return query;
+  return {
+    ...query,
+    data: undefined,
+    error: null,
+    isPending: true,
+    status: "pending",
+  } as typeof query;
 };
 
 export const useLogout = () => {

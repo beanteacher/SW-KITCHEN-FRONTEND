@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { toast } from "@/shared/lib";
-import { AdminButton, AdminFieldError, AdminTable, AdminTh } from "@/shared/ui/admin";
+import { cn, toast } from "@/shared/lib";
+import {
+  AdminButton,
+  AdminDigitsInput,
+  AdminFieldError,
+  AdminTable,
+  AdminTh,
+} from "@/shared/ui/admin";
+import { PRODUCT_FIELD_CLASS } from "../config/fieldClass";
 import { emptyOption } from "../lib/productFormValues";
 import type { ProductSchema } from "../model/schema/productSchema";
-import DigitsInput from "./DigitsInput";
 import OptionRow from "./OptionRow";
 import SectionHeader from "./SectionHeader";
 
@@ -33,10 +39,11 @@ const EMPTY_BULK: Record<BulkKey, string> = {
 
 interface Props {
   isEdit: boolean;
+  onShowReservations: (optionId: number, productCode: string) => void;
 }
 
 // 옵션(사이즈) 표. 한 줄이 한 사이즈. 위에 "모든 옵션에 같은 값", 아래 [+ 옵션 추가]
-export default function OptionSection({ isEdit }: Props) {
+export default function OptionSection({ isEdit, onShowReservations }: Props) {
   const {
     control,
     getValues,
@@ -106,7 +113,7 @@ export default function OptionSection({ isEdit }: Props) {
         {bulkFields.map(({ key, label, unit, maxLength }) => (
           <label key={key} className="inline-flex items-center gap-1 whitespace-nowrap">
             {label}
-            <DigitsInput
+            <AdminDigitsInput
               value={bulk[key]}
               onChange={(digits) => {
                 setBulkError(false);
@@ -114,7 +121,7 @@ export default function OptionSection({ isEdit }: Props) {
               }}
               maxLength={maxLength}
               money={key === "listPrice"}
-              className={key === "listPrice" ? "w-[100px]" : "w-16"}
+              className={cn(PRODUCT_FIELD_CLASS, key === "listPrice" ? "w-[100px]" : "w-16")}
             />
             {unit}
           </label>
@@ -130,8 +137,8 @@ export default function OptionSection({ isEdit }: Props) {
           <span className="text-xs text-admin-muted">채운 칸만 모든 옵션에 들어갑니다</span>
         )}
       </div>
-      {/* 칸 너비는 고정이고, 본문이 좁으면 옵션 표만 가로로 스크롤된다 */}
-      <AdminTable className="overflow-x-auto">
+      {/* 칸 너비는 고정이다. 본문이 좁으면 페이지 전체가 가로로 스크롤된다 */}
+      <AdminTable>
         <table className="w-full min-w-[1014px] table-fixed border-collapse leading-[18px]">
           <colgroup>
             <col className="w-9" />
@@ -196,6 +203,7 @@ export default function OptionSection({ isEdit }: Props) {
                 imagesOpen={openRows.has(field.id)}
                 onToggleImages={() => toggleImages(field.id)}
                 onRemove={() => handleRemove(index)}
+                onShowReservations={onShowReservations}
               />
             ))}
           </tbody>

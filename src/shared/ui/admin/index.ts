@@ -1,11 +1,14 @@
 // 관리자 화면 전용 부품. 사용자 화면에는 쓰지 않는다
 export { default as AdminButton, adminButtonClass } from "./AdminButton";
 export { default as AdminCheckbox } from "./AdminCheckbox";
+export { default as AdminDatePicker } from "./AdminDatePicker";
+export { default as AdminDigitsInput } from "./AdminDigitsInput";
 export { default as AdminErrorNotice } from "./AdminErrorNotice";
 export { default as AdminFieldError } from "./AdminFieldError";
 export { default as AdminFormField } from "./AdminFormField";
 export { default as AdminHint } from "./AdminHint";
 export { default as AdminInput } from "./AdminInput";
+export { default as AdminModal } from "./AdminModal";
 export { default as AdminPageHeader } from "./AdminPageHeader";
 export { default as AdminPasswordInput } from "./AdminPasswordInput";
 export { default as AdminRadio } from "./AdminRadio";

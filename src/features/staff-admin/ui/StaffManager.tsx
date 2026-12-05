@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { type MemberDto, useStaffList } from "@/entities/member";
 import { ApiError } from "@/shared/api";
-import { cn, formatDate, toast } from "@/shared/lib";
+import { cn, formatDate, formatPhone, toast } from "@/shared/lib";
 import { AlertDialog } from "@/shared/ui";
 import {
   AdminButton,
@@ -17,6 +17,7 @@ import {
 import { useUpdateStaff } from "../model/useStaffAdminActions";
 import StaffAddDialog from "./StaffAddDialog";
 import StaffPasswordDialog from "./StaffPasswordDialog";
+import StaffPhoneDialog from "./StaffPhoneDialog";
 
 const ROLE_OPTIONS = [
   { value: "STAFF" as const, label: "담당자" },
@@ -35,6 +36,7 @@ export default function StaffManager({ myId }: Props) {
   const { mutate: update } = useUpdateStaff();
   const [adding, setAdding] = useState(false);
   const [passwordTarget, setPasswordTarget] = useState<MemberDto.Staff | null>(null);
+  const [phoneTarget, setPhoneTarget] = useState<MemberDto.Staff | null>(null);
   const [suspendTarget, setSuspendTarget] = useState<MemberDto.Staff | null>(null);
   const [blocked, setBlocked] = useState(false);
   // 역할·정지를 바꾸다 서버 오류로 실패하면 표 위에 남긴다
@@ -88,6 +90,9 @@ export default function StaffManager({ myId }: Props) {
           </AdminTd>
           <AdminTd>{staff.name}</AdminTd>
           <AdminTd>
+            {staff.phone ? formatPhone(staff.phone) : <span className="text-admin-muted">-</span>}
+          </AdminTd>
+          <AdminTd>
             {self || !staff.role ? (
               staff.role && (
                 <span className="inline-block border border-ink px-1.5 text-xs leading-5 font-bold text-ink">
@@ -115,41 +120,44 @@ export default function StaffManager({ myId }: Props) {
           </AdminTd>
           <AdminTd>{staff.createdAt && formatDate(staff.createdAt)}</AdminTd>
           <AdminTd className="whitespace-nowrap">
-            {self ? (
-              <span className="text-admin-muted">—</span>
-            ) : (
-              <span className="inline-flex gap-1">
-                <AdminButton
-                  variant="change"
-                  size="compact"
-                  onClick={() => setPasswordTarget(staff)}
-                >
-                  비밀번호 변경
-                </AdminButton>
-                {suspended ? (
+            <span className="inline-flex gap-1">
+              <AdminButton variant="change" size="compact" onClick={() => setPhoneTarget(staff)}>
+                연락처 변경
+              </AdminButton>
+              {!self && (
+                <>
                   <AdminButton
-                    variant="outline"
+                    variant="change"
                     size="compact"
-                    onClick={() =>
-                      handleUpdate(
-                        { id: staff.id, status: "ACTIVE" },
-                        `${staff.userId} 계정의 정지를 풀었습니다.`,
-                      )
-                    }
+                    onClick={() => setPasswordTarget(staff)}
                   >
-                    정지 해제
+                    비밀번호 변경
                   </AdminButton>
-                ) : (
-                  <AdminButton
-                    variant="danger"
-                    size="compact"
-                    onClick={() => setSuspendTarget(staff)}
-                  >
-                    정지
-                  </AdminButton>
-                )}
-              </span>
-            )}
+                  {suspended ? (
+                    <AdminButton
+                      variant="outline"
+                      size="compact"
+                      onClick={() =>
+                        handleUpdate(
+                          { id: staff.id, status: "ACTIVE" },
+                          `${staff.userId} 계정의 정지를 풀었습니다.`,
+                        )
+                      }
+                    >
+                      정지 해제
+                    </AdminButton>
+                  ) : (
+                    <AdminButton
+                      variant="dangerOutline"
+                      size="compact"
+                      onClick={() => setSuspendTarget(staff)}
+                    >
+                      정지
+                    </AdminButton>
+                  )}
+                </>
+              )}
+            </span>
           </AdminTd>
         </tr>
       );
@@ -171,16 +179,18 @@ export default function StaffManager({ myId }: Props) {
             <col className="w-[60px]" />
             <col />
             <col />
+            <col className="w-[128px]" />
             <col className="w-[112px]" />
             <col className="w-20" />
             <col className="w-[104px]" />
-            <col className="w-[236px]" />
+            <col className="w-[316px]" />
           </colgroup>
           <thead>
             <tr>
               <AdminTh>번호</AdminTh>
               <AdminTh>아이디</AdminTh>
               <AdminTh>이름</AdminTh>
+              <AdminTh>연락처</AdminTh>
               <AdminTh>역할</AdminTh>
               <AdminTh>상태</AdminTh>
               <AdminTh>만든 날</AdminTh>
@@ -192,11 +202,17 @@ export default function StaffManager({ myId }: Props) {
       </AdminTable>
       <p className="mt-2 text-xs text-admin-muted">
         역할은 고르면 바로 바뀝니다. 정지하거나 비밀번호를 바꾸면 그 직원은 모든 기기에서
-        로그아웃됩니다. 내 비밀번호는 위 [비밀번호 변경]에서 바꿉니다.
+        로그아웃됩니다. 내 비밀번호는 위 [비밀번호 변경]에서 바꿉니다. 연락처는 견적서에 담당자
+        연락처로 보입니다.
       </p>
 
       <StaffAddDialog open={adding} onClose={() => setAdding(false)} />
       <StaffPasswordDialog staff={passwordTarget} onClose={() => setPasswordTarget(null)} />
+      <StaffPhoneDialog
+        key={phoneTarget?.id ?? "closed"}
+        staff={phoneTarget}
+        onClose={() => setPhoneTarget(null)}
+      />
       <AlertDialog
         open={suspendTarget !== null}
         kind="confirm"
@@ -226,7 +242,7 @@ export default function StaffManager({ myId }: Props) {
 function EmptyRow({ children }: { children: ReactNode }) {
   return (
     <tr>
-      <td colSpan={7} role="status" className="py-16 text-center text-admin-sub">
+      <td colSpan={8} role="status" className="py-16 text-center text-admin-sub">
         {children}
       </td>
     </tr>

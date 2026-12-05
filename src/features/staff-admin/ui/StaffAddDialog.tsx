@@ -38,7 +38,7 @@ function Row({ label, error, children }: { label: string; error?: string; childr
   );
 }
 
-// 가운데 창: 아이디 · 이름 · 역할 · 비밀번호 · 비밀번호 확인. 추가하면 창을 닫는다
+// 가운데 창: 아이디 · 이름 · 연락처 · 역할 · 비밀번호 · 비밀번호 확인. 추가하면 창을 닫는다
 export default function StaffAddDialog({ open, onClose }: Props) {
   const { mutate: create, isPending } = useCreateStaff();
   const {
@@ -48,9 +48,16 @@ export default function StaffAddDialog({ open, onClose }: Props) {
     reset,
     setError,
     formState: { errors },
-  } = useForm<StaffSchema.CreateFormValues>({
+  } = useForm<StaffSchema.CreateFormInput, unknown, StaffSchema.CreateFormValues>({
     resolver: zodResolver(StaffSchema.CreateSchema),
-    defaultValues: { userId: "", name: "", role: "STAFF", password: "", passwordConfirm: "" },
+    defaultValues: {
+      userId: "",
+      name: "",
+      phone: "",
+      role: "STAFF",
+      password: "",
+      passwordConfirm: "",
+    },
   });
 
   const close = () => {
@@ -110,6 +117,16 @@ export default function StaffAddDialog({ open, onClose }: Props) {
             placeholder="1~20자"
             aria-label="이름"
             aria-invalid={Boolean(errors.name)}
+          />
+        </Row>
+        <Row label="연락처" error={errors.phone?.message}>
+          <AdminInput
+            {...register("phone")}
+            inputMode="numeric"
+            maxLength={13}
+            placeholder="선택 · 휴대폰 번호"
+            aria-label="연락처"
+            aria-invalid={Boolean(errors.phone)}
           />
         </Row>
         <Row label="역할">

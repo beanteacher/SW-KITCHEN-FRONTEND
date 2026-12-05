@@ -2,6 +2,7 @@
 export { default as AlertDialog } from "./AlertDialog";
 export { default as BackButton } from "./BackButton";
 export { default as Button, buttonClass } from "./Button";
+export { default as DatePicker } from "./DatePicker";
 export { default as Dialog } from "./Dialog";
 export { default as ErrorScreen, errorButtonClass } from "./ErrorScreen";
 export { default as ErrorView } from "./ErrorView";
@@ -14,6 +15,7 @@ export { default as Select, type SelectOption } from "./Select";
 export { default as StandalonePage, standaloneButtonClass } from "./StandalonePage";
 export { default as StandaloneHeading } from "./StandaloneHeading";
 export { default as StandaloneResult } from "./StandaloneResult";
+export { storeButtonClass } from "./StoreButton";
 export {
   StoreField,
   StoreFieldMessage,
@@ -22,4 +24,5 @@ export {
   StoreReadonlyInput,
 } from "./StoreField";
 export { default as StatusView } from "./StatusView";
+export { default as StepProgress, type Step } from "./StepProgress";
 export { default as Toaster } from "./Toaster";
