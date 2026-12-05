@@ -56,7 +56,9 @@ export async function saveCustomerState(page: Page) {
     }
   })();
   if (role !== "CUSTOMER") {
-    throw new Error(`고객이 아닌 로그인(${role ?? "알 수 없음"})이라 고객 쿠키로 저장하지 않았습니다`);
+    throw new Error(
+      `고객이 아닌 로그인(${role ?? "알 수 없음"})이라 고객 쿠키로 저장하지 않았습니다`,
+    );
   }
   mkdirSync(dirname(CUSTOMER_STATE), { recursive: true });
   writeFileSync(CUSTOMER_STATE, JSON.stringify({ cookies }, null, 2));
