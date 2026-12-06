@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { BrandLogo } from "@/shared/ui";
 import { useAdminAuthGuard } from "../model/useAdminAuthGuard";
 import AccountInfo from "./AccountInfo";
 import AdminMenu from "./AdminMenu";
@@ -21,8 +22,8 @@ export default function AdminShell({ children }: Props) {
     <StaffOnly>
       <div className="flex min-h-screen w-fit min-w-[max(1440px,100%)] flex-col text-[13px]">
         <header className="flex h-14 shrink-0 items-center justify-between bg-ink px-5 text-white">
-          <Link href="/admin" className="text-[17px] font-bold">
-            성원종합주방
+          <Link href="/admin" className="flex items-center text-[17px] font-bold">
+            <BrandLogo height={22} />
             <small className="ml-2 text-[13px] font-normal text-white/60">관리</small>
           </Link>
           <AccountInfo />
