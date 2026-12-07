@@ -139,9 +139,7 @@ export default function ResetPasswordFlow() {
       case "userId":
         return (
           <form noValidate onSubmit={handleUserId}>
-            <StandaloneHeading title="비밀번호 재설정">
-              비밀번호를 바꿀 계정의 아이디를 입력해 주세요.
-            </StandaloneHeading>
+            <StandaloneHeading title="비밀번호 재설정" />
             <StoreField label="비밀번호를 찾으려는 아이디" htmlFor="reset-user-id">
               <StoreInput
                 id="reset-user-id"
@@ -204,7 +202,7 @@ export default function ResetPasswordFlow() {
         return (
           <form noValidate onSubmit={handleSubmit(onReset)}>
             <StandaloneHeading title="새 비밀번호 정하기">
-              새로 쓸 비밀번호를 정해 주세요. 바꾸면 모든 기기에서 로그아웃됩니다.
+              바꾸면 모든 기기에서 로그아웃됩니다.
             </StandaloneHeading>
             {errorLine}
             <StoreField label="새 비밀번호" htmlFor="reset-password">
