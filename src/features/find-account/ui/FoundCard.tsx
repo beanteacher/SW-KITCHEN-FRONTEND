@@ -10,7 +10,7 @@ export default function FoundCard({ account }: { account: FoundAccount }) {
       <div className="flex flex-wrap items-center gap-2">
         {account.userId ? (
           <>
-            <b className="text-lg tracking-[-0.2px]">{account.userId}</b>
+            <b className="text-base tracking-[-0.2px]">{account.userId}</b>
             {account.linkedProviders?.map((provider) => (
               <SocialBadge key={provider} provider={provider} suffix=" 연결됨" />
             ))}
