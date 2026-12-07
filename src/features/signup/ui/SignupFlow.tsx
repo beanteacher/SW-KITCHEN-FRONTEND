@@ -93,9 +93,7 @@ export default function SignupFlow() {
         return (
           <>
             <SignupSteps names={STEP_NAMES} current={2} />
-            <StandaloneHeading title="아이디·비밀번호 만들기">
-              로그인할 때 쓸 아이디와 비밀번호를 정해 주세요.
-            </StandaloneHeading>
+            <StandaloneHeading title="아이디·비밀번호 만들기" />
             <AccountForm
               verified={step.verified}
               onReadyChange={setAccountReady}

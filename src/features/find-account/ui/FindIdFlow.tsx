@@ -96,9 +96,7 @@ export default function FindIdFlow() {
       }
       return (
         <>
-          <StandaloneHeading title="가입한 아이디입니다">
-            본인확인한 분의 계정입니다.
-          </StandaloneHeading>
+          <StandaloneHeading title="가입한 아이디입니다" />
           <FoundCard account={account} />
           <div className="mt-6 flex flex-col gap-3">
             <Link href="/login" className={standaloneButtonClass()}>
