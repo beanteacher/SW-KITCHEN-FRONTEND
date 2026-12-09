@@ -61,7 +61,7 @@ export default function TermsAgreement({ value, onChange }: Props) {
       ))}
       <ul className="mt-5 list-disc border-t border-[#f1f1f1] pt-4 pl-3.5 text-[13px] leading-5 text-[#666]">
         <li>선택 항목에 동의하지 않아도 가입할 수 있습니다.</li>
-        <li>만 14세 미만은 가입할 수 없습니다. 다음 단계의 본인확인으로 확인합니다.</li>
+        <li>만 14세 미만은 가입할 수 없습니다.</li>
       </ul>
       <Dialog
         variant="store"

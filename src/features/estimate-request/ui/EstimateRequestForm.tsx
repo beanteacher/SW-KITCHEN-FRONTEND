@@ -150,11 +150,13 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
       <h1 className="mb-2 text-[22px] leading-[normal] font-bold">
         {editing ? "요청서 수정" : "견적 요청"}
       </h1>
-      <p className="mb-7 text-sm leading-[1.6] text-[#666]">
-        {editing
-          ? "담당자 배정 전까지만 수정할 수 있습니다."
-          : "매장 정보와 요청 사항을 입력해 주세요. 담당자가 확인 후 연락드리며, 현장 확인 후 견적서를 보내 드립니다."}
-      </p>
+      {editing ? (
+        <p className="mb-7 text-sm leading-[1.6] text-[#666]">
+          담당자 배정 전까지만 수정할 수 있습니다.
+        </p>
+      ) : (
+        <div className="mb-7" />
+      )}
       <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
         <FormSection title="가게 정보">
           <FormRow label="업종" required name="businessType">
@@ -382,7 +384,6 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-            <FormHint>대형 장비는 삼상 전원이 필요할 수 있습니다.</FormHint>
           </FormRow>
         </FormSection>
 

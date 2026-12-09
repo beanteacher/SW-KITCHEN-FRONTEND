@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BrandLogo } from "@/shared/ui";
 import HeaderAuth from "./HeaderAuth";
 import StoreNav from "./StoreNav";
 import StoreNavWithPath from "./StoreNavWithPath";
@@ -36,12 +37,8 @@ export default function StoreHeader() {
         </div>
       </div>
       <div className="px-4 pb-3">
-        {/* ponytail: 로고는 아직 정하지 않아서 글자로 둔다 */}
-        <Link
-          href="/"
-          className="flex h-[52px] w-fit items-center text-xl font-extrabold tracking-[-0.5px] whitespace-nowrap"
-        >
-          성원종합주방
+        <Link href="/" className="flex h-[52px] w-fit items-center">
+          <BrandLogo height={26} />
         </Link>
         {/* 엔터를 누르면 /search?keyword=… 로 간다. 빈 값과 50자 넘는 값은 브라우저가 막는다 */}
         <form action="/search" role="search" className="relative w-full">

@@ -22,7 +22,7 @@ export default function SupportMenu({ pathname }: Props) {
       aria-label="고객센터"
       className="flex gap-4 overflow-x-auto lg:sticky lg:top-4 lg:block lg:self-start"
     >
-      <b className="hidden pt-1 pb-2.5 text-xl leading-[normal] font-bold lg:block">고객센터</b>
+      <b className="hidden pt-1 pb-2.5 text-2xl leading-[normal] font-bold lg:block">고객센터</b>
       {MENU.map((item, index) =>
         item.href ? (
           <Link
