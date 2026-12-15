@@ -37,7 +37,8 @@ export default function EstimateDetail({ id }: Props) {
   const hasEstimate = estimate !== null && (status === "QUOTED" || status === "ORDERED");
   const holdsStock =
     estimate?.items.some((item) => item.itemType === "STOCK" || item.itemType === "USED") ?? false;
-  const cancelable = status === "REQUESTED" || status === "ASSIGNED" || status === "QUOTED";
+  // 견적 완료 뒤에는 고객이 취소할 수 없다 (서버도 막는다)
+  const cancelable = status === "REQUESTED" || status === "ASSIGNED";
 
   return (
     <div className="max-w-[900px]">
