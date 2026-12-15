@@ -11,3 +11,11 @@ export {
   useSetCart,
 } from "./model/useCartQueries";
 export { default as CartNotices } from "./ui/CartNotices";
+export {
+  formatCartSpec,
+  groupByManufacturer,
+  isPickable,
+  summarize,
+  type Summary,
+} from "./lib/cartSummary";
+export { default as PriceSummary } from "./ui/PriceSummary";

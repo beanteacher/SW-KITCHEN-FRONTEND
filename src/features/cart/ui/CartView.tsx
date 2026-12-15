@@ -6,26 +6,32 @@ import { notFound, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
   cartAddError,
+  formatCartSpec,
+  groupByManufacturer,
+  isPickable,
+  PriceSummary,
+  summarize,
   useCart,
   useChangeCartQty,
   useRemoveFromCart,
   type CartDto,
 } from "@/entities/cart";
 import { SalesTypeBadge } from "@/entities/product";
-import { useMe } from "@/features/auth";
 import { ApiError, toApiError } from "@/shared/api";
 import { cn, formatPrice } from "@/shared/lib";
 import { ErrorView, StatusView, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
-import { formatCartSpec, groupByManufacturer, isPickable, summarize } from "../lib/cartSummary";
-import PriceSummary from "./PriceSummary";
 
 const CHECK_CLASS = "size-5 cursor-pointer accent-[#1a1b1f] disabled:cursor-default";
 
+interface Props {
+  // 비회원이면 [구매하기]가 로그인 화면으로 보낸다. 아직 모르면 null
+  loggedIn: boolean | null;
+}
+
 // SCR-025 장바구니: 제조사 묶음 + 오른쪽 금액 칸. 비회원도 들어온다
-export default function CartView() {
+export default function CartView({ loggedIn }: Props) {
   const router = useRouter();
   const { data: cart, error, isPending, refetch } = useCart();
-  const { data: me, isPending: meLoading } = useMe();
   const changeQty = useChangeCartQty();
   const remove = useRemoveFromCart();
   // 고르기를 푼 줄. 처음에는 고를 수 있는 줄이 모두 골라져 있다
@@ -100,7 +106,7 @@ export default function CartView() {
   };
 
   const order = () => {
-    if (!me) {
+    if (!loggedIn) {
       router.push(`/login?redirect=${encodeURIComponent("/cart")}`);
       return;
     }
@@ -177,7 +183,7 @@ export default function CartView() {
           <PriceSummary title="구매 금액" totalLabel="총 구매 금액" summary={summary} />
           <button
             type="button"
-            disabled={picked.length === 0 || meLoading}
+            disabled={picked.length === 0 || loggedIn === null}
             onClick={order}
             className="mt-4 flex h-[52px] w-full items-center justify-center gap-1.5 rounded-[4px] bg-black text-[15px] font-semibold whitespace-nowrap text-white disabled:cursor-default disabled:bg-[#e2e2e2] disabled:text-[#a3a3a3]"
           >

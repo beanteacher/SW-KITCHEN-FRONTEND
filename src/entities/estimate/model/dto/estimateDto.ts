@@ -233,6 +233,8 @@ export interface Detail {
   staffPhone: string | null;
   request: Sheet;
   estimate: Estimate | null;
+  // 이 견적의 입금 대기·결제 완료 주문. 없으면 null 이고 견적 완료면 [결제하기]를 보인다
+  orderId: number | null;
 }
 
 // 고객용 견적서. 상품 코드·옵션 번호는 없다

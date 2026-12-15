@@ -18,4 +18,9 @@ export { useListbox } from "./useListbox";
 export { useOnLeave } from "./useOnLeave";
 export { useRedirectWhenNotCustomer } from "./useRedirectWhenNotCustomer";
 export { openPostcode, type PostcodeResult } from "./kakaoPostcode";
-export { loadPortOne, requestIdentityVerification } from "./portone";
+export {
+  loadPortOne,
+  requestIdentityVerification,
+  requestPayment,
+  type PaymentResult,
+} from "./portone";
