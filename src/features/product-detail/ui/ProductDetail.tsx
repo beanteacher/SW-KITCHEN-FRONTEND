@@ -128,7 +128,15 @@ export default function ProductDetail({ product }: Props) {
               </InfoRow>
             )}
           </dl>
-          <ProductBuyBox option={option} qty={qty} onQtyChange={setQty} soldOut={allSoldOut} />
+          <ProductBuyBox
+            // 옵션을 바꾸면 담기 실패 글씨도 지운다
+            key={option.id}
+            product={product}
+            option={option}
+            qty={qty}
+            onQtyChange={setQty}
+            soldOut={allSoldOut}
+          />
         </div>
       </div>
 
