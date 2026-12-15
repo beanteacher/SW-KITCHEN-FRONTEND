@@ -19,7 +19,7 @@ interface PaymentOptions {
   currency: "CURRENCY_KRW";
   payMethod: "CARD" | "VIRTUAL_ACCOUNT";
   customer: { fullName: string; phoneNumber: string };
-  // 가상계좌 입금 기한 "YYYY-MM-DD HH:mm:ss"
+  // 가상계좌 입금 기한. 시간대를 붙인 ISO 만 받는다 ("2026-12-15T23:59:59+09:00")
   virtualAccount?: { accountExpiry: { dueDate: string } };
 }
 
@@ -86,7 +86,7 @@ export interface PaymentRequest {
   totalAmount: number;
   payMethod: "CARD" | "VIRTUAL_ACCOUNT";
   customer: { name: string; phone: string };
-  // 서버가 준 입금 기한 (예: 2026-12-15T23:59:59)
+  // 서버가 준 입금 기한 (한국 시각, 예: 2026-12-15T23:59:59)
   virtualAccountDueAt: string | null;
 }
 
@@ -109,7 +109,7 @@ export async function requestPayment(request: PaymentRequest): Promise<PaymentRe
       customer: { fullName: request.customer.name, phoneNumber: request.customer.phone },
       ...(request.virtualAccountDueAt && {
         virtualAccount: {
-          accountExpiry: { dueDate: request.virtualAccountDueAt.slice(0, 19).replace("T", " ") },
+          accountExpiry: { dueDate: `${request.virtualAccountDueAt.slice(0, 19)}+09:00` },
         },
       }),
     });
