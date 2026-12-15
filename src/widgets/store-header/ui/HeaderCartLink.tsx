@@ -5,10 +5,14 @@ import { usePathname } from "next/navigation";
 import { useMe } from "@/features/auth";
 import { cn } from "@/shared/lib";
 
+// 지금 주소를 읽어 넘긴다 (머리글이 Suspense 로 감싼다)
+export function HeaderCartLinkWithPath() {
+  return <HeaderCartLink pathname={usePathname()} />;
+}
+
 // [장바구니]. 담당자·관리자는 장바구니를 쓰지 않아 두지 않는다. 장바구니 화면에서는 굵게
-export default function HeaderCartLink() {
+export default function HeaderCartLink({ pathname }: { pathname: string | null }) {
   const { data: me } = useMe();
-  const pathname = usePathname();
   if (me && me.role !== "CUSTOMER") return null;
   const current = pathname === "/cart";
 

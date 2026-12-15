@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BrandLogo } from "@/shared/ui";
 import HeaderAuth from "./HeaderAuth";
-import HeaderCartLink from "./HeaderCartLink";
+import HeaderCartLink, { HeaderCartLinkWithPath } from "./HeaderCartLink";
 import StoreNav from "./StoreNav";
 import StoreNavWithPath from "./StoreNavWithPath";
 
@@ -17,7 +17,10 @@ export default function StoreHeader() {
           <StoreNavWithPath />
         </Suspense>
         <div className="flex h-full items-center">
-          <HeaderCartLink />
+          {/* 주소를 읽어 굵게 할지 정하므로 따로 기다린다. 기다리는 동안은 굵지 않은 링크 */}
+          <Suspense fallback={<HeaderCartLink pathname={null} />}>
+            <HeaderCartLinkWithPath />
+          </Suspense>
           <HeaderAuth />
         </div>
       </div>
