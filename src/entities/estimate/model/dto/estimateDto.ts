@@ -194,6 +194,12 @@ export interface Reservation {
   createdAt: string | null;
 }
 
+// 잡아 둔 견적 패널 응답. pendingOrderQty 는 결제 대기 중인 장바구니 주문이 잡아 둔 수량 합
+export interface Reservations {
+  estimates: Reservation[];
+  pendingOrderQty: number;
+}
+
 export interface Count {
   count: number;
 }
