@@ -15,12 +15,12 @@ import {
   todayIso,
   useLeaveGuard,
 } from "@/shared/lib";
-import { DatePicker, Dialog, storeButtonClass } from "@/shared/ui";
+import { DatePicker, Dialog, storeButtonClass, storeFormInputClass } from "@/shared/ui";
 import { EstimateRequestSchema } from "../model/schema/estimateRequestSchema";
 import { useCreateEstimate, useUpdateEstimate } from "../model/useEstimateRequestActions";
 import { BusinessTiles, DescribedCards, SegmentButtons } from "./ChoiceControls";
 import FileField from "./FileField";
-import { FormError, FormHint, FormRow, FormSection, inputClass } from "./FormParts";
+import { FormError, FormHint, FormRow, FormSection } from "./FormParts";
 
 const BUSINESS_OPTIONS = (Object.keys(BUSINESS_TYPE_LABEL) as EstimateDto.BusinessType[]).map(
   (value) => ({
@@ -195,7 +195,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               maxLength={30}
               placeholder="예: 한끼식당 강남점"
               aria-label="가게 이름"
-              className={inputClass(Boolean(errors.storeName), "w-full sm:w-[260px]")}
+              className={storeFormInputClass(Boolean(errors.storeName), "w-full sm:w-[260px]")}
             />
             <FormHint>
               간판에 쓰는 상호를 입력해 주세요. 가맹점은 지점명까지 입력합니다.
@@ -224,7 +224,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               maxLength={100}
               placeholder="예: 한식 백반, 제육볶음"
               aria-label="주요 메뉴"
-              className={inputClass(Boolean(errors.mainMenu))}
+              className={storeFormInputClass(Boolean(errors.mainMenu))}
             />
             <FormError>{errors.mainMenu?.message}</FormError>
           </FormRow>
@@ -238,7 +238,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 readOnly
                 placeholder="우편번호"
                 aria-label="우편번호"
-                className={inputClass(Boolean(errors.zipCode), "w-[140px]")}
+                className={storeFormInputClass(Boolean(errors.zipCode), "w-[140px]")}
               />
               <button
                 type="button"
@@ -253,7 +253,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               readOnly
               placeholder="주소 검색으로 입력됩니다"
               aria-label="주소"
-              className={cn(inputClass(Boolean(errors.zipCode)), "mt-2")}
+              className={cn(storeFormInputClass(Boolean(errors.zipCode)), "mt-2")}
             />
             <div data-field="addressDetail">
               <input
@@ -261,7 +261,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 maxLength={50}
                 placeholder="상세 주소 (건물명, 동·호수)"
                 aria-label="상세 주소"
-                className={cn(inputClass(Boolean(errors.addressDetail)), "mt-2")}
+                className={cn(storeFormInputClass(Boolean(errors.addressDetail)), "mt-2")}
               />
             </div>
             <FormError>{errors.zipCode?.message ?? errors.addressDetail?.message}</FormError>
@@ -290,7 +290,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                   inputMode="numeric"
                   maxLength={2}
                   aria-label={floorLevel === "BASEMENT" ? "지하 층수" : "지상 층수"}
-                  className={inputClass(Boolean(errors.floorNumber), "w-20")}
+                  className={storeFormInputClass(Boolean(errors.floorNumber), "w-20")}
                 />
                 <span className="text-[#555]">층</span>
               </span>
@@ -345,7 +345,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                   {...register(name)}
                   inputMode="decimal"
                   aria-label={name === "storeArea" ? "매장 평수" : "주방 평수"}
-                  className={inputClass(Boolean(errors[name]), "w-[140px]")}
+                  className={storeFormInputClass(Boolean(errors[name]), "w-[140px]")}
                 />
                 <span className="text-[#555]">평</span>
               </span>
@@ -395,7 +395,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               aria-label="요구사항"
               placeholder="필요한 장비, 예산 등을 입력해 주세요. 예: 4구 레인지와 냉장고 2대가 필요합니다. 예산은 1,500만 원 정도입니다."
               className={cn(
-                inputClass(Boolean(errors.requirement)),
+                storeFormInputClass(Boolean(errors.requirement)),
                 "h-[120px] resize-y py-2.5 leading-[1.6]",
               )}
             />
@@ -422,7 +422,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               maxLength={50}
               placeholder="예: 평일 오후 2~5시"
               aria-label="연락 가능한 시간"
-              className={inputClass(Boolean(errors.contactTime))}
+              className={storeFormInputClass(Boolean(errors.contactTime))}
             />
             <FormError>{errors.contactTime?.message}</FormError>
           </FormRow>

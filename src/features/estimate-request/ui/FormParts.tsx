@@ -1,14 +1,4 @@
 import type { ReactNode } from "react";
-import { cn } from "@/shared/lib";
-
-// 견적 요청 폼 칸 모양: 높이 40, 테두리 #d0d0d0, 둥글기 4. 오류는 빨간 테두리
-export function inputClass(invalid?: boolean, width = "w-full") {
-  return cn(
-    "h-10 rounded-[4px] border border-[#d0d0d0] px-2.5 text-sm outline-none placeholder:text-[#8a8a8a] focus:border-black read-only:bg-white",
-    width,
-    invalid && "border-store-danger focus:border-store-danger",
-  );
-}
 
 // 묶음: 제목 + 위 2px 검정 선 아래 줄들
 export function FormSection({ title, children }: { title: string; children: ReactNode }) {
