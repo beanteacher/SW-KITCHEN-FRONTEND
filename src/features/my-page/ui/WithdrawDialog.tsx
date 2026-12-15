@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   type MemberDto,
@@ -43,6 +44,8 @@ export default function WithdrawDialog({
   const [error, setError] = useState<string | null>(
     reauthFailed ? "본인 확인에 실패했습니다. 가입한 계정으로 다시 로그인해 주세요." : null,
   );
+  // 진행 중인 주문·반품·교환이 있어 서버가 막았다
+  const [blocked, setBlocked] = useState(false);
   const providerName = provider ? SOCIAL_PROVIDER_LABEL[provider] : "";
   const canWithdraw = hasPassword ? password.length > 0 : reauthenticated;
 
@@ -50,6 +53,7 @@ export default function WithdrawDialog({
   const close = () => {
     setPassword("");
     setError(null);
+    setBlocked(false);
     onClose();
   };
 
@@ -66,10 +70,45 @@ export default function WithdrawDialog({
           setError(`${providerName} 로그인을 다시 해 주세요.`);
           return;
         }
+        if (
+          withdrawError instanceof ApiError &&
+          withdrawError.code === "WITHDRAW_ORDER_IN_PROGRESS"
+        ) {
+          setBlocked(true);
+          return;
+        }
         setError(withdrawError.message);
       },
     });
   };
+
+  if (blocked)
+    return (
+      <Dialog
+        variant="store"
+        open={open}
+        onClose={close}
+        title="탈퇴 불가"
+        titleClassName="text-danger"
+        actions={
+          <>
+            <Link href="/my/order" className={cn(standaloneButtonClass("line"), SMALL_BUTTON)}>
+              주문 내역 보기
+            </Link>
+            <button
+              type="button"
+              className={cn(standaloneButtonClass(), SMALL_BUTTON)}
+              onClick={close}
+            >
+              확인
+            </button>
+          </>
+        }
+      >
+        진행 중인 주문이 있어 탈퇴할 수 없습니다. 주문이 배송 완료되고 반품·교환 처리가 끝난 뒤 다시
+        시도해 주세요.
+      </Dialog>
+    );
 
   return (
     <Dialog
@@ -103,7 +142,7 @@ export default function WithdrawDialog({
     >
       <ul className="mb-[18px] list-disc pl-[18px] text-[13px] leading-[21px] text-[#555]">
         <li>회원 정보(본인확인 정보·연결된 계정·동의 기록)를 바로 지우며 되돌릴 수 없습니다.</li>
-        <li>법으로 보관해야 하는 주문 기록은 정해진 기간 동안 따로 보관합니다.</li>
+        <li>관련 법령에 따라 주문 기록은 5년간 보관됩니다.</li>
         <li>같은 분이 다시 가입하면 새 계정으로 시작합니다.</li>
       </ul>
       {hasPassword ? (
