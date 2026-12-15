@@ -18,3 +18,13 @@ export const useSetCart = () => {
 };
 
 export const useAddToCart = () => useMutation({ mutationFn: CartApi.add, onSuccess: useSetCart() });
+
+export const useChangeCartQty = () =>
+  useMutation({
+    mutationFn: ({ productOptionId, quantity }: { productOptionId: number; quantity: number }) =>
+      CartApi.changeQty(productOptionId, quantity),
+    onSuccess: useSetCart(),
+  });
+
+export const useRemoveFromCart = () =>
+  useMutation({ mutationFn: CartApi.remove, onSuccess: useSetCart() });
