@@ -4,11 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OrderApi } from "@/entities/order";
+import { OrderApi, orderKeys } from "@/entities/order";
 import { ApiError } from "@/shared/api";
-import { cn, formatPrice, toast, useRedirectWhenNotCustomer } from "@/shared/lib";
+import { cn, formatPrice, toast, useRedirectWhenNotCustomer, formatStoreDay } from "@/shared/lib";
 import { ErrorView, StatusView, storeButtonClass } from "@/shared/ui";
-import { formatDueDate } from "../lib/depositDue";
 
 // SCR-027 주문 완료. 결제 확인 응답(주문 상세)으로 그린다. 새로 고침하면 상세를 다시 읽는다
 export default function OrderComplete({ orderId }: { orderId: number }) {
@@ -18,7 +17,7 @@ export default function OrderComplete({ orderId }: { orderId: number }) {
     isPending,
     refetch,
   } = useQuery({
-    queryKey: ["order", "detail", orderId],
+    queryKey: orderKeys.detail(orderId),
     queryFn: () => OrderApi.detail(orderId),
     retry: false,
   });
@@ -74,7 +73,7 @@ export default function OrderComplete({ orderId }: { orderId: number }) {
             {account.dueAt && (
               <Line label="입금 기한">
                 <span className="font-bold text-[#c62f35]">
-                  {formatDueDate(account.dueAt)} 자정까지
+                  {formatStoreDay(account.dueAt)} 자정까지
                 </span>
               </Line>
             )}

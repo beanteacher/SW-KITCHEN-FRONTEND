@@ -5,6 +5,7 @@ export {
   formatDateTime,
   formatNumber,
   formatPhone,
+  formatStoreDay,
   formatPrice,
   formatStoreDate,
   formatStoreTime,

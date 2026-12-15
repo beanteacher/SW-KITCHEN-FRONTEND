@@ -95,8 +95,7 @@ export default function ProductBuyBox({ product, option, qty, onQtyChange, soldO
             {
               onSuccess: () =>
                 showCartAdded({
-                  manufacturer: product.manufacturer ?? "",
-                  name: product.name ?? "",
+                  title: `${product.manufacturer ?? ""} · ${product.name ?? ""}`,
                   imageUrl: option.mainImageUrl ?? null,
                 }),
               onError: (failure) => {

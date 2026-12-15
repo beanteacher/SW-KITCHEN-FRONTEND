@@ -78,6 +78,87 @@ export interface Item {
   claimableQty: number;
 }
 
+export type ClaimType = "RETURN" | "EXCHANGE";
+export type ClaimReason = "CHANGE_OF_MIND" | "DEFECT" | "WRONG_ITEM";
+export type ClaimStatus = "REQUESTED" | "APPROVED" | "REJECTED";
+
+// 견적 주문의 이름 재료 (견적 화면과 같은 함수로 이름을 만든다)
+export interface EstimateName {
+  storeName: string | null;
+  customerName: string;
+  regionSido: string;
+  regionSigungu: string | null;
+  createdAt: string;
+}
+
+export interface Claim {
+  id: number;
+  claimType: ClaimType;
+  reasonType: ClaimReason;
+  status: ClaimStatus;
+  rejectReason: string | null;
+  createdAt: string;
+  items: { orderItemId: number; quantity: number }[];
+}
+
+export interface Refund {
+  amount: number;
+  // PENDING 은 계좌 입금 환불을 직원이 아직 이체하지 않음
+  status: "PENDING" | "DONE";
+  createdAt: string;
+  completedAt: string | null;
+}
+
+// 진행 단계 막대: 그 상태가 된 일시 (일어난 순서)
+export interface Step {
+  status: Status;
+  createdAt: string;
+}
+
+// 주문 내역 한 줄
+export interface Summary {
+  id: number;
+  orderNo: string;
+  createdAt: string;
+  representativeItemName: string;
+  representativeImageUrl: string | null;
+  itemCount: number;
+  totalAmount: number;
+  status: Status;
+  orderType: "CART" | "ESTIMATE";
+  estimateName: EstimateName | null;
+  courier: string | null;
+  trackingNo: string | null;
+  cancelable: boolean;
+  claimable: boolean;
+}
+
+// [장바구니 담기] 결과. 줄인 품목은 added 에도 담은 수량으로 있다
+export interface Recart {
+  added: { itemName: string; quantity: number }[];
+  skipped: { itemName: string; reason: "UNAVAILABLE" | "QTY_REDUCED" }[];
+}
+
+export interface RefundAccount {
+  bankCode: string;
+  accountNo: string;
+  holder: string;
+}
+
+export interface CancelForm {
+  version: number;
+  refundAccount?: RefundAccount;
+}
+
+export interface ClaimForm {
+  claimType: ClaimType;
+  reasonType: ClaimReason;
+  reasonDetail: string;
+  noticeAgreed: boolean;
+  items: { orderItemId: number; quantity: number }[];
+  refundAccount?: RefundAccount;
+}
+
 // 주문 상세 (고객). 버튼은 cancelable·claimable 로 정한다
 export interface Detail {
   id: number;
@@ -88,6 +169,7 @@ export interface Detail {
   paidAt: string | null;
   orderType: "CART" | "ESTIMATE";
   estimateRequestId: number | null;
+  estimateName: EstimateName | null;
   paymentMethod: PaymentMethod;
   totalAmount: number;
   refundedAmount: number;
@@ -98,7 +180,17 @@ export interface Detail {
   address: string;
   addressDetail: string;
   deliveryRequest: string | null;
+  deliveryMethod: "DIRECT" | "PARCEL" | null;
+  courier: string | null;
+  trackingNo: string | null;
+  deliveredAt: string | null;
+  canceledAt: string | null;
+  // 직원 취소 사유. 고객 취소는 "고객 주문 취소"
+  cancelReason: string | null;
   items: Item[];
+  claims: Claim[];
+  refunds: Refund[];
+  steps: Step[];
   cancelable: boolean;
   claimable: boolean;
 }

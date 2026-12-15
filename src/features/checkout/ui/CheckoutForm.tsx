@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { cartKeys, formatCartSpec, PriceSummary, summarize, type CartDto } from "@/entities/cart";
 import { MAX_DELIVERY_ADDRESSES, type DeliveryAddressDto } from "@/entities/delivery-address";
 import { estimateKeys, type EstimateDto } from "@/entities/estimate";
-import { OrderApi, type OrderDto } from "@/entities/order";
+import { OrderApi, orderKeys, type OrderDto } from "@/entities/order";
 import { SALES_TYPE_LABEL } from "@/entities/product";
 import {
   applyServerFieldErrors,
@@ -18,10 +18,11 @@ import {
   openPostcode,
   requestPayment,
   todayIso,
+  formatStoreDay,
 } from "@/shared/lib";
 import { StoreFieldMessage, storeFormInputClass } from "@/shared/ui";
 import { toCheckoutError } from "../lib/checkoutError";
-import { depositDueDate, formatDueDate } from "../lib/depositDue";
+import { depositDueDate } from "../lib/depositDue";
 import { CheckoutSchema } from "../model/schema/checkoutSchema";
 import AddressChangeDialog, { DefaultBadge } from "./AddressChangeDialog";
 import CheckoutBlockDialog, { type BlockNotice } from "./CheckoutBlockDialog";
@@ -232,7 +233,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       const detail = await OrderApi.confirmPayment(window.orderId);
       queryClient.invalidateQueries({ queryKey: cartKeys.all });
       queryClient.invalidateQueries({ queryKey: estimateKeys.all });
-      queryClient.setQueryData(["order", "detail", detail.id], detail);
+      queryClient.setQueryData(orderKeys.detail(detail.id), detail);
       router.replace(`/order/${detail.id}/complete`);
     } catch (error) {
       showError(error);
@@ -241,7 +242,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
     }
   });
 
-  const dueDate = formatDueDate(depositDueDate(todayIso(), target.kind === "estimate"));
+  const dueDate = formatStoreDay(depositDueDate(todayIso(), target.kind === "estimate"));
 
   return (
     <form

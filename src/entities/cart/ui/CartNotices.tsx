@@ -25,9 +25,7 @@ export default function CartNotices() {
             )}
           </span>
           <p className="min-w-0 leading-normal">
-            <span className="block truncate text-[#999]">
-              {added.manufacturer} · {added.name}
-            </span>
+            <span className="block truncate text-[#999]">{added.title}</span>
             장바구니에 상품을 담았습니다.
           </p>
         </div>

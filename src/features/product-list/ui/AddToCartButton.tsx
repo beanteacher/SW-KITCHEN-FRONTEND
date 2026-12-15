@@ -93,8 +93,7 @@ function PickDialog({ product, onClose }: { product: ProductDto.Summary; onClose
     }
     onClose();
     showCartAdded({
-      manufacturer: product.manufacturer ?? "",
-      name: product.name ?? "",
+      title: `${product.manufacturer ?? ""} · ${product.name ?? ""}`,
       imageUrl: product.mainImageUrl ?? null,
     });
   };
