@@ -1,4 +1,4 @@
-import type { OrderDto } from "@/entities/order";
+import type { OrderDto } from "../model/dto/orderDto";
 
 export interface RefundAccountErrors {
   bankCode?: string;

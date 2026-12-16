@@ -7,16 +7,17 @@ import { formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
+  adminButtonClass,
+  AdminEmptyRow,
   AdminPageHeader,
   AdminSelect,
   AdminTable,
+  AdminTabLink,
   AdminTd,
   AdminTh,
-  adminButtonClass,
 } from "@/shared/ui/admin";
 import { type ListTab, QUOTED_TABS, toAdminSearchParams } from "../lib/requestListFilters";
 import { useRequestListSearchParams } from "../model/useRequestListSearchParams";
-import { EmptyRow, TabLink } from "./ListParts";
 import RequestSearchBox from "./RequestSearchBox";
 
 const TAB_LABEL: Partial<Record<ListTab, string>> = {
@@ -51,20 +52,20 @@ export default function EstimateQuotedManager() {
   const renderRows = (): ReactNode => {
     if (isError) {
       return (
-        <EmptyRow colSpan={COLUMN_COUNT}>
+        <AdminEmptyRow colSpan={COLUMN_COUNT}>
           목록을 불러오지 못했습니다.{" "}
           <AdminButton variant="outline" size="compact" onClick={() => refetch()}>
             다시 시도
           </AdminButton>
-        </EmptyRow>
+        </AdminEmptyRow>
       );
     }
-    if (isPending) return <EmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</EmptyRow>;
+    if (isPending) return <AdminEmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</AdminEmptyRow>;
     if (data.content.length === 0) {
       return (
-        <EmptyRow colSpan={COLUMN_COUNT}>
+        <AdminEmptyRow colSpan={COLUMN_COUNT}>
           {searching ? "찾는 견적이 없습니다." : EMPTY_MESSAGE[filters.tab]}
-        </EmptyRow>
+        </AdminEmptyRow>
       );
     }
 
@@ -111,9 +112,9 @@ export default function EstimateQuotedManager() {
 
       <nav aria-label="견적서 탭" className="mb-3.5 flex border-b border-admin-border">
         {QUOTED_TABS.map((tab) => (
-          <TabLink key={tab} href={tabHref(tab)} active={filters.tab === tab}>
+          <AdminTabLink key={tab} href={tabHref(tab)} active={filters.tab === tab}>
             {TAB_LABEL[tab]}
-          </TabLink>
+          </AdminTabLink>
         ))}
       </nav>
 

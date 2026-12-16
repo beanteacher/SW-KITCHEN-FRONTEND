@@ -194,3 +194,201 @@ export interface Detail {
   cancelable: boolean;
   claimable: boolean;
 }
+
+// ── 백오피스 ──
+
+export type DeliveryMethod = "DIRECT" | "PARCEL";
+
+// 주문 관리 탭의 주문 상태 (결제 중·결제 안 됨은 직원에게 보이지 않는다)
+export type AdminStatus = Exclude<Status, "PAYMENT_PENDING" | "EXPIRED">;
+
+export interface AdminSearchParams {
+  status: AdminStatus;
+  keyword?: string;
+  from?: string;
+  to?: string;
+  page: number;
+  size: number;
+}
+
+// 주문 관리 한 줄
+export interface AdminSummary {
+  id: number;
+  orderNo: string;
+  createdAt: string;
+  ordererName: string;
+  representativeItemName: string;
+  itemCount: number;
+  totalAmount: number;
+  paymentMethod: PaymentMethod;
+  orderType: "CART" | "ESTIMATE";
+  estimateName: EstimateName | null;
+  estimateStaffName: string | null;
+}
+
+export interface Count {
+  count: number;
+}
+
+// 주문 상세 다음 상태 버튼. 화면은 규칙을 따로 계산하지 않는다
+export type Action = "READY" | "TRACKING" | "DELIVER" | "CANCEL";
+
+export interface AdminItem {
+  id: number;
+  lineNo: number;
+  itemType: ItemType;
+  productOptionId: number | null;
+  productCode: string | null;
+  itemName: string;
+  spec: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+  returnedQty: number;
+}
+
+// 환불 한 줄. 계좌는 계좌 이체 환불 대기일 때만 온다
+export interface AdminRefund {
+  id: number;
+  amount: number;
+  method: "CARD" | "TRANSFER";
+  status: "PENDING" | "DONE";
+  bankName: string | null;
+  accountNo: string | null;
+  holder: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+// 상태 기록. 고객·결제·자동 처리는 changedByName 이 없다
+export interface History {
+  status: Status;
+  changedByName: string | null;
+  createdAt: string;
+}
+
+export interface AdminDetail {
+  id: number;
+  orderNo: string;
+  status: Status;
+  version: number;
+  createdAt: string;
+  paidAt: string | null;
+  orderType: "CART" | "ESTIMATE";
+  estimateRequestId: number | null;
+  estimateName: EstimateName | null;
+  estimateStaffName: string | null;
+  ordererName: string;
+  ordererPhone: string;
+  paymentMethod: PaymentMethod;
+  totalAmount: number;
+  refundedAmount: number;
+  virtualAccount: VirtualAccount | null;
+  recipientName: string;
+  recipientPhone: string;
+  zipCode: string;
+  address: string;
+  addressDetail: string;
+  deliveryRequest: string | null;
+  deliveryMethod: DeliveryMethod | null;
+  courier: string | null;
+  trackingNo: string | null;
+  deliveredAt: string | null;
+  canceledAt: string | null;
+  canceledByName: string | null;
+  cancelReason: string | null;
+  items: AdminItem[];
+  claims: Claim[];
+  refunds: AdminRefund[];
+  history: History[];
+  actions: Action[];
+}
+
+export interface ReadyForm {
+  version: number;
+  deliveryMethod: DeliveryMethod;
+}
+
+export interface TrackingForm {
+  version: number;
+  courier: string;
+  trackingNo: string;
+}
+
+export interface StaffCancelForm {
+  version: number;
+  reason: string;
+  refundAccount?: RefundAccount;
+}
+
+// [환불 대기] 한 줄. 이체 메모는 주문 번호다
+export interface PendingRefund {
+  id: number;
+  orderId: number;
+  orderNo: string;
+  ordererName: string;
+  kind: "CANCEL" | "RETURN";
+  amount: number;
+  bankCode: string;
+  bankName: string;
+  accountNo: string;
+  holder: string;
+  createdAt: string;
+}
+
+// 그 사이 다른 직원이 먼저 끝낸 줄은 skipped 에 온다
+export interface RefundComplete {
+  completed: number;
+  skipped: number[];
+}
+
+export interface AdminClaimSummary {
+  id: number;
+  orderId: number;
+  orderNo: string;
+  createdAt: string;
+  ordererName: string;
+  items: { itemName: string; spec: string; quantity: number }[];
+  claimType: ClaimType;
+  reasonType: ClaimReason;
+  processedAt: string | null;
+}
+
+// refundAmount 는 반품일 때만, visibleQty 는 교환이고 재고품·중고품일 때만
+export interface AdminClaimItem {
+  orderItemId: number;
+  itemType: ItemType;
+  itemName: string;
+  productCode: string | null;
+  spec: string;
+  quantity: number;
+  unitPrice: number;
+  refundAmount: number | null;
+  visibleQty: number | null;
+}
+
+// 환불 계좌는 있는지만 온다 (번호는 오지 않는다)
+export interface AdminClaimDetail {
+  id: number;
+  status: ClaimStatus;
+  claimType: ClaimType;
+  reasonType: ClaimReason;
+  reasonDetail: string | null;
+  hasRefundAccount: boolean;
+  createdAt: string;
+  processedAt: string | null;
+  processedByName: string | null;
+  rejectReason: string | null;
+  orderId: number;
+  orderNo: string;
+  paymentMethod: PaymentMethod;
+  ordererName: string;
+  ordererPhone: string;
+  deliveryMethod: DeliveryMethod | null;
+  deliveredAt: string | null;
+  zipCode: string;
+  address: string;
+  addressDetail: string;
+  items: AdminClaimItem[];
+  refundAmount: number;
+}

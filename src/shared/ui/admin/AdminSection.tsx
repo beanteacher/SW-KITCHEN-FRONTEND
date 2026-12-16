@@ -9,8 +9,8 @@ interface Props {
   children: ReactNode;
 }
 
-// 견적서 작성 화면의 한 구역: 제목 줄 + 내용
-export default function WriteSection({ title, note, action, children }: Props) {
+// 관리 화면의 한 구역: 제목 줄 + 내용 (견적서 작성·주문 상세 등)
+export default function AdminSection({ title, note, action, children }: Props) {
   return (
     <section aria-label={title} className="mt-[22px]">
       <h2 className="mb-2 flex items-center gap-2 text-[15px] font-bold">

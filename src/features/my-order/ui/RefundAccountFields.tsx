@@ -1,7 +1,6 @@
-import { BANKS, type OrderDto } from "@/entities/order";
+import { BANKS, type OrderDto, type RefundAccountErrors } from "@/entities/order";
 import { cn } from "@/shared/lib";
 import { StoreFieldMessage, storeFormInputClass } from "@/shared/ui";
-import type { RefundAccountErrors } from "../lib/refundAccount";
 
 interface Props {
   value: OrderDto.RefundAccount;

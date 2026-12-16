@@ -46,3 +46,20 @@ export const CLAIM_STATUS_LABEL: Record<OrderDto.ClaimStatus, string> = {
   APPROVED: "승인",
   REJECTED: "거절",
 };
+
+export const PAYMENT_METHOD_LABEL: Record<OrderDto.PaymentMethod, string> = {
+  CARD: "카드",
+  VIRTUAL_ACCOUNT: "계좌 입금",
+};
+
+export const DELIVERY_METHOD_LABEL: Record<OrderDto.DeliveryMethod, string> = {
+  DIRECT: "직접 배달",
+  PARCEL: "택배",
+};
+
+// 반품·교환 신청 도장 색: 신청 검정 · 승인 초록 · 거절 회색
+export const CLAIM_STATUS_COLOR: Record<OrderDto.ClaimStatus, string> = {
+  REQUESTED: "#1a1b1f",
+  APPROVED: "#1e7b3c",
+  REJECTED: "#9a9a9a",
+};

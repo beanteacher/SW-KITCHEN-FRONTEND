@@ -17,10 +17,11 @@ import { applyServerFieldErrors, useLeaveGuard } from "@/shared/lib";
 import { AlertDialog } from "@/shared/ui";
 import {
   AdminButton,
+  adminButtonClass,
   AdminErrorNotice,
   AdminPageHeader,
+  AdminSection,
   AdminTextarea,
-  adminButtonClass,
 } from "@/shared/ui/admin";
 import { basedOnOf, toCompleteBody } from "../lib/completeBody";
 import { completeFailure, shortLineMessage } from "../lib/completeFailure";
@@ -32,7 +33,6 @@ import { useCompleteEstimate } from "../model/useCompleteEstimate";
 import CancelEstimateDialog from "./CancelEstimateDialog";
 import ItemsSection from "./ItemsSection";
 import SiteSection from "./SiteSection";
-import WriteSection from "./WriteSection";
 
 // 주문 완료·취소된 견적은 같은 화면을 읽기만 한다
 const READ_ONLY: EstimateDto.Status[] = ["ORDERED", "CANCELED"];
@@ -141,14 +141,14 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
           }
         />
 
-        <WriteSection title="요청서" note="고객이 보낸 그대로 · 고칠 수 없습니다">
+        <AdminSection title="요청서" note="고객이 보낸 그대로 · 고칠 수 없습니다">
           <RequestSheet
             estimateId={detail.id}
             customerName={detail.customerName}
             customerPhone={detail.customerPhone}
             sheet={detail.request}
           />
-        </WriteSection>
+        </AdminSection>
 
         <SiteSection request={detail.request} readOnly={readOnly} />
 
@@ -175,7 +175,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
           shortByKey={shortByKey}
         />
 
-        <WriteSection title="담당자 의견">
+        <AdminSection title="담당자 의견">
           {readOnly ? (
             <p className="min-h-12 border border-admin-line bg-white px-3 py-2 leading-[1.6] whitespace-pre-wrap">
               {comment || <span className="text-admin-muted">-</span>}
@@ -188,7 +188,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
               {...form.register("staffComment")}
             />
           )}
-        </WriteSection>
+        </AdminSection>
 
         <div className="sticky bottom-0 z-[5] -mx-6 mt-7 -mb-[60px] flex items-center justify-between border-t border-admin-line bg-white px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,.05)]">
           <div className="flex gap-1.5">

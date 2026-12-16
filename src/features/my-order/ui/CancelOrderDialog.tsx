@@ -2,15 +2,17 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { OrderApi, orderKeys, type OrderDto } from "@/entities/order";
+import {
+  checkRefundAccount,
+  OrderApi,
+  orderKeys,
+  type OrderDto,
+  refundAccountServerErrors,
+  type RefundAccountErrors,
+} from "@/entities/order";
 import { toApiError } from "@/shared/api";
 import { cn, formatPrice, toast } from "@/shared/lib";
 import { Dialog, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
-import {
-  checkRefundAccount,
-  refundAccountServerErrors,
-  type RefundAccountErrors,
-} from "../lib/refundAccount";
 import RefundAccountFields from "./RefundAccountFields";
 
 interface Props {

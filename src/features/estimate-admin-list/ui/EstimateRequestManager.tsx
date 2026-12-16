@@ -14,18 +14,19 @@ import { formatDate, formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
+  adminButtonClass,
+  AdminEmptyRow,
   AdminErrorNotice,
   AdminPageHeader,
   AdminSelect,
   AdminTable,
+  AdminTabLink,
   AdminTd,
   AdminTh,
-  adminButtonClass,
 } from "@/shared/ui/admin";
 import { REQUEST_TABS, toAdminSearchParams, toListQuery } from "../lib/requestListFilters";
 import { useRequestListSearchParams } from "../model/useRequestListSearchParams";
 import RequestSearchBox from "./RequestSearchBox";
-import { EmptyRow, TabLink } from "./ListParts";
 import RequestSheetModal from "./RequestSheetModal";
 
 const ORDER_OPTIONS: { value: EstimateDto.AdminOrderBy; label: string }[] = [
@@ -69,22 +70,22 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
   const renderRows = () => {
     if (isError) {
       return (
-        <EmptyRow colSpan={columnCount}>
+        <AdminEmptyRow colSpan={columnCount}>
           목록을 불러오지 못했습니다.{" "}
           <AdminButton variant="outline" size="compact" onClick={() => refetch()}>
             다시 시도
           </AdminButton>
-        </EmptyRow>
+        </AdminEmptyRow>
       );
     }
-    if (isPending) return <EmptyRow colSpan={columnCount}>불러오는 중…</EmptyRow>;
+    if (isPending) return <AdminEmptyRow colSpan={columnCount}>불러오는 중…</AdminEmptyRow>;
     if (data.content.length === 0) {
       const message = searching
         ? "찾는 견적이 없습니다."
         : requested
           ? "새 견적 요청이 없습니다."
           : "배정된 견적이 없습니다.";
-      return <EmptyRow colSpan={columnCount}>{message}</EmptyRow>;
+      return <AdminEmptyRow colSpan={columnCount}>{message}</AdminEmptyRow>;
     }
 
     // 번호는 지금 정렬·페이지 기준 순번
@@ -144,7 +145,7 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
       <AdminPageHeader title="견적 요청" description={description} />
 
       <nav aria-label="견적 요청 탭" className="mb-3.5 flex border-b border-admin-border">
-        <TabLink href={tabHref("requested")} active={requested}>
+        <AdminTabLink href={tabHref("requested")} active={requested}>
           견적 요청
           {requestedCount !== undefined && (
             <b className="ml-1 text-admin-error">
@@ -153,10 +154,10 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
               <span className="sr-only">건</span>
             </b>
           )}
-        </TabLink>
-        <TabLink href={tabHref("assigned")} active={!requested}>
+        </AdminTabLink>
+        <AdminTabLink href={tabHref("assigned")} active={!requested}>
           담당자 배정
-        </TabLink>
+        </AdminTabLink>
       </nav>
 
       <RequestSearchBox

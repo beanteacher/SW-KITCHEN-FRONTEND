@@ -9,6 +9,7 @@ import {
   ITEM_TYPE_LABEL,
   OrderApi,
   orderKeys,
+  refundAccountServerErrors,
   useMyOrder,
   type OrderDto,
 } from "@/entities/order";
@@ -16,7 +17,6 @@ import { ApiError, toApiError } from "@/shared/api";
 import { cn, formatPrice, toast, useLeaveGuard, useRedirectWhenNotCustomer } from "@/shared/lib";
 import { Dialog, ErrorView, StatusView, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
 import { checkClaim, refundEstimate, type ClaimDraft, type ClaimErrors } from "../lib/claimCheck";
-import { refundAccountServerErrors } from "../lib/refundAccount";
 import RefundAccountFields from "./RefundAccountFields";
 
 const REASONS: OrderDto.ClaimReason[] = ["CHANGE_OF_MIND", "DEFECT", "WRONG_ITEM"];

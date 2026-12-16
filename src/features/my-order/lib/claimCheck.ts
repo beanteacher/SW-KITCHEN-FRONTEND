@@ -1,5 +1,4 @@
-import type { OrderDto } from "@/entities/order";
-import { checkRefundAccount, type RefundAccountErrors } from "./refundAccount";
+import { checkRefundAccount, type OrderDto, type RefundAccountErrors } from "@/entities/order";
 
 export interface ClaimDraft {
   claimType: OrderDto.ClaimType;

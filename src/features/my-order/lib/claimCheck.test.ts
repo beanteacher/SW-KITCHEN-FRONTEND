@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkClaim, refundEstimate, type ClaimDraft } from "./claimCheck";
-import { checkRefundAccount } from "./refundAccount";
+import { checkRefundAccount } from "@/entities/order";
 
 const draft: ClaimDraft = {
   claimType: "RETURN",
