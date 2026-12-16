@@ -149,7 +149,11 @@ export default function OrderDetailView({ order, onReload }: Props) {
     paymentRows.push(
       [
         { label: "취소 일시", value: formatDateTime(order.canceledAt) },
-        { label: "취소한 사람", value: order.canceledByName ?? "고객" },
+        {
+          label: "취소한 사람",
+          // 직원 취소는 직원 이름, 사유만 있으면 입금 기한이 지나 저절로 취소, 둘 다 없으면 고객 취소
+          value: order.canceledByName ?? (order.cancelReason ? DASH : "고객"),
+        },
       ],
       [
         {
