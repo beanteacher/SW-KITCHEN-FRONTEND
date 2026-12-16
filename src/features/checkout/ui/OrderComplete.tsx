@@ -9,7 +9,7 @@ import { ApiError } from "@/shared/api";
 import { cn, formatPrice, toast, useRedirectWhenNotCustomer, formatStoreDay } from "@/shared/lib";
 import { ErrorView, StatusView, storeButtonClass } from "@/shared/ui";
 
-// SCR-027 주문 완료. 결제 확인 응답(주문 상세)으로 그린다. 새로 고침하면 상세를 다시 읽는다
+// 주문 완료. 결제 확인 응답(주문 상세)으로 그린다. 새로 고침하면 상세를 다시 읽는다
 export default function OrderComplete({ orderId }: { orderId: number }) {
   const {
     data: order,

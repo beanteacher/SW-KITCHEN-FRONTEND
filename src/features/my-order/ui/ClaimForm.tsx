@@ -21,7 +21,7 @@ import RefundAccountFields from "./RefundAccountFields";
 
 const REASONS: OrderDto.ClaimReason[] = ["CHANGE_OF_MIND", "DEFECT", "WRONG_ITEM"];
 
-// SCR-030 반품·교환 신청
+// 반품·교환 신청
 export default function ClaimForm({ id, memberName }: { id: number; memberName: string }) {
   const { data: order, error, isPending, refetch } = useMyOrder(id);
   const redirecting = useRedirectWhenNotCustomer(error);

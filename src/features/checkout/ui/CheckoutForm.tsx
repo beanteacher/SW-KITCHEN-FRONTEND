@@ -40,7 +40,7 @@ interface Props {
 
 const ITEM_TYPE_NAME: Record<string, string> = { ...SALES_TYPE_LABEL, CUSTOM: "주문제작" };
 
-// SCR-026 주문서. 장바구니 주문과 견적 주문이 같은 틀이고 주문 상품 묶음만 다르다
+// 주문서. 장바구니 주문과 견적 주문이 같은 틀이고 주문 상품 묶음만 다르다
 export default function CheckoutForm({ target, member, addresses }: Props) {
   const router = useRouter();
   const queryClient = useQueryClient();

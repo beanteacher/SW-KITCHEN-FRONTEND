@@ -28,7 +28,7 @@ interface Props {
   loggedIn: boolean | null;
 }
 
-// SCR-025 장바구니: 제조사 묶음 + 오른쪽 금액 칸. 비회원도 들어온다
+// 장바구니: 제조사 묶음 + 오른쪽 금액 칸. 비회원도 들어온다
 export default function CartView({ loggedIn }: Props) {
   const router = useRouter();
   const { data: cart, error, isPending, refetch } = useCart();

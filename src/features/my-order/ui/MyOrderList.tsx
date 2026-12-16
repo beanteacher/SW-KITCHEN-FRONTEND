@@ -12,7 +12,7 @@ interface Props {
   memberName: string;
 }
 
-// SCR-028 주문 내역 (무신사형): 주문 한 건이 한 칸
+// 주문 내역 (무신사형): 주문 한 건이 한 칸
 export default function MyOrderList({ page, memberName }: Props) {
   const { data, error, isPending, refetch } = useMyOrders(page);
   const redirecting = useRedirectWhenNotCustomer(error);

@@ -38,7 +38,7 @@ const CLAIM_STATUS_CLASS: Record<OrderDto.ClaimStatus, string> = {
 // 반품·교환 신청 기간: 배송 완료일로부터 7일
 const CLAIM_DAYS = 7;
 
-// SCR-029 주문 상세
+// 주문 상세
 export default function MyOrderDetail({ id, memberName }: { id: number; memberName: string }) {
   const { data: order, error, isPending, refetch } = useMyOrder(id);
   const redirecting = useRedirectWhenNotCustomer(error);

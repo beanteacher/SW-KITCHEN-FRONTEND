@@ -293,7 +293,9 @@ test("고객이 견적 상세와 인쇄 화면에서 견적서를 받는다", as
   await expect(sheet).toContainText(CUSTOM_ITEMS[0].itemName);
   await expect(sheet).toContainText("(주문제작)");
   await expect(sheet).toContainText(quotedTotal);
-  await expect(page.getByRole("button", { name: "이 견적서로 주문" })).toBeDisabled();
+  // 견적 완료 뒤에는 고객이 취소할 수 없고, 이 견적서로 결제한다
+  await expect(page.getByRole("link", { name: "결제하기" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "견적 취소" })).toHaveCount(0);
 
   // 요청서에 붙인 현장 사진을 다시 내려받을 수 있다
   await page.getByText("요청서 보기").click();
