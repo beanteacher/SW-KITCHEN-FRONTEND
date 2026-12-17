@@ -109,6 +109,16 @@ const EXPECTED = [
   /Failed to execute 'measure' on 'Performance': '\u200b.+ \[Prerender\]' cannot have a negative time stamp/,
 ];
 
+// Safari 만 남기는 두 가지. 화면 동작과 상관없다
+// - 위 React 성능 기록 버그를 Safari 는 "Type error" 로만 적는다. 같은 버그인지는 그 함수 이름으로 가린다
+// - 화면을 떠나며(다음 테스트가 빈 화면으로 감) 끊긴 이 앱 주소 요청을 Safari 는 "access control checks" 로 적는다.
+//   이 앱은 프론트와 같은 주소(localhost:3000)로만 요청하므로 진짜 접근 제어 오류가 아니다
+const isSafariNoise = (error: Error) =>
+  (error.message === "Type error" && !!error.stack?.includes("flushComponentPerformance")) ||
+  /^Fetch API cannot load http:\/\/localhost:3000\/api\/.+ due to access control checks\.$/.test(
+    error.stack?.split("\n")[0] ?? "",
+  );
+
 // 로컬 이미지 저장소(LocalStack 무료판)는 다시 켜면 올린 파일이 사라진다. 로컬에서는 사진이 없어도 되므로
 // 그 저장소의 파일을 못 불러온 오류는 세지 않는다 (다른 주소의 404 는 그대로 센다)
 const LOCAL_STORAGE_ORIGIN = "http://localhost:4566/";
@@ -182,6 +192,7 @@ export const test = base.extend<{ consoleErrors: string[]; expectedConsoleErrors
       };
       const onPageError = (error: Error) => {
         if (expected.some((pattern) => pattern.test(error.message))) return;
+        if (isSafariNoise(error)) return;
         errors.push(`${new URL(page.url()).pathname}: ${error.message}`);
       };
       page.on("console", onConsole);
