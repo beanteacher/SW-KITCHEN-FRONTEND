@@ -9,14 +9,19 @@ import {
   ITEM_TYPE_LABEL,
   OrderApi,
   orderKeys,
-  refundAccountServerErrors,
   useMyOrder,
   type OrderDto,
 } from "@/entities/order";
 import { ApiError, toApiError } from "@/shared/api";
 import { cn, formatPrice, toast, useLeaveGuard, useRedirectWhenNotCustomer } from "@/shared/lib";
 import { Dialog, ErrorView, StatusView, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
-import { checkClaim, refundEstimate, type ClaimDraft, type ClaimErrors } from "../lib/claimCheck";
+import {
+  checkClaim,
+  claimFailure,
+  refundEstimate,
+  type ClaimDraft,
+  type ClaimErrors,
+} from "../lib/claimCheck";
 import RefundAccountFields from "./RefundAccountFields";
 
 const REASONS: OrderDto.ClaimReason[] = ["CHANGE_OF_MIND", "DEFECT", "WRONG_ITEM"];
@@ -107,24 +112,14 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
       toast(isReturn ? "반품을 신청했습니다." : "교환을 신청했습니다.");
       router.push(`/my/order/${order.id}`);
     } catch (error) {
-      const apiError = toApiError(error);
-      // items[i].quantity 처럼 품목에 붙은 문구는 그 줄 아래에
-      const byItem: Record<number, string> = {};
-      apiError.fieldErrors.forEach(({ field, message }) => {
-        const index = /^items\[(\d+)\]/.exec(field)?.[1];
-        if (index !== undefined && items[Number(index)]) byItem[items[Number(index)].id] = message;
-      });
-      if (Object.keys(byItem).length > 0) {
-        setItemErrors(byItem);
-      } else if (apiError.code === "CLAIM_NOT_ALLOWED") {
-        setBlocked(apiError.message);
-      } else if (apiError.code === "REFUND_ACCOUNT_REQUIRED") {
-        setErrors({ refundAccount: { bankCode: "환불받을 계좌를 입력해 주세요." } });
-      } else {
-        const account = refundAccountServerErrors(apiError.fieldErrors);
-        if (Object.keys(account).length > 0) setErrors({ refundAccount: account });
-        else setFailure(apiError.fieldErrors[0]?.message ?? apiError.message);
-      }
+      const found = claimFailure(
+        toApiError(error),
+        items.map((item) => item.id),
+      );
+      if (found.kind === "items") setItemErrors(found.errors);
+      else if (found.kind === "blocked") setBlocked(found.message);
+      else if (found.kind === "fields") setErrors(found.errors);
+      else setFailure(found.message);
     } finally {
       setSending(false);
     }

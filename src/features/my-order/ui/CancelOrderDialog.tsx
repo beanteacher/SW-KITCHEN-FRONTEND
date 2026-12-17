@@ -7,12 +7,12 @@ import {
   OrderApi,
   orderKeys,
   type OrderDto,
-  refundAccountServerErrors,
   type RefundAccountErrors,
 } from "@/entities/order";
 import { toApiError } from "@/shared/api";
 import { cn, formatPrice, toast } from "@/shared/lib";
 import { Dialog, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
+import { cancelFailure } from "../lib/cancelFailure";
 import RefundAccountFields from "./RefundAccountFields";
 
 interface Props {
@@ -44,25 +44,10 @@ export default function CancelOrderDialog({ order, memberName, onClose }: Props)
       toast("주문을 취소했습니다.");
     },
     onError: (error) => {
-      const apiError = toApiError(error);
-      if (apiError.code === "ORDER_NOT_CANCELABLE" || apiError.code === "ORDER_MODIFIED") {
-        setBlocked(true);
-        return;
-      }
-      if (apiError.code === "REFUND_ACCOUNT_REQUIRED") {
-        setAccountErrors({ bankCode: "은행을 골라 주세요." });
-        return;
-      }
-      const fields = refundAccountServerErrors(apiError.fieldErrors);
-      if (Object.keys(fields).length > 0) {
-        setAccountErrors(fields);
-        return;
-      }
-      setFailure(
-        apiError.code === "PAYMENT_GATEWAY_ERROR"
-          ? "취소하지 못했습니다. 잠시 뒤 다시 시도해 주세요."
-          : apiError.message,
-      );
+      const found = cancelFailure(toApiError(error));
+      if (found.kind === "blocked") setBlocked(true);
+      else if (found.kind === "account") setAccountErrors(found.errors);
+      else setFailure(found.message);
     },
   });
 

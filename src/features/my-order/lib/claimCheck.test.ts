@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkClaim, refundEstimate, type ClaimDraft } from "./claimCheck";
-import { checkRefundAccount } from "@/entities/order";
+import { ApiError } from "@/shared/api";
+import { checkClaim, claimFailure, refundEstimate, type ClaimDraft } from "./claimCheck";
 
 const draft: ClaimDraft = {
   claimType: "RETURN",
@@ -16,7 +16,7 @@ describe("반품·교환 신청 칸 검사", () => {
     expect(checkClaim(draft, false)).toEqual({});
   });
 
-  it("빈 칸마다 C5 문구를 단다. 교환이면 '교환할 상품'", () => {
+  it("빈 칸마다 문구를 단다. 교환이면 '교환할 상품'", () => {
     expect(
       checkClaim(
         {
@@ -34,6 +34,12 @@ describe("반품·교환 신청 칸 검사", () => {
       reasonType: "사유를 선택해 주세요.",
       reasonDetail: "설명을 입력해 주세요.",
       noticeAgreed: "안내를 확인하고 체크해 주세요.",
+    });
+  });
+
+  it("반품인데 상품을 고르지 않으면 '반품할 상품'", () => {
+    expect(checkClaim({ ...draft, picked: {} }, false)).toEqual({
+      items: "반품할 상품을 선택해 주세요.",
     });
   });
 
@@ -57,13 +63,55 @@ describe("반품·교환 신청 칸 검사", () => {
   });
 });
 
-describe("환불 계좌 검사", () => {
-  it("계좌 번호는 숫자만, 예금주는 20자까지", () => {
+describe("반품·교환 신청 실패 때 보일 것", () => {
+  const error = (code: string, fieldErrors: { field: string; message: string }[] = []) =>
+    new ApiError(409, code, "서버 문구", fieldErrors);
+
+  it("items[i] 칸 오류는 보낸 순서의 품목 줄에 단다", () => {
     expect(
-      checkRefundAccount({ bankCode: "KOOKMIN", accountNo: "123-45", holder: "가".repeat(21) }),
-    ).toEqual({
-      accountNo: "계좌 번호는 숫자만 20자까지 입력해 주세요.",
-      holder: "예금주는 20자 이하입니다.",
+      claimFailure(
+        error("VALIDATION_ERROR", [
+          { field: "items[1].quantity", message: "수량은 1개 이상입니다." },
+        ]),
+        [7, 8],
+      ),
+    ).toEqual({ kind: "items", errors: { 8: "수량은 1개 이상입니다." } });
+  });
+
+  it("신청할 수 없는 주문이면 서버 문구로 신청 불가 창", () => {
+    expect(claimFailure(error("CLAIM_NOT_ALLOWED"), [7])).toEqual({
+      kind: "blocked",
+      message: "서버 문구",
+    });
+  });
+
+  it("환불 계좌가 없다고 하면 은행 칸에 문구를 단다", () => {
+    expect(claimFailure(error("REFUND_ACCOUNT_REQUIRED"), [7])).toEqual({
+      kind: "fields",
+      errors: { refundAccount: { bankCode: "환불받을 계좌를 입력해 주세요." } },
+    });
+  });
+
+  it("환불 계좌 칸 오류는 그 칸에, 나머지는 첫 칸 문구나 서버 문구", () => {
+    expect(
+      claimFailure(
+        error("VALIDATION_ERROR", [
+          { field: "refundAccount.holder", message: "예금주를 입력해 주세요." },
+        ]),
+        [7],
+      ),
+    ).toEqual({ kind: "fields", errors: { refundAccount: { holder: "예금주를 입력해 주세요." } } });
+    expect(
+      claimFailure(
+        error("VALIDATION_ERROR", [
+          { field: "reasonDetail", message: "설명은 1,000자 이하입니다." },
+        ]),
+        [7],
+      ),
+    ).toEqual({ kind: "message", message: "설명은 1,000자 이하입니다." });
+    expect(claimFailure(error("INTERNAL_ERROR"), [7])).toEqual({
+      kind: "message",
+      message: "서버 문구",
     });
   });
 });
