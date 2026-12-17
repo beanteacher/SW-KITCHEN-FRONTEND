@@ -14,22 +14,77 @@ const valid: CheckoutSchema.FormValues = {
   saveAsDefault: false,
 };
 
-const fields = (values: CheckoutSchema.FormValues) => {
+// 틀린 칸과 그 문구
+const errors = (values: CheckoutSchema.FormValues) => {
   const result = CheckoutSchema.FormSchema.safeParse(values);
-  return result.success ? [] : result.error.issues.map((issue) => issue.path[0]);
+  return result.success ? [] : result.error.issues.map((issue) => [issue.path[0], issue.message]);
 };
 
 describe("주문서 칸 검사", () => {
   it("다 채우면 통과한다", () => {
-    expect(fields(valid)).toEqual([]);
+    expect(errors(valid)).toEqual([]);
   });
 
-  it("배송지 목록에 저장을 체크하면 배송지 이름이 필수다", () => {
-    expect(fields({ ...valid, save: true })).toEqual(["saveLabel"]);
-    expect(fields({ ...valid, save: true, saveLabel: "광주점" })).toEqual([]);
+  it("글자 수 끝값까지는 통과한다", () => {
+    expect(
+      errors({
+        ...valid,
+        recipientName: "가".repeat(20),
+        addressDetail: "가".repeat(50),
+        deliveryRequest: "가".repeat(100),
+        save: true,
+        saveLabel: "가".repeat(30),
+      }),
+    ).toEqual([]);
   });
 
-  it("주소를 검색하지 않으면 막는다", () => {
-    expect(fields({ ...valid, zipCode: "" })).toEqual(["zipCode"]);
+  it.each<[string, Partial<CheckoutSchema.FormValues>, string, string]>([
+    ["받는 사람이 비면", { recipientName: " " }, "recipientName", "받는 사람을 입력해 주세요."],
+    [
+      "받는 사람이 20자를 넘으면",
+      { recipientName: "가".repeat(21) },
+      "recipientName",
+      "받는 사람은 20자 이하입니다.",
+    ],
+    [
+      "휴대폰 번호가 비면",
+      { recipientPhone: "" },
+      "recipientPhone",
+      "휴대폰 번호를 입력해 주세요.",
+    ],
+    [
+      "휴대폰 번호 형식이 틀리면",
+      { recipientPhone: "0212345678" },
+      "recipientPhone",
+      "휴대폰 번호 형식이 맞지 않습니다.",
+    ],
+    ["주소를 검색하지 않으면", { zipCode: "" }, "zipCode", "주소를 검색해 주세요."],
+    ["상세 주소가 비면", { addressDetail: " " }, "addressDetail", "상세 주소를 입력해 주세요."],
+    [
+      "상세 주소가 50자를 넘으면",
+      { addressDetail: "가".repeat(51) },
+      "addressDetail",
+      "상세 주소는 50자 이하입니다.",
+    ],
+    [
+      "배송 요청 사항이 100자를 넘으면",
+      { deliveryRequest: "가".repeat(101) },
+      "deliveryRequest",
+      "배송 요청 사항은 100자 이하입니다.",
+    ],
+    [
+      "배송지 이름이 30자를 넘으면",
+      { save: true, saveLabel: "가".repeat(31) },
+      "saveLabel",
+      "배송지 이름은 30자 이하입니다.",
+    ],
+    [
+      "저장을 체크하고 배송지 이름이 비면",
+      { save: true },
+      "saveLabel",
+      "배송지 이름을 입력해 주세요.",
+    ],
+  ])("%s 막는다", (_, change, field, message) => {
+    expect(errors({ ...valid, ...change })).toEqual([[field, message]]);
   });
 });
