@@ -6,7 +6,6 @@ import {
   BANKS,
   checkRefundAccount,
   type OrderDto,
-  refundAccountServerErrors,
   type RefundAccountErrors,
 } from "@/entities/order";
 import { toApiError } from "@/shared/api";
@@ -21,7 +20,7 @@ import {
   AdminSelect,
   AdminTextarea,
 } from "@/shared/ui/admin";
-import { checkCancelReason, isGatewayError, isModified } from "../../lib/orderFailure";
+import { checkCancelReason, staffCancelFailure } from "../../lib/orderFailure";
 import type { OrderActions } from "../../model/useOrderActions";
 
 interface Props {
@@ -78,18 +77,13 @@ export default function StaffCancelDialog({ order, actions, onClose, onModified 
           toast("주문을 취소했습니다.");
         },
         onError: (cause) => {
-          const apiError = toApiError(cause);
-          if (isModified(apiError)) return onModified();
-          if (isGatewayError(apiError)) {
-            return setError("취소하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+          const found = staffCancelFailure(toApiError(cause));
+          if (found.kind === "modified") return onModified();
+          if (found.kind === "fields") {
+            setReasonError(found.reason);
+            return setAccountErrors(found.account);
           }
-          const reasonField = apiError.fieldErrors.find((field) => field.field === "reason");
-          const accountFields = refundAccountServerErrors(apiError.fieldErrors);
-          if (reasonField || Object.keys(accountFields).length > 0) {
-            setReasonError(reasonField?.message);
-            return setAccountErrors(accountFields);
-          }
-          setError(apiError.message);
+          setError(found.message);
         },
       },
     );
