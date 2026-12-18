@@ -26,7 +26,7 @@ const COLUMNS: { label: string; width?: number; title?: string }[] = [
   { label: "상품 코드", width: 130 },
   { label: "제조사 모델명", width: 120 },
   // 가장 긴 규격(1260*800*1900)도 한 줄에 들어가는 폭
-  { label: "규격", width: 136, title: "가로*깊이*높이 (mm)" },
+  { label: "규격", width: 136, title: "가로*세로*높이 (mm)" },
   { label: "판매가", width: 104 },
   { label: "재고", width: 56, title: "창고에 있는 수량" },
   { label: "예약", width: 56, title: "주문·견적에 묶여 아직 나가지 않은 수량" },

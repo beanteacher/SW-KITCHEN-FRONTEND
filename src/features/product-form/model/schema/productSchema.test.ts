@@ -49,7 +49,7 @@ describe("제품 입력 검사", () => {
       "categoryId: 분류를 골라 주세요.",
       "salesType: 판매 구분을 골라 주세요.",
       "options.0.widthMm: 가로를 입력해 주세요.",
-      "options.0.depthMm: 깊이를 입력해 주세요.",
+      "options.0.depthMm: 세로를 입력해 주세요.",
       "options.0.heightMm: 높이를 입력해 주세요.",
       "options.0.listPrice: 정상가를 입력해 주세요.",
       "options.0.mainImage: 대표 이미지를 올려 주세요.",
@@ -191,9 +191,9 @@ describe("제품 입력 칸마다", () => {
     ],
     ["가로가 0이면", { widthMm: "0" }, "options.0.widthMm: 가로는 1~20,000mm 입니다."],
     [
-      "깊이가 20,000을 넘으면",
+      "세로가 20,000을 넘으면",
       { depthMm: "20001" },
-      "options.0.depthMm: 깊이는 1~20,000mm 입니다.",
+      "options.0.depthMm: 세로는 1~20,000mm 입니다.",
     ],
     ["높이가 숫자가 아니면", { heightMm: "1.5" }, "options.0.heightMm: 높이는 1~20,000mm 입니다."],
     [

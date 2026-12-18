@@ -91,7 +91,7 @@ export const ProductFormSchema = z
       ctx.addIssue({ code: "custom", path: ["options"], message: "옵션은 99개까지입니다." });
     }
 
-    // 치수(가로·깊이·높이)가 같은 옵션은 둘 수 없다. 뒤에 나온 줄의 가로 칸에 앞 줄 번호를 알려 준다
+    // 치수(가로·세로·높이)가 같은 옵션은 둘 수 없다. 뒤에 나온 줄의 가로 칸에 앞 줄 번호를 알려 준다
     const sizes = new Map<string, number>();
     values.options.forEach((option, index) => {
       if (option.removed) return;
@@ -152,7 +152,7 @@ function getOptionIssues(option: OptionValues, salesType: FormValues["salesType"
   );
   add(
     "depthMm",
-    checkNumber(option.depthMm, 1, 20_000, "깊이를 입력해 주세요.", "깊이는 1~20,000mm 입니다."),
+    checkNumber(option.depthMm, 1, 20_000, "세로를 입력해 주세요.", "세로는 1~20,000mm 입니다."),
   );
   add(
     "heightMm",
