@@ -24,3 +24,16 @@ describe("새 비밀번호 입력", () => {
     expect(mismatch.error?.issues[0].path).toEqual(["newPasswordConfirm"]);
   });
 });
+
+describe("새 비밀번호 확인 칸", () => {
+  it("확인이 다르면 그 문구를 보인다", () => {
+    const result = ResetSchema.PasswordSchema.safeParse({
+      newPassword: "abcd123!",
+      newPasswordConfirm: "abcd123?",
+    });
+
+    expect(result.error?.issues.map((issue) => [issue.path[0], issue.message])).toEqual([
+      ["newPasswordConfirm", "비밀번호가 같지 않습니다."],
+    ]);
+  });
+});

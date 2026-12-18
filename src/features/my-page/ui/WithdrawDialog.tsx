@@ -8,9 +8,9 @@ import {
   socialProviderPath,
   SOCIAL_PROVIDER_LABEL,
 } from "@/entities/member";
-import { ApiError } from "@/shared/api";
 import { cn } from "@/shared/lib";
 import { Dialog, standaloneButtonClass, StoreFieldMessage, StorePasswordInput } from "@/shared/ui";
+import { REAUTH_FAILED_MESSAGE, withdrawFailure } from "../lib/withdrawFailure";
 import { useWithdraw } from "../model/useMyPageQueries";
 
 export const WITHDRAW_PATH = "/my?withdraw=1";
@@ -41,9 +41,7 @@ export default function WithdrawDialog({
 }: Props) {
   const { mutate: withdraw, isPending } = useWithdraw();
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(
-    reauthFailed ? "본인 확인에 실패했습니다. 가입한 계정으로 다시 로그인해 주세요." : null,
-  );
+  const [error, setError] = useState<string | null>(reauthFailed ? REAUTH_FAILED_MESSAGE : null);
   // 진행 중인 주문·반품·교환이 있어 서버가 막았다
   const [blocked, setBlocked] = useState(false);
   const providerName = provider ? SOCIAL_PROVIDER_LABEL[provider] : "";
@@ -62,22 +60,9 @@ export default function WithdrawDialog({
     withdraw(hasPassword ? password : undefined, {
       onSuccess: onDone,
       onError: (withdrawError) => {
-        if (withdrawError instanceof ApiError && withdrawError.code === "PASSWORD_MISMATCH") {
-          setError("비밀번호가 맞지 않습니다.");
-          return;
-        }
-        if (withdrawError instanceof ApiError && withdrawError.code === "REAUTH_REQUIRED") {
-          setError(`${providerName} 로그인을 다시 해 주세요.`);
-          return;
-        }
-        if (
-          withdrawError instanceof ApiError &&
-          withdrawError.code === "WITHDRAW_ORDER_IN_PROGRESS"
-        ) {
-          setBlocked(true);
-          return;
-        }
-        setError(withdrawError.message);
+        const failure = withdrawFailure(withdrawError, providerName);
+        if (failure.kind === "blocked") setBlocked(true);
+        else setError(failure.message);
       },
     });
   };
