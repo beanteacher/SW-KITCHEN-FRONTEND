@@ -10,6 +10,8 @@ interface Props {
   titleClassName?: string;
   // store 는 쇼핑몰 화면(넓고 둥글게), admin 은 관리자 화면(좁고 각지게)
   variant?: "store" | "admin";
+  // 쇼핑몰 창 중 입력칸이 여럿인 창(배송지 등록 등)은 480px
+  wide?: boolean;
   children?: ReactNode;
   actions: ReactNode;
 }
@@ -38,6 +40,7 @@ export default function Dialog({
   title,
   titleClassName,
   variant = "admin",
+  wide = false,
   children,
   actions,
 }: Props) {
@@ -67,7 +70,7 @@ export default function Dialog({
         event.preventDefault();
         onClose();
       }}
-      className={cn("m-auto text-ink", style.dialog)}
+      className={cn("m-auto text-ink", style.dialog, wide && "w-[min(480px,calc(100vw-32px))]")}
     >
       <h2 id={titleId} className={cn(style.title, titleClassName)}>
         {title}

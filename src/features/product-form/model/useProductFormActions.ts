@@ -8,7 +8,7 @@ import { useForm, type FieldPath } from "react-hook-form";
 import { ProductApi, productKeys, type ProductDto } from "@/entities/product";
 import { toApiError, type ApiError } from "@/shared/api";
 import { toast } from "@/shared/lib";
-import { countFieldErrors, toProductFormPath } from "../lib/productFormErrors";
+import { countFieldErrors, optionInUseMessage, toProductFormPath } from "../lib/productFormErrors";
 import { toFormValues, toSaveForm } from "../lib/productFormValues";
 import { ProductSchema } from "./schema/productSchema";
 import { UPLOAD_IMAGE_KEY, useCreateProduct, useEditProduct } from "./useProductFormQueries";
@@ -34,9 +34,8 @@ function toSaveAlert(error: ApiError): SaveAlert {
   if (error.status === 0 || error.status >= 500) {
     return { message: "저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요." };
   }
-  const undo =
-    error.code === "OPTION_IN_USE" ? " 그 옵션의 [되돌리기]를 누른 뒤 다시 저장해 주세요." : "";
-  return { message: `${error.message} 아무것도 저장하지 않았습니다.${undo}` };
+  if (error.code === "OPTION_IN_USE") return { message: optionInUseMessage(error.fieldErrors) };
+  return { message: `${error.message} 아무것도 저장하지 않았습니다.` };
 }
 
 // 제품 등록·수정 화면의 폼과 상태. product 가 있으면 수정 화면이다
@@ -82,7 +81,8 @@ export function useProductFormActions(initialProduct?: ProductDto.AdminDetail) {
 
   const handleSaveError = (error: unknown, optionIndexes: number[]) => {
     const apiError = toApiError(error);
-    if (apiError.fieldErrors.length === 0) {
+    // 옵션 삭제 막힘의 errors 는 칸이 아니라 막힌 옵션의 상품 코드다
+    if (apiError.fieldErrors.length === 0 || apiError.code === "OPTION_IN_USE") {
       setAlert(toSaveAlert(apiError));
       window.scrollTo(0, 0);
       return;

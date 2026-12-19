@@ -23,6 +23,7 @@ export {
   StoreInput,
   StorePasswordInput,
   StoreReadonlyInput,
+  storeFormInputClass,
 } from "./StoreField";
 export { default as StatusView } from "./StatusView";
 export { default as StepProgress, type Step } from "./StepProgress";

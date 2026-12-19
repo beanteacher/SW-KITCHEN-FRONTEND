@@ -14,19 +14,19 @@ import { formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
+  adminButtonClass,
   AdminCheckbox,
   AdminDatePicker,
+  AdminEmptyRow,
   AdminPageHeader,
   AdminSelect,
   AdminTable,
   AdminTd,
   AdminTh,
-  adminButtonClass,
 } from "@/shared/ui/admin";
 import { ALL_STATUSES, type AllListFilters, toAllSearchParams } from "../lib/allListFilters";
 import { useAllListSearchParams } from "../model/useAllListSearchParams";
 import ChangeStaffDialog from "./ChangeStaffDialog";
-import { EmptyRow } from "./ListParts";
 import RequestSearchBox, { TD, TH } from "./RequestSearchBox";
 
 const ORDER_OPTIONS: { value: EstimateDto.AdminOrderBy; label: string }[] = [
@@ -155,17 +155,17 @@ export default function EstimateAllManager() {
   const renderRows = (): ReactNode => {
     if (isError) {
       return (
-        <EmptyRow colSpan={COLUMN_COUNT}>
+        <AdminEmptyRow colSpan={COLUMN_COUNT}>
           목록을 불러오지 못했습니다.{" "}
           <AdminButton variant="outline" size="compact" onClick={() => refetch()}>
             다시 시도
           </AdminButton>
-        </EmptyRow>
+        </AdminEmptyRow>
       );
     }
-    if (isPending) return <EmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</EmptyRow>;
+    if (isPending) return <AdminEmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</AdminEmptyRow>;
     if (data.content.length === 0) {
-      return <EmptyRow colSpan={COLUMN_COUNT}>찾는 견적이 없습니다.</EmptyRow>;
+      return <AdminEmptyRow colSpan={COLUMN_COUNT}>찾는 견적이 없습니다.</AdminEmptyRow>;
     }
 
     // 번호는 지금 정렬·페이지 기준 순번

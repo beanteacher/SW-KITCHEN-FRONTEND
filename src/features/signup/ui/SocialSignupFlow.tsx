@@ -5,7 +5,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
-  IDENTITY_CANCELLED,
   type MemberDto,
   SocialLoginButtons,
   type SocialProviderPath,
@@ -21,6 +20,7 @@ import {
   StoreFieldMessage,
   StorePasswordInput,
 } from "@/shared/ui";
+import { identityFailureMessage, linkFailureMessage } from "../lib/socialSignupFailure";
 import type { SignupDto } from "../model/dto/signupDto";
 import { useSocialLink, useSocialSignup } from "../model/useSignupActions";
 import AccountChip from "./AccountChip";
@@ -86,17 +86,7 @@ export default function SocialSignupFlow() {
           },
         });
       },
-      onError: (error) => {
-        if (error instanceof ApiError && error.code === "UNDER_AGE") {
-          setTermsError("만 14세 미만은 가입할 수 없습니다.");
-          return;
-        }
-        setTermsError(
-          error instanceof ApiError && error.code !== IDENTITY_CANCELLED
-            ? error.message
-            : "본인확인을 마치지 못했습니다. 다시 시도해 주세요.",
-        );
-      },
+      onError: (error) => setTermsError(identityFailureMessage(error)),
     });
   };
 
@@ -111,11 +101,7 @@ export default function SocialSignupFlow() {
         }),
       onError: (error) => {
         if (handleFailure(error)) return;
-        if (error instanceof ApiError && error.code === "PASSWORD_MISMATCH") {
-          setLinkError("비밀번호가 맞지 않습니다.");
-          return;
-        }
-        setLinkError(error.message);
+        setLinkError(linkFailureMessage(error));
       },
     });
   };

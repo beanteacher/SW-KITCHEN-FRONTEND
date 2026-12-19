@@ -387,7 +387,7 @@ test("관리자가 제품 10개 가운데 5개를 고치면 고객 화면에 바
   await page.getByRole("button", { name: "+ 옵션 추가" }).click();
   await box("4번 제조사 모델명").fill("DS-WT1860");
   await box("4번 가로 mm").fill("1800");
-  await box("4번 깊이 mm").fill("600");
+  await box("4번 세로 mm").fill("600");
   await box("4번 높이 mm").fill("800");
   await box("4번 정상가").fill("228000");
   await page

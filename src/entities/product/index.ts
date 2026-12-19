@@ -8,3 +8,4 @@ export type { ProductDto } from "./model/dto/productDto";
 export { productKeys, useAdminProduct, useAdminProducts } from "./model/useProductQueries";
 export { default as ProductCard } from "./ui/ProductCard";
 export { default as SalesTypeBadge } from "./ui/SalesTypeBadge";
+export { default as ItemTypeBadge } from "./ui/ItemTypeBadge";

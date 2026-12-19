@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ProductApi, ProductCard, type ProductDto } from "@/entities/product";
 import type { PageResponse } from "@/shared/api";
 import { buttonClass, Pagination, RefreshErrorView, StatusView } from "@/shared/ui";
+import AddToCartButton from "./AddToCartButton";
 import { LIST_SCREENS, type ListScreen, type ListScreenKey } from "../config/listScreens";
 import {
   parseProductListQuery,
@@ -156,7 +157,11 @@ export default async function ProductListView({ screen: screenKey, searchParams 
         <ul className="grid grid-cols-1 gap-x-[18px] gap-y-[31px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.content.map((product) => (
             <li key={product.id}>
-              <ProductCard product={product} showSalesType={screen.showSalesType} />
+              <ProductCard
+                product={product}
+                showSalesType={screen.showSalesType}
+                action={<AddToCartButton product={product} />}
+              />
             </li>
           ))}
         </ul>

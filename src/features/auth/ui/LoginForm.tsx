@@ -15,11 +15,7 @@ import {
   StoreInput,
   StorePasswordInput,
 } from "@/shared/ui";
-import {
-  LOGIN_ERROR_MESSAGE,
-  LOGIN_FALLBACK_MESSAGE,
-  SOCIAL_LOGIN_ERROR,
-} from "../config/loginMessage";
+import { loginFailMessage } from "../lib/loginMessage";
 import { getAfterLoginPath } from "../lib/redirect";
 import { AuthSchema } from "../model/schema/authSchema";
 import { useLogin } from "../model/useAuthQueries";
@@ -68,11 +64,7 @@ export default function LoginForm() {
     );
   };
 
-  const failMessage = (() => {
-    if (error instanceof ApiError) return LOGIN_ERROR_MESSAGE[error.code] ?? LOGIN_FALLBACK_MESSAGE;
-    if (error) return LOGIN_FALLBACK_MESSAGE;
-    return socialFailed ? SOCIAL_LOGIN_ERROR : null;
-  })();
+  const failMessage = loginFailMessage(error, socialFailed);
 
   return (
     <>

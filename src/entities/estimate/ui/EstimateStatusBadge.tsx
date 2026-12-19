@@ -1,4 +1,5 @@
 import { cn } from "@/shared/lib";
+import { AdminStamp } from "@/shared/ui/admin";
 import { STATUS_COLOR, STATUS_LABEL, STATUS_STEPS } from "../config/statusLabel";
 import type { EstimateDto } from "../model/dto/estimateDto";
 
@@ -56,15 +57,13 @@ interface BadgeProps extends Props {
 
 // 상태 칸: 상태 색 테두리 글자
 export default function EstimateStatusBadge({ status, variant = "store" }: BadgeProps) {
+  if (variant === "admin") {
+    return <AdminStamp color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</AdminStamp>;
+  }
   return (
     <span
       style={{ color: STATUS_COLOR[status], borderColor: STATUS_COLOR[status] }}
-      className={cn(
-        "inline-flex items-center text-xs whitespace-nowrap",
-        variant === "admin"
-          ? "h-5 border-[1.5px] px-1.5 leading-[17px] font-bold"
-          : "h-6 rounded-[4px] border px-2 font-semibold",
-      )}
+      className="inline-flex h-6 items-center rounded-[4px] border px-2 text-xs font-semibold whitespace-nowrap"
     >
       {STATUS_LABEL[status]}
     </span>

@@ -28,8 +28,13 @@ export const useMyEstimates = (params: EstimateDto.PageParams) =>
     placeholderData: keepPreviousData,
   });
 
-export const useMyEstimate = (id: number) =>
-  useQuery({ queryKey: estimateKeys.myDetail(id), queryFn: () => EstimateApi.myDetail(id) });
+// enabled 가 false 면 읽지 않는다 (주문서가 장바구니 주문일 때)
+export const useMyEstimate = (id: number, enabled = true) =>
+  useQuery({
+    queryKey: estimateKeys.myDetail(id),
+    queryFn: () => EstimateApi.myDetail(id),
+    enabled,
+  });
 
 export const useAdminEstimates = (params: EstimateDto.AdminSearchParams) =>
   useQuery({

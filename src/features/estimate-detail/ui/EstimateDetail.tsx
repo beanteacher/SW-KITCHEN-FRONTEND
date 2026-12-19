@@ -37,7 +37,8 @@ export default function EstimateDetail({ id }: Props) {
   const hasEstimate = estimate !== null && (status === "QUOTED" || status === "ORDERED");
   const holdsStock =
     estimate?.items.some((item) => item.itemType === "STOCK" || item.itemType === "USED") ?? false;
-  const cancelable = status === "REQUESTED" || status === "ASSIGNED" || status === "QUOTED";
+  // 견적 완료 뒤에는 고객이 취소할 수 없다 (서버도 막는다)
+  const cancelable = status === "REQUESTED" || status === "ASSIGNED";
 
   return (
     <div className="max-w-[900px]">
@@ -118,15 +119,28 @@ export default function EstimateDetail({ id }: Props) {
             견적 취소
           </button>
         )}
-        {status === "QUOTED" && (
-          <button type="button" disabled className={storeButtonClass({ size: "action" })}>
-            이 견적서로 주문
-          </button>
+        {/* 입금 대기·결제 완료 주문이 있으면 [주문 보기], 견적 완료이고 주문이 없으면 [결제하기] */}
+        {data.orderId !== null ? (
+          <Link
+            href={`/my/order/${data.orderId}`}
+            className={storeButtonClass({
+              variant: status === "QUOTED" ? "solid" : "line",
+              size: "action",
+            })}
+          >
+            주문 보기
+          </Link>
+        ) : (
+          status === "QUOTED" && (
+            <Link
+              href={`/order/checkout?estimate=${id}`}
+              className={storeButtonClass({ size: "action" })}
+            >
+              결제하기
+            </Link>
+          )
         )}
       </div>
-      {status === "QUOTED" && (
-        <p className="mt-2 text-right text-xs text-[#8a8a8a]">주문은 주문 기능 때 엽니다.</p>
-      )}
 
       <CancelDialog
         open={cancelOpen}

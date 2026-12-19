@@ -7,9 +7,24 @@ interface PortOneResponse {
   code?: string;
   message?: string;
   identityVerificationId?: string;
+  paymentId?: string;
+}
+
+interface PaymentOptions {
+  storeId: string;
+  channelKey: string;
+  paymentId: string;
+  orderName: string;
+  totalAmount: number;
+  currency: "CURRENCY_KRW";
+  payMethod: "CARD" | "VIRTUAL_ACCOUNT";
+  customer: { fullName: string; phoneNumber: string };
+  // 가상계좌 입금 기한. 시간대를 붙인 ISO 만 받는다 ("2026-12-15T23:59:59+09:00")
+  virtualAccount?: { accountExpiry: { dueDate: string } };
 }
 
 interface PortOneSdk {
+  requestPayment: (options: PaymentOptions) => Promise<PortOneResponse | undefined>;
   requestIdentityVerification: (options: {
     storeId: string;
     identityVerificationId: string;
@@ -62,5 +77,48 @@ export async function requestIdentityVerification(): Promise<string | null> {
     return response.identityVerificationId ?? identityVerificationId;
   } catch {
     return null;
+  }
+}
+
+export interface PaymentRequest {
+  paymentId: string;
+  orderName: string;
+  totalAmount: number;
+  payMethod: "CARD" | "VIRTUAL_ACCOUNT";
+  customer: { name: string; phone: string };
+  // 서버가 준 입금 기한 (한국 시각, 예: 2026-12-15T23:59:59)
+  virtualAccountDueAt: string | null;
+}
+
+// 결제 결과: 끝남(가상계좌는 발급됨) / 고객이 창을 닫음 / 실패
+export type PaymentResult = "done" | "closed" | { failed: string };
+
+// 포트원 결제 창. 사용자가 누른 그 순간에 부른다
+// ponytail: 휴대폰 브라우저는 결제사 화면으로 넘어갔다 돌아오는데(redirectUrl), 그 돌아올 화면은 아직 없다. 모바일 결제를 열 때 더한다
+export async function requestPayment(request: PaymentRequest): Promise<PaymentResult> {
+  try {
+    const portOne = await loadPortOne();
+    const response = await portOne.requestPayment({
+      storeId: env.portoneStoreId,
+      channelKey: env.portonePaymentChannelKey,
+      paymentId: request.paymentId,
+      orderName: request.orderName,
+      totalAmount: request.totalAmount,
+      currency: "CURRENCY_KRW",
+      payMethod: request.payMethod,
+      customer: { fullName: request.customer.name, phoneNumber: request.customer.phone },
+      ...(request.virtualAccountDueAt && {
+        virtualAccount: {
+          accountExpiry: { dueDate: `${request.virtualAccountDueAt.slice(0, 19)}+09:00` },
+        },
+      }),
+    });
+    if (!response) return "closed";
+    if (response.code === "FAILURE_TYPE_PG" && /취소|cancel/i.test(response.message ?? ""))
+      return "closed";
+    if (response.code) return { failed: response.message ?? response.code };
+    return "done";
+  } catch (error) {
+    return { failed: error instanceof Error ? error.message : "결제 창을 열지 못했습니다." };
   }
 }

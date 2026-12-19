@@ -23,7 +23,8 @@ const areaField = (label: string) =>
     .trim()
     .min(1, `${label} 평수를 입력해 주세요.`)
     .refine(
-      (value) => /^\d{1,4}(\.\d)?$/.test(value) && Number(value) >= 0.1,
+      // 비었으면 위 문구 하나만 보인다
+      (value) => value === "" || (/^\d{1,4}(\.\d)?$/.test(value) && Number(value) >= 0.1),
       "평수는 0.1~9,999.9평, 소수 첫째 자리까지입니다.",
     );
 

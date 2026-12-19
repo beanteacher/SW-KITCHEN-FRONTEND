@@ -24,3 +24,9 @@ export function countFieldErrors(errors: unknown): number {
     own,
   );
 }
+
+// 옵션 삭제가 막혔을 때 위쪽 알림. 서버가 막힌 옵션의 상품 코드를 errors 의 message 로 준다
+export function optionInUseMessage(blocked: { message: string }[]) {
+  const codes = blocked.map((item) => item.message).join(", ");
+  return `${codes} 옵션은 잡아 둔 수량이 있거나 주문·견적에 쓰여 삭제할 수 없습니다. 아무것도 저장하지 않았습니다. 그 옵션의 [되돌리기]를 누른 뒤 다시 저장해 주세요.`;
+}

@@ -293,7 +293,9 @@ test("고객이 견적 상세와 인쇄 화면에서 견적서를 받는다", as
   await expect(sheet).toContainText(CUSTOM_ITEMS[0].itemName);
   await expect(sheet).toContainText("(주문제작)");
   await expect(sheet).toContainText(quotedTotal);
-  await expect(page.getByRole("button", { name: "이 견적서로 주문" })).toBeDisabled();
+  // 견적 완료 뒤에는 고객이 취소할 수 없고, 이 견적서로 결제한다
+  await expect(page.getByRole("link", { name: "결제하기" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "견적 취소" })).toHaveCount(0);
 
   // 요청서에 붙인 현장 사진을 다시 내려받을 수 있다
   await page.getByText("요청서 보기").click();
@@ -458,6 +460,8 @@ test("관리자 목록: 대기 중인 요청, 견적서 검색, 전체 견적의
   const keyword = page.getByRole("textbox", { name: "검색어" });
   await keyword.fill(store(QUOTED).storeName);
   await keyword.press("Enter");
+  // 찾는 줄은 검색 전 목록에도 보일 수 있어, 검색 주소로 넘어간 뒤에 본다
+  await expect(page).toHaveURL(/keyword=/);
   await expect(adminRow(page, idFor(QUOTED)).getByRole("link", { name: "수정" })).toBeVisible();
 
   // 전체 견적: 이번 실행 가게들의 상태. 배정 전 견적은 링크가 없어 가게 이름으로 본다 (대기 가게는 이름이 겹치지 않는다)

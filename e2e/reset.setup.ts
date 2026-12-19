@@ -6,7 +6,7 @@ import { test } from "@playwright/test";
 
 // E2E 를 돌리기 전에 로컬 DB·로컬 S3 의 시나리오 데이터를 비운다. 시나리오가 끝나면 늘 같은 한 벌만 남는다.
 // 지우기 전에 DB 를 백업하고 자동 백업은 최근 3개만 남긴다.
-// 남기는 것: 관리자 admin, 카카오 고객(본인확인 정보·연결 계정), 개인정보 열람 기록
+// 남기는 것: 관리자 admin, 카카오 고객(본인확인 정보·연결 계정), 개인정보 열람 기록. 주문·장바구니·배송지는 지운다
 // 로컬 도커(MySQL·LocalStack)에서만 돈다. 컨테이너가 없으면 아무것도 지우지 않고 멈춘다
 const MYSQL = "sw-kitchen-backend-mysql-1";
 const S3 = "sw-kitchen-backend-localstack-1";
@@ -16,6 +16,16 @@ const KEEP_BACKUPS = 3;
 
 const RESET_SQL = `
 START TRANSACTION;
+DELETE FROM sales_order_refund;
+DELETE FROM sales_order_claim_item;
+DELETE FROM sales_order_claim;
+DELETE FROM sales_order_status_history;
+DELETE FROM sales_order_item;
+DELETE FROM sales_order;
+DELETE FROM sales_order_no_sequence;
+DELETE FROM cart_item;
+DELETE FROM cart;
+DELETE FROM delivery_address;
 DELETE FROM estimate_item;
 DELETE FROM estimate;
 DELETE FROM estimate_request_file;
