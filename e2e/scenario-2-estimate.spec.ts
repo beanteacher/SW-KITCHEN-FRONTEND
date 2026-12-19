@@ -460,6 +460,8 @@ test("관리자 목록: 대기 중인 요청, 견적서 검색, 전체 견적의
   const keyword = page.getByRole("textbox", { name: "검색어" });
   await keyword.fill(store(QUOTED).storeName);
   await keyword.press("Enter");
+  // 찾는 줄은 검색 전 목록에도 보일 수 있어, 검색 주소로 넘어간 뒤에 본다
+  await expect(page).toHaveURL(/keyword=/);
   await expect(adminRow(page, idFor(QUOTED)).getByRole("link", { name: "수정" })).toBeVisible();
 
   // 전체 견적: 이번 실행 가게들의 상태. 배정 전 견적은 링크가 없어 가게 이름으로 본다 (대기 가게는 이름이 겹치지 않는다)
