@@ -1,6 +1,7 @@
 // 관리자 화면 전용 부품. 사용자 화면에는 쓰지 않는다
 export { default as AdminButton, adminButtonClass } from "./AdminButton";
 export { default as AdminCheckbox } from "./AdminCheckbox";
+export { default as AdminConfirmDialog } from "./AdminConfirmDialog";
 export { default as AdminDatePicker } from "./AdminDatePicker";
 export { default as AdminDigitsInput } from "./AdminDigitsInput";
 export { default as AdminEmptyRow } from "./AdminEmptyRow";

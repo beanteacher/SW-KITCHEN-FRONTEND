@@ -11,7 +11,7 @@ interface MenuItem {
   // 관리자에게만 보인다 (실제로 막는 건 서버다)
   adminOnly?: boolean;
   // 옆에 빨간 동그라미로 개수를 붙인다
-  countOf?: "requested" | "paid" | "claims";
+  countOf?: "requested" | "paid" | "claims" | "inquiries";
 }
 
 // 메뉴 묶음. 다른 기능을 만들면 묶음을 더한다
@@ -39,6 +39,13 @@ const MENU_GROUPS: { title: string; items: MenuItem[] }[] = [
     ],
   },
   {
+    title: "고객센터",
+    items: [
+      { href: "/admin/inquiry", label: "문의 관리", countOf: "inquiries" },
+      { href: "/admin/article", label: "공지·FAQ 관리" },
+    ],
+  },
+  {
     title: "회원",
     items: [
       { href: "/admin/member", label: "회원 목록" },
@@ -58,6 +65,8 @@ interface Props {
   paidCount?: number;
   // 처리하지 않은 반품·교환 신청 수
   claimCount?: number;
+  // 답변을 기다리는 문의 수
+  waitingInquiryCount?: number;
 }
 
 // 고른 메뉴는 회색 바탕 + 굵게 + 왼쪽 검정 막대
@@ -67,9 +76,15 @@ export default function AdminMenu({
   requestedCount,
   paidCount,
   claimCount,
+  waitingInquiryCount,
 }: Props) {
   const activeHref = findActiveHref(activePath, ALL_HREFS);
-  const counts = { requested: requestedCount, paid: paidCount, claims: claimCount };
+  const counts = {
+    requested: requestedCount,
+    paid: paidCount,
+    claims: claimCount,
+    inquiries: waitingInquiryCount,
+  };
 
   return (
     <nav aria-label="관리 메뉴">
