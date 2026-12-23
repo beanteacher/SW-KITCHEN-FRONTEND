@@ -64,7 +64,11 @@ export default function TermsAgreement({ value, onChange }: Props) {
             aria-haspopup="dialog"
             aria-label={`${item.policy.name} 자세히`}
             className="ml-auto underline"
-            onClick={() => setDetail(item.policy)}
+            onClick={(event) => {
+              // Safari 는 누른 버튼에 초점을 주지 않는다. 창을 닫을 때 여기로 돌아오게 먼저 둔다
+              event.currentTarget.focus();
+              setDetail(item.policy);
+            }}
           >
             자세히
           </button>
