@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { cn } from "@/shared/lib";
 import AdminButton from "./AdminButton";
 
@@ -40,7 +40,8 @@ export default function AdminModal({
   }, [open]);
 
   // Next 는 떠난 화면을 지우지 않고 숨겨 둔다. 열린 창은 숨겨져도 화면 전체를 막으므로 숨길 때 닫는다
-  useEffect(() => {
+  // 창이 화면에서 빠지기 전에 닫아야 브라우저가 누른 버튼으로 초점을 돌려준다 (useEffect 는 빠진 뒤에 돈다)
+  useLayoutEffect(() => {
     const dialog = ref.current;
     return () => dialog?.close();
   }, []);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib";
+import FocusHashSection from "./FocusHashSection";
 
 interface MenuItem {
   label: string;
@@ -76,6 +77,7 @@ export default function InfoShell({ heading, label, menu, currentHref, title, ch
         <h1 className="text-[22px] leading-[1.4] font-bold">{title}</h1>
         {children}
       </div>
+      <FocusHashSection />
     </div>
   );
 }

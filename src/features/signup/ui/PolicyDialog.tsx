@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { CURRENT_POLICY, PolicyBody, type PolicyDocument } from "@/entities/policy";
 import { formatStoreDate, useOutsidePress } from "@/shared/lib";
 
@@ -17,7 +17,8 @@ export default function PolicyDialog({ policy, onClose }: Props) {
   const outsidePress = useOutsidePress(onClose);
 
   // 초점을 본문에 두어 방향키로 바로 읽는다. 닫으면 브라우저가 누른 [자세히]로 초점을 돌려준다
-  useEffect(() => {
+  // (창이 화면에서 빠지기 전에 닫아야 돌려주므로 useLayoutEffect 를 쓴다)
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     bodyRef.current?.focus();
