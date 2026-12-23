@@ -1,21 +1,26 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "@playwright/test";
+import { CUSTOMERS } from "./data/support";
+import { BACKUP_DIR, DB, MYSQL, S3 } from "./helpers/local";
 
 // E2E 를 돌리기 전에 로컬 DB·로컬 S3 의 시나리오 데이터를 비운다. 시나리오가 끝나면 늘 같은 한 벌만 남는다.
 // 지우기 전에 DB 를 백업하고 자동 백업은 최근 3개만 남긴다.
-// 남기는 것: 관리자 admin, 카카오 고객(본인확인 정보·연결 계정), 개인정보 열람 기록. 주문·장바구니·배송지는 지운다
+// 남기는 것: 관리자 admin, 카카오 고객(본인확인 정보·연결 계정), 개인정보 열람 기록. 주문·장바구니·배송지·문의·공지·FAQ 는 지운다
 // 로컬 도커(MySQL·LocalStack)에서만 돈다. 컨테이너가 없으면 아무것도 지우지 않고 멈춘다
-const MYSQL = "sw-kitchen-backend-mysql-1";
-const S3 = "sw-kitchen-backend-localstack-1";
-const DB = ["-usw_kitchen", "-psw_kitchen", "sw_kitchen"];
-const BACKUP_DIR = join(homedir(), "sw-kitchen-db-backup");
 const KEEP_BACKUPS = 3;
+
+// 고객센터 흐름이 DB 에 바로 넣는 고객
+const TEST_CUSTOMERS = Object.values(CUSTOMERS)
+  .map(({ userId }) => `'${userId}'`)
+  .join(", ");
 
 const RESET_SQL = `
 START TRANSACTION;
+DELETE FROM support_dispute_record;
+DELETE FROM support_inquiry;
+DELETE FROM support_article;
 DELETE FROM sales_order_refund;
 DELETE FROM sales_order_claim_item;
 DELETE FROM sales_order_claim;
@@ -43,6 +48,9 @@ DELETE FROM category;
 DELETE FROM refresh_token WHERE account_id IN (SELECT id FROM (SELECT id FROM account WHERE role = 'STAFF' OR (role = 'ADMIN' AND user_id <> 'admin')) staff);
 DELETE FROM account_identity WHERE account_id IN (SELECT id FROM (SELECT id FROM account WHERE role = 'STAFF' OR (role = 'ADMIN' AND user_id <> 'admin')) staff);
 DELETE FROM account WHERE role = 'STAFF' OR (role = 'ADMIN' AND user_id <> 'admin');
+DELETE FROM refresh_token WHERE account_id IN (SELECT id FROM (SELECT id FROM account WHERE user_id IN (${TEST_CUSTOMERS})) customer);
+DELETE FROM account_identity WHERE account_id IN (SELECT id FROM (SELECT id FROM account WHERE user_id IN (${TEST_CUSTOMERS})) customer);
+DELETE FROM account WHERE user_id IN (${TEST_CUSTOMERS});
 COMMIT;
 `;
 

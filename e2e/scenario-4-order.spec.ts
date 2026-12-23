@@ -1,9 +1,9 @@
-import { execFileSync } from "node:child_process";
 import type { Locator, Page } from "@playwright/test";
 import { PRODUCTS, type ProductKey } from "./data/catalog";
 import type { PostcodeAddress } from "./data/estimates";
 import { expect, login, loginAsCustomer, test } from "./fixtures";
 import { stubPostcode } from "./helpers/forms";
+import { runSql } from "./helpers/local";
 import { expectToast, pick } from "./helpers/productAdmin";
 
 // 주문 흐름: 카카오 고객이 배송지를 저장하고, 제품 카드의 [담기]로 장바구니를 채워 카드·계좌 입금으로 주문한다.
@@ -47,19 +47,6 @@ let estimateOrder: PlacedOrder; // 견적 주문 → 직접 배달 → 배송 �
 let deposited: PlacedOrder; // 계좌 입금 → 입금 → 직원 취소 → 환불 대기 → 환불 완료
 let unpaid: PlacedOrder; // 계좌 입금 → 입금 기한 지남 → 자동 취소
 let allStock: PlacedOrder; // 재고품을 남은 수량 모두 → 배송 완료 → 교환 신청 (남은 수량 모자람)
-
-// 입금 기한을 기다릴 수 없어 로컬 DB 에서 기한을 지난 것으로 바꾼다 (정리 작업이 1분마다 돈다)
-const MYSQL = [
-  "exec",
-  "-i",
-  "sw-kitchen-backend-mysql-1",
-  "mysql",
-  "-usw_kitchen",
-  "-psw_kitchen",
-  "sw_kitchen",
-];
-const runSql = (sql: string) =>
-  execFileSync("docker", MYSQL, { input: sql, stdio: ["pipe", "ignore", "ignore"] });
 
 // 장바구니를 비운다. 앞 테스트([장바구니 담기])가 담아 둔 것이 다음 주문에 섞이지 않게 한다
 async function clearCart(page: Page) {
@@ -531,6 +518,7 @@ test("계좌 입금 주문이 입금 기한을 넘기면 저절로 취소되고,
   await addFromCard(page, "induction");
   unpaid = await checkout(page, "계좌 입금");
 
+  // 입금 기한을 기다릴 수 없어 로컬 DB 에서 기한을 지난 것으로 바꾼다
   runSql(`UPDATE sales_order SET pay_due_at = NOW() - INTERVAL 1 MINUTE WHERE id = ${unpaid.id};`);
   // 정리 작업은 1분마다 돈다
   await expect
