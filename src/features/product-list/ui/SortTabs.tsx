@@ -15,7 +15,7 @@ interface Props {
 export default function SortTabs({ path, query, total }: Props) {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#ebebeb] pb-3">
-      <nav aria-label="정렬" className="flex flex-wrap gap-1">
+      <nav aria-label="정렬" className="flex flex-wrap gap-0 text-sm sm:gap-1 sm:text-base">
         {ORDER_BYS.map((orderBy) => (
           <Link
             key={orderBy}
@@ -23,7 +23,7 @@ export default function SortTabs({ path, query, total }: Props) {
             scroll={false}
             aria-current={orderBy === query.orderBy ? "true" : undefined}
             className={cn(
-              "px-2 py-1 text-[#666] [&+&]:border-l [&+&]:border-[#ebebeb]",
+              "px-1.5 py-2 sm:px-2 sm:py-1 text-[#666] [&+&]:border-l [&+&]:border-[#ebebeb]",
               orderBy === query.orderBy && "font-bold text-black",
             )}
           >
