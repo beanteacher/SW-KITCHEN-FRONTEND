@@ -1,5 +1,5 @@
+import { CURRENT_POLICY } from "@/entities/policy";
 import { apiRequest } from "@/shared/api";
-import { POLICY_VERSION } from "@/shared/config";
 import type { SignupDto } from "../model/dto/signupDto";
 
 export * as SignupApi from "./signupApi";
@@ -8,9 +8,9 @@ const BASE_URL = "member";
 
 const withVersions = (agreements: SignupDto.Agreements) => ({
   ...agreements,
-  termsVersion: POLICY_VERSION.terms,
-  privacyVersion: POLICY_VERSION.privacy,
-  marketingVersion: POLICY_VERSION.marketing,
+  termsVersion: CURRENT_POLICY.terms.version,
+  privacyVersion: CURRENT_POLICY.collect.version,
+  marketingVersion: CURRENT_POLICY.marketing.version,
 });
 
 // 가입하면 바로 로그인된다 (서버가 토큰 쿠키를 준다)

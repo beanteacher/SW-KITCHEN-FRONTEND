@@ -1,8 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type MouseEvent, type ReactNode, useEffect, useId, useRef } from "react";
-import { cn } from "@/shared/lib";
+import { type ReactNode, useEffect, useId, useRef } from "react";
+import { cn, useOutsidePress } from "@/shared/lib";
 
 interface Props {
   open: boolean;
@@ -14,12 +14,6 @@ interface Props {
   narrow?: boolean;
   children?: ReactNode;
 }
-
-// 패널 상자 밖(어두운 곳)인지. 패널의 빈 곳을 눌러도 target 은 dialog 라서 좌표로 가린다
-const isOutside = (event: MouseEvent<HTMLDialogElement>) => {
-  const box = event.currentTarget.getBoundingClientRect();
-  return event.target === event.currentTarget && event.clientX < box.left;
-};
 
 // 관리자 옆 패널: 막힌 작업을 화면을 옮기지 않고 오른쪽에서 처리한다
 // 알림 창(Dialog)처럼 브라우저 기본 <dialog> 에 포커스 가두기·Esc 닫기·닫은 뒤 원래 버튼으로 포커스 돌려주기를 맡긴다
@@ -33,7 +27,7 @@ export default function AdminSidePanel({
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const pressedOutside = useRef(false);
+  const outsidePress = useOutsidePress(onClose);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -56,14 +50,7 @@ export default function AdminSidePanel({
         event.preventDefault();
         onClose();
       }}
-      // 누른 곳과 뗀 곳이 모두 바깥(어두운 곳)일 때만 닫는다. 안에서 글을 끌어 고르다 밖에서 떼면 닫지 않는다
-      onPointerDown={(event) => {
-        pressedOutside.current = isOutside(event);
-      }}
-      onClick={(event) => {
-        if (pressedOutside.current && isOutside(event)) onClose();
-        pressedOutside.current = false;
-      }}
+      {...outsidePress}
       className={cn(
         "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none max-w-[100vw] overflow-x-auto bg-admin-bg p-0 text-[13px] text-ink shadow-[-6px_0_24px_rgba(0,0,0,.18)] backdrop:bg-black/40",
         narrow ? "w-[640px]" : "w-[1320px]",

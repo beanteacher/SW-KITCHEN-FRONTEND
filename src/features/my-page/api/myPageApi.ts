@@ -1,6 +1,6 @@
 import { apiRequest } from "@/shared/api";
 import type { MemberDto } from "@/entities/member";
-import { POLICY_VERSION } from "@/shared/config";
+import { CURRENT_POLICY } from "@/entities/policy";
 
 export * as MyPageApi from "./myPageApi";
 
@@ -23,7 +23,7 @@ export const me = () => apiRequest<Me>(BASE_URL);
 export const changeMarketing = (agreed: boolean) =>
   apiRequest<void>(`${BASE_URL}/marketing`, {
     method: "patch",
-    json: { agreed, version: POLICY_VERSION.marketing },
+    json: { agreed, version: CURRENT_POLICY.marketing.version },
   });
 
 // 휴대폰 번호 변경용 본인확인을 마친 뒤 부른다. 다른 사람의 본인확인이면 409 IDENTITY_MISMATCH

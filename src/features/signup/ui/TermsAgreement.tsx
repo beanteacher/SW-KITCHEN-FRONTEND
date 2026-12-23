@@ -1,13 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog } from "@/shared/ui";
+import { CURRENT_POLICY, type PolicyDocument } from "@/entities/policy";
 import type { SignupDto } from "../model/dto/signupDto";
+import PolicyDialog from "./PolicyDialog";
 
-const ITEMS: { key: keyof SignupDto.Agreements; label: string }[] = [
-  { key: "terms", label: "이용약관 동의 (필수)" },
-  { key: "privacy", label: "개인정보 수집·이용 동의 (필수)" },
-  { key: "marketing", label: "마케팅 정보 수신 동의 (선택)" },
+const ITEMS: {
+  key: keyof SignupDto.Agreements;
+  label: string;
+  policy: PolicyDocument;
+}[] = [
+  { key: "terms", label: "이용약관 동의 (필수)", policy: CURRENT_POLICY.terms },
+  { key: "privacy", label: "개인정보 수집·이용 동의 (필수)", policy: CURRENT_POLICY.collect },
+  { key: "marketing", label: "마케팅 정보 수신 동의 (선택)", policy: CURRENT_POLICY.marketing },
 ];
 
 interface Props {
@@ -19,7 +24,7 @@ const CHECK_CLASS = "size-4 accent-black";
 
 // 약관 동의 (무신사 가입 실측: 줄 34px 13px #666, 체크 16px, [자세히] 밑줄)
 export default function TermsAgreement({ value, onChange }: Props) {
-  const [detail, setDetail] = useState<string | null>(null);
+  const [detail, setDetail] = useState<PolicyDocument | null>(null);
   const all = ITEMS.every((item) => value[item.key]);
 
   return (
@@ -54,7 +59,13 @@ export default function TermsAgreement({ value, onChange }: Props) {
             />
             {item.label}
           </label>
-          <button type="button" className="ml-auto underline" onClick={() => setDetail(item.label)}>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={`${item.policy.name} 자세히`}
+            className="ml-auto underline"
+            onClick={() => setDetail(item.policy)}
+          >
             자세히
           </button>
         </div>
@@ -63,24 +74,7 @@ export default function TermsAgreement({ value, onChange }: Props) {
         <li>선택 항목에 동의하지 않아도 가입할 수 있습니다.</li>
         <li>만 14세 미만은 가입할 수 없습니다.</li>
       </ul>
-      <Dialog
-        variant="store"
-        open={detail !== null}
-        onClose={() => setDetail(null)}
-        title={detail ?? ""}
-        actions={
-          <button
-            type="button"
-            className="h-9 rounded-[4px] bg-black px-4 text-sm text-white"
-            onClick={() => setDetail(null)}
-          >
-            확인
-          </button>
-        }
-      >
-        {/* ponytail: 약관 본문은 고객센터 기능(B2-support)에서 정한다. 그때 이 창에 본문을 넣는다 */}
-        약관 본문을 준비하고 있습니다.
-      </Dialog>
+      {detail && <PolicyDialog policy={detail} onClose={() => setDetail(null)} />}
     </div>
   );
 }

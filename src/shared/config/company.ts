@@ -9,4 +9,10 @@ export const COMPANY = {
   registrationNo: "000-00-00000",
   address: "경기도 ○○시 ○○면 ○○로 000",
   fax: "(000) 000-0000",
+  // 바닥글과 사업자 정보에 나온다
+  mailOrderNo: "제0000-서울○○-0000호",
+  storeAddress: "서울시 ○○구 ○○로 00",
+  // 사업자 정보에만 나온다
+  email: "○○○",
+  hosting: "○○○",
 };

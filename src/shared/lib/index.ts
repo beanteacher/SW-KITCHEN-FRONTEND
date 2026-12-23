@@ -17,6 +17,7 @@ export { useHydrated } from "./useHydrated";
 export { useLeaveGuard } from "./useLeaveGuard";
 export { useListbox } from "./useListbox";
 export { useOnLeave } from "./useOnLeave";
+export { useOutsidePress } from "./useOutsidePress";
 export { useRedirectWhenNotCustomer } from "./useRedirectWhenNotCustomer";
 export { openPostcode, type PostcodeResult } from "./kakaoPostcode";
 export {
