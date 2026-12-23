@@ -75,7 +75,7 @@ export default function CustomItemDialog({ open, onClose, onAdd }: Props) {
     >
       <p className="mb-3">
         제품으로 등록하지 않은 물건입니다. 견적서에 &quot;(주문제작)&quot;으로 표시되고, 고객은 견적
-        요청 때 환불 불가에 동의했습니다.
+        요청 때 취소·반품 제한에 동의했습니다.
       </p>
       <form
         id={FORM_ID}

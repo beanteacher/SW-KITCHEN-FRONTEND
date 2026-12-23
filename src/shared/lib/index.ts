@@ -1,4 +1,4 @@
-export { addDays, monthCells, todayIso, toIsoDate } from "./calendar";
+export { addDays, addMonths, monthCells, todayIso, toIsoDate } from "./calendar";
 export { cn } from "./cn";
 export {
   formatDate,

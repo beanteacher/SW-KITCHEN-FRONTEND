@@ -29,6 +29,8 @@ export interface CheckoutBase {
   address: string;
   addressDetail: string;
   deliveryRequest: string;
+  // 구매안전서비스(에스크로). 계좌 입금일 때만 보낸다
+  escrow?: boolean;
   saveAddress?: SaveAddress;
 }
 
@@ -42,6 +44,8 @@ export interface EstimateOrderForm extends CheckoutBase {
   estimateRequestId: number;
   // 화면이 본 견적서의 마지막 완료 시각 (revisedAt, 없으면 quotedAt)
   basedOn: string;
+  // 견적서에 주문제작품이 있으면 true 여야 한다. 아니면 400 CUSTOM_AGREEMENT_REQUIRED
+  customAgreed: boolean;
 }
 
 // 결제 창을 열 값. 금액은 서버가 계산한 것
@@ -55,6 +59,9 @@ export interface PaymentWindow {
   // 계좌 입금이면 입금 기한 (장바구니 주문은 그날 자정, 견적 주문은 7일째 자정)
   virtualAccountDueAt: string | null;
   customer: { name: string; phone: string };
+  escrow: boolean;
+  // amount 는 수량을 곱하기 전 단가. 구매안전서비스 결제 창에 넘긴다
+  products: { id: string; name: string; amount: number; quantity: number }[];
 }
 
 export interface VirtualAccount {
@@ -76,6 +83,8 @@ export interface Item {
   amount: number;
   returnedQty: number;
   claimableQty: number;
+  // 단순 변심으로 신청할 수 있는지 (배송 완료일로부터 7일 이내, 주문제작품 제외)
+  changeOfMindAllowed: boolean;
 }
 
 export type ClaimType = "RETURN" | "EXCHANGE";
@@ -171,6 +180,7 @@ export interface Detail {
   estimateRequestId: number | null;
   estimateName: EstimateName | null;
   paymentMethod: PaymentMethod;
+  escrow: boolean;
   totalAmount: number;
   refundedAmount: number;
   virtualAccount: VirtualAccount | null;
@@ -251,7 +261,8 @@ export interface AdminItem {
 export interface AdminRefund {
   id: number;
   amount: number;
-  method: "CARD" | "TRANSFER";
+  // ESCROW 는 포트원이 고객 계좌로 돌려준다 (직원 이체 없음)
+  method: "CARD" | "TRANSFER" | "ESCROW";
   status: "PENDING" | "DONE";
   bankName: string | null;
   accountNo: string | null;
@@ -280,7 +291,10 @@ export interface AdminDetail {
   estimateStaffName: string | null;
   ordererName: string;
   ordererPhone: string;
+  // 고객이 주문제작품의 취소·반품 제한에 동의한 때
+  customAgreedAt: string | null;
   paymentMethod: PaymentMethod;
+  escrow: boolean;
   totalAmount: number;
   refundedAmount: number;
   virtualAccount: VirtualAccount | null;
@@ -334,6 +348,8 @@ export interface PendingRefund {
   accountNo: string;
   holder: string;
   createdAt: string;
+  // 이날까지 환불해야 한다 (3영업일)
+  dueOn: string;
 }
 
 // 그 사이 다른 직원이 먼저 끝낸 줄은 skipped 에 온다
@@ -351,6 +367,9 @@ export interface AdminClaimSummary {
   items: { itemName: string; spec: string; quantity: number }[];
   claimType: ClaimType;
   reasonType: ClaimReason;
+  receivedOn: string | null;
+  // 도착일을 넣은 반품만. 이날까지 환불해야 한다
+  refundDueOn: string | null;
   processedAt: string | null;
 }
 
@@ -376,12 +395,15 @@ export interface AdminClaimDetail {
   reasonDetail: string | null;
   hasRefundAccount: boolean;
   createdAt: string;
+  receivedOn: string | null;
+  refundDueOn: string | null;
   processedAt: string | null;
   processedByName: string | null;
   rejectReason: string | null;
   orderId: number;
   orderNo: string;
   paymentMethod: PaymentMethod;
+  escrow: boolean;
   ordererName: string;
   ordererPhone: string;
   deliveryMethod: DeliveryMethod | null;

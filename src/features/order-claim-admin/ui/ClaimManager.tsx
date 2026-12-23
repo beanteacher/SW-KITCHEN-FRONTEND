@@ -10,7 +10,7 @@ import {
   useAdminClaims,
   useClaimRequestedCount,
 } from "@/entities/order";
-import { formatDateTime, formatNumber } from "@/shared/lib";
+import { formatDate, formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
@@ -40,7 +40,7 @@ export default function ClaimManager() {
   const [openId, setOpenId] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const requested = tab === "REQUESTED";
-  const columnCount = requested ? 8 : 9;
+  const columnCount = 9;
 
   const hrefOf = (next: { tab: OrderDto.ClaimStatus; page: number }) => {
     const query = toClaimListQuery(next);
@@ -83,15 +83,19 @@ export default function ClaimManager() {
         <AdminTd className="text-left wrap-anywhere">{claimItemsLabel(row.items)}</AdminTd>
         <AdminTd>{CLAIM_TYPE_LABEL[row.claimType]}</AdminTd>
         <AdminTd>{CLAIM_REASON_LABEL[row.reasonType]}</AdminTd>
-        {!requested && (
-          <AdminTd className="whitespace-nowrap tabular-nums">
-            {row.processedAt ? (
-              formatDateTime(row.processedAt)
+        <AdminTd className="whitespace-nowrap tabular-nums">
+          {requested ? (
+            row.refundDueOn ? (
+              formatDate(row.refundDueOn)
             ) : (
               <span className="text-admin-muted">-</span>
-            )}
-          </AdminTd>
-        )}
+            )
+          ) : row.processedAt ? (
+            formatDateTime(row.processedAt)
+          ) : (
+            <span className="text-admin-muted">-</span>
+          )}
+        </AdminTd>
         <AdminTd>
           <AdminButton variant="outline" size="xs" onClick={() => setOpenId(row.id)}>
             상세조회
@@ -130,7 +134,7 @@ export default function ClaimManager() {
             <col />
             <col className="w-[70px]" />
             <col className="w-[100px]" />
-            {!requested && <col className="w-40" />}
+            <col className={requested ? "w-[110px]" : "w-40"} />
             <col className="w-[90px]" />
           </colgroup>
           <thead>
@@ -142,7 +146,7 @@ export default function ClaimManager() {
               <AdminTh>상품</AdminTh>
               <AdminTh>종류</AdminTh>
               <AdminTh>사유</AdminTh>
-              {!requested && <AdminTh>처리 일시</AdminTh>}
+              <AdminTh>{requested ? "환불 기한" : "처리 일시"}</AdminTh>
               <AdminTh>관리</AdminTh>
             </tr>
           </thead>

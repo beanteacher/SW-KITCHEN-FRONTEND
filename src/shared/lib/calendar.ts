@@ -16,6 +16,13 @@ export function addDays(iso: string, days: number) {
 }
 
 // 달력 한 달: 앞 빈칸(일요일 시작) + 그 달의 날짜들
+export function addMonths(iso: string, months: number) {
+  const [year, month, day] = iso.split("-").map(Number);
+  // 그 달에 없는 날(11월 31일 등)이면 그 달 마지막 날
+  const lastDay = new Date(year, month + months, 0).getDate();
+  return toIsoDate(new Date(year, month - 1 + months, Math.min(day, lastDay)));
+}
+
 export function monthCells(year: number, month: number) {
   const blanks = new Date(year, month - 1, 1).getDay();
   const days = new Date(year, month, 0).getDate();

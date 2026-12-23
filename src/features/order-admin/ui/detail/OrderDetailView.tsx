@@ -10,7 +10,7 @@ import {
   DELIVERY_METHOD_LABEL,
   type OrderDto,
   OrderStatusStamp,
-  PAYMENT_METHOD_LABEL,
+  paymentMethodLabel,
   STATUS_LABEL,
 } from "@/entities/order";
 import { formatDate, formatDateTime, formatNumber, formatPhone } from "@/shared/lib";
@@ -93,7 +93,7 @@ export default function OrderDetailView({ order, onReload }: Props) {
       { label: "고객 휴대폰", value: formatPhone(order.ordererPhone) },
     ],
     [
-      { label: "결제 수단", value: PAYMENT_METHOD_LABEL[order.paymentMethod] },
+      { label: "결제 수단", value: paymentMethodLabel(order) },
       {
         label: order.status === "AWAITING_DEPOSIT" ? "입금할 금액" : "결제 금액",
         value: <b>{formatNumber(order.totalAmount)}원</b>,
@@ -127,6 +127,9 @@ export default function OrderDetailView({ order, onReload }: Props) {
         },
       ],
     });
+  }
+  if (order.customAgreedAt) {
+    paymentRows.push([{ label: "주문제작 동의", value: formatDateTime(order.customAgreedAt) }]);
   }
   if (order.status === "AWAITING_DEPOSIT" && order.virtualAccount) {
     const account = order.virtualAccount;

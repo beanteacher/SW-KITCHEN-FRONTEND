@@ -26,6 +26,9 @@ export const FormSchema = z
       .max(50, "상세 주소는 50자 이하입니다."),
     deliveryRequest: z.string().max(100, "배송 요청 사항은 100자 이하입니다."),
     paymentMethod: z.enum(["CARD", "VIRTUAL_ACCOUNT"]),
+    escrow: z.boolean(),
+    // 주문제작품이 없는 주문은 처음부터 true
+    customAgreed: z.boolean().refine((agreed) => agreed, "주문제작품 안내에 동의해 주세요."),
     save: z.boolean(),
     saveLabel: z.string().trim().max(30, "배송지 이름은 30자 이하입니다."),
     saveAsDefault: z.boolean(),

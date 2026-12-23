@@ -93,7 +93,9 @@ export default function StaffCancelDialog({ order, actions, onClose, onModified 
     ? "입금 전이라 환불할 금액은 없습니다. 입금 계좌가 닫혀 고객이 더 입금할 수 없습니다."
     : order.paymentMethod === "CARD"
       ? `결제한 ${amount}원을 카드 결제 취소로 자동 환불합니다.`
-      : `입금한 ${amount}원은 [환불 대기]에 올라갑니다. 아래 계좌로 이체한 뒤 환불 완료해 주세요.`;
+      : order.escrow
+        ? `입금한 ${amount}원을 아래 계좌로 자동 환불합니다.`
+        : `입금한 ${amount}원은 [환불 대기]에 올라갑니다. 아래 계좌로 이체한 뒤 환불 완료해 주세요.`;
 
   return (
     <Dialog

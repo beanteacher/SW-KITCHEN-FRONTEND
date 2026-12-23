@@ -106,6 +106,7 @@ async function applyClaim(
     .getByRole("radiogroup", { name: "신청 종류" })
     .getByRole("radio", { name: type })
     .click();
+  await page.getByRole("radiogroup", { name: "사유" }).getByRole("radio", { name: reason }).click();
   const check = page.getByRole("checkbox", { name: `${PRODUCTS[key].name} 고르기` });
   await check.check();
   if (all) {
@@ -115,7 +116,6 @@ async function applyClaim(
       .getByRole("button", { name: "수량 더하기" });
     while (await plus.isEnabled()) await plus.click();
   }
-  await page.getByRole("radiogroup", { name: "사유" }).getByRole("radio", { name: reason }).click();
   await page.getByRole("textbox", { name: "설명" }).fill(detail);
   await page.getByText("[필수] 위 내용을 확인했습니다.").click();
   await page.getByRole("button", { name: "신청하기" }).click();
@@ -174,6 +174,13 @@ async function pay(page: Page, method: "카드" | "계좌 입금"): Promise<Plac
     .getByRole("radio", { name: method })
     .click();
   await stubPaymentWindow(page);
+  // 견적서에 주문제작품이 있으면 동의를 받는다
+  const customAgreed = page.getByRole("checkbox", { name: /주문제작품의 취소·반품 제한/ });
+  if (await customAgreed.isVisible()) {
+    await page.getByRole("button", { name: /결제하기/ }).click();
+    await expect(page.getByText("주문제작품 안내에 동의해 주세요.")).toBeVisible();
+    await customAgreed.check();
+  }
   await page.getByRole("button", { name: /결제하기/ }).click();
   await expect(page).toHaveURL(/\/order\/\d+\/complete$/);
   await expect(
@@ -315,7 +322,7 @@ test("관리자가 결제 완료 주문을 택배로 배송 준비 완료 → �
 
   await footer(page).getByRole("button", { name: "배송 완료" }).click();
   const deliver = page.getByRole("dialog", { name: "배송 완료로 바꿀까요?" });
-  await expect(deliver).toContainText("7일 동안 고객이 반품·교환을 신청할 수 있습니다.");
+  await expect(deliver).toContainText("단순 변심 7일, 불량·파손·오배송 3개월입니다.");
   await deliver.getByRole("button", { name: "배송 완료" }).click();
   await expectToast(page, "배송 완료로 바꿨습니다.");
   await expect(page.getByRole("region", { name: "배송" })).toContainText("CJ대한통운 684912345678");
@@ -374,6 +381,12 @@ test("관리자가 반품은 승인하고, 교환은 사유를 적어 거절한�
   await claimRow("반품").getByRole("button", { name: "상세조회" }).click();
   const returnModal = page.getByRole("dialog", { name: `${delivered.orderNo} 반품` });
   await expect(returnModal).toContainText(PRODUCTS.showcase.name);
+  await returnModal.getByRole("button", { name: "도착일" }).click();
+  await page.keyboard.press("Enter");
+  await expectToast(page, "도착일을 저장했습니다.");
+  await expect(returnModal.getByRole("row").filter({ hasText: "환불 기한" })).toContainText(
+    /\d{4}-\d{2}-\d{2}/,
+  );
   await returnModal.getByRole("button", { name: "승인" }).click();
   const approve = page.getByRole("dialog", { name: "반품을 승인할까요?" });
   await expect(approve).toContainText("카드 결제 취소로 자동 환불합니다.");

@@ -21,6 +21,9 @@ interface PaymentOptions {
   customer: { fullName: string; phoneNumber: string };
   // 가상계좌 입금 기한. 시간대를 붙인 ISO 만 받는다 ("2026-12-15T23:59:59+09:00")
   virtualAccount?: { accountExpiry: { dueDate: string } };
+  // 구매안전서비스(에스크로). KCP 는 이때 상품 목록이 꼭 있어야 한다
+  isEscrow?: true;
+  products?: { id: string; name: string; amount: number; quantity: number }[];
 }
 
 interface PortOneSdk {
@@ -88,6 +91,8 @@ export interface PaymentRequest {
   customer: { name: string; phone: string };
   // 서버가 준 입금 기한 (한국 시각, 예: 2026-12-15T23:59:59)
   virtualAccountDueAt: string | null;
+  escrow: boolean;
+  products: { id: string; name: string; amount: number; quantity: number }[];
 }
 
 // 결제 결과: 끝남(가상계좌는 발급됨) / 고객이 창을 닫음 / 실패
@@ -112,6 +117,7 @@ export async function requestPayment(request: PaymentRequest): Promise<PaymentRe
           accountExpiry: { dueDate: `${request.virtualAccountDueAt.slice(0, 19)}+09:00` },
         },
       }),
+      ...(request.escrow && { isEscrow: true, products: request.products }),
     });
     if (!response) return "closed";
     if (response.code === "FAILURE_TYPE_PG" && /취소|cancel/i.test(response.message ?? ""))

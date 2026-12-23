@@ -52,6 +52,10 @@ export const PAYMENT_METHOD_LABEL: Record<OrderDto.PaymentMethod, string> = {
   VIRTUAL_ACCOUNT: "계좌 입금",
 };
 
+// 결제 수단 칸: 구매안전서비스로 낸 주문은 함께 적는다
+export const paymentMethodLabel = (order: Pick<OrderDto.Detail, "paymentMethod" | "escrow">) =>
+  PAYMENT_METHOD_LABEL[order.paymentMethod] + (order.escrow ? " (구매안전서비스)" : "");
+
 export const DELIVERY_METHOD_LABEL: Record<OrderDto.DeliveryMethod, string> = {
   DIRECT: "직접 배달",
   PARCEL: "택배",

@@ -9,10 +9,11 @@ import {
   AdminButton,
   AdminErrorNotice,
   AdminFieldError,
+  AdminHint,
   AdminInput,
   AdminSelect,
 } from "@/shared/ui/admin";
-import { checkTracking, isModified } from "../../lib/orderFailure";
+import { checkTracking, deliveryFailure, isModified } from "../../lib/orderFailure";
 import type { OrderActions } from "../../model/useOrderActions";
 
 interface Props {
@@ -55,7 +56,7 @@ export default function TrackingDialog({ order, actions, onClose, onModified }: 
             if (field === "courier" || field === "trackingNo") fields[field] = message;
           }
           if (fields.courier || fields.trackingNo) return setErrors(fields);
-          setError(apiError.message);
+          setError(deliveryFailure(apiError));
         },
       },
     );
@@ -108,6 +109,11 @@ export default function TrackingDialog({ order, actions, onClose, onModified }: 
           {errors.trackingNo && <AdminFieldError>{errors.trackingNo}</AdminFieldError>}
         </div>
       </div>
+      {change && order.escrow && (
+        <AdminHint>
+          구매안전서비스 주문입니다. 포트원 관리자 화면에서도 운송장을 변경해 주세요.
+        </AdminHint>
+      )}
       {error && <AdminErrorNotice className="mt-3">{error}</AdminErrorNotice>}
     </Dialog>
   );

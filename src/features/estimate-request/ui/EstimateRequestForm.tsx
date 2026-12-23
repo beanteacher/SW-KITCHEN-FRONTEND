@@ -444,8 +444,8 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 className="mt-[3px] size-[18px] shrink-0 accent-black"
               />
               <span className={cn(errors.customAgreement && "text-store-danger")}>
-                <b>[필수]</b> 견적서에 주문제작품이 포함되면 제작 착수 후에는 취소·반품·환불되지
-                않는 것에 동의합니다.
+                <b>[필수]</b> 견적서에 주문제작품이 포함되면 제작 착수 후에는 단순 변심으로
+                취소·반품할 수 없는 것에 동의합니다.
               </span>
             </label>
             <FormError>{errors.customAgreement?.message}</FormError>

@@ -3,6 +3,7 @@ import { ApiError } from "@/shared/api";
 import {
   checkCancelReason,
   checkTracking,
+  deliveryFailure,
   isGatewayError,
   isModified,
   staffCancelFailure,
@@ -19,6 +20,15 @@ describe("주문 상태 바꾸기 실패", () => {
   it("결제사 실패만 환불 실패로 본다", () => {
     expect(isGatewayError(new ApiError(502, "PAYMENT_GATEWAY_ERROR", ""))).toBe(true);
     expect(isGatewayError(new ApiError(409, "ORDER_MODIFIED", ""))).toBe(false);
+  });
+});
+
+describe("배송 등록 실패", () => {
+  it("결제사 실패는 배송 등록 문구로, 나머지는 서버 문구 그대로 보인다", () => {
+    expect(deliveryFailure(new ApiError(502, "PAYMENT_GATEWAY_ERROR", "x"))).toBe(
+      "배송을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+    );
+    expect(deliveryFailure(new ApiError(400, "VALIDATION_ERROR", "입력 오류"))).toBe("입력 오류");
   });
 });
 

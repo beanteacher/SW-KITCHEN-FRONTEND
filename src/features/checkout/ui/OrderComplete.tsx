@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OrderApi, orderKeys } from "@/entities/order";
+import { OrderApi, orderKeys, paymentMethodLabel } from "@/entities/order";
 import { ApiError } from "@/shared/api";
 import { cn, formatPrice, toast, useRedirectWhenNotCustomer, formatStoreDay } from "@/shared/lib";
 import { ErrorView, StatusView, storeButtonClass } from "@/shared/ui";
@@ -81,7 +81,7 @@ export default function OrderComplete({ orderId }: { orderId: number }) {
         ) : (
           <>
             <Line label="결제 금액">{formatPrice(order.totalAmount)}</Line>
-            <Line label="결제 수단">{order.paymentMethod === "CARD" ? "카드" : "계좌 입금"}</Line>
+            <Line label="결제 수단">{paymentMethodLabel(order)}</Line>
           </>
         )}
       </dl>

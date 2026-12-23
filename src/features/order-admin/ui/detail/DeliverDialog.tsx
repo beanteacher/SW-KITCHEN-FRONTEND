@@ -6,7 +6,7 @@ import { toApiError } from "@/shared/api";
 import { toast } from "@/shared/lib";
 import { Dialog } from "@/shared/ui";
 import { AdminButton, AdminErrorNotice } from "@/shared/ui/admin";
-import { isModified } from "../../lib/orderFailure";
+import { deliveryFailure, isModified } from "../../lib/orderFailure";
 import type { OrderActions } from "../../model/useOrderActions";
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
   onModified: () => void;
 }
 
-// [배송 완료]: 되돌릴 수 없고 고객 반품·교환 7일이 이때 시작돼 묻는다
+// [배송 완료]: 되돌릴 수 없고 고객 반품·교환 기간이 이때 시작돼 묻는다
 export default function DeliverDialog({ order, actions, onClose, onModified }: Props) {
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ export default function DeliverDialog({ order, actions, onClose, onModified }: P
       onError: (cause) => {
         const apiError = toApiError(cause);
         if (isModified(apiError)) return onModified();
-        setError(apiError.message);
+        setError(deliveryFailure(apiError));
       },
     });
   };
@@ -56,7 +56,10 @@ export default function DeliverDialog({ order, actions, onClose, onModified }: P
       </p>
       <ul className="mt-2 list-disc space-y-1 pl-[18px]">
         <li>되돌릴 수 없습니다.</li>
-        <li>오늘부터 7일 동안 고객이 반품·교환을 신청할 수 있습니다.</li>
+        <li>
+          고객 반품·교환 신청 기간이 오늘부터 시작됩니다. 단순 변심 7일, 불량·파손·오배송
+          3개월입니다.
+        </li>
       </ul>
       {error && <AdminErrorNotice className="mt-3">{error}</AdminErrorNotice>}
     </Dialog>

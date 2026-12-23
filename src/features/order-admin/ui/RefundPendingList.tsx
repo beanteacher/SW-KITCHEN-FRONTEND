@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { usePendingRefunds } from "@/entities/order";
 import { toApiError } from "@/shared/api";
-import { formatDateTime, formatNumber, toast } from "@/shared/lib";
+import { formatDate, formatDateTime, formatNumber, toast } from "@/shared/lib";
 import { Dialog, Pagination } from "@/shared/ui";
 import {
   AdminButton,
@@ -17,7 +17,7 @@ import {
 } from "@/shared/ui/admin";
 import { useCompleteRefunds } from "../model/useCompleteRefunds";
 
-const COLUMN_COUNT = 9;
+const COLUMN_COUNT = 10;
 
 interface Props {
   page: number;
@@ -94,6 +94,7 @@ export default function RefundPendingList({ page, pageHref }: Props) {
         <AdminTd className="whitespace-nowrap tabular-nums">
           {formatDateTime(row.createdAt)}
         </AdminTd>
+        <AdminTd className="whitespace-nowrap tabular-nums">{formatDate(row.dueOn)}</AdminTd>
         <AdminTd className="tabular-nums">
           <Link href={`/admin/order/${row.orderId}`} className="text-[#1a56c4] underline">
             {row.orderNo}
@@ -151,15 +152,16 @@ export default function RefundPendingList({ page, pageHref }: Props) {
       <AdminTable>
         <table className="w-full table-fixed border-collapse text-[13px] leading-[18px]">
           <colgroup>
-            <col className="w-11" />
-            <col className="w-14" />
-            <col className="w-40" />
-            <col className="w-[140px]" />
-            <col className="w-[90px]" />
-            <col className="w-[90px]" />
-            <col className="w-[130px]" />
+            <col className="w-10" />
+            <col className="w-12" />
+            <col className="w-[150px]" />
+            <col className="w-24" />
+            <col className="w-[124px]" />
+            <col className="w-[76px]" />
+            <col className="w-20" />
+            <col className="w-28" />
             <col />
-            <col className="w-[200px]" />
+            <col className="w-[172px]" />
           </colgroup>
           <thead>
             <tr>
@@ -174,6 +176,7 @@ export default function RefundPendingList({ page, pageHref }: Props) {
               </AdminTh>
               <AdminTh>No.</AdminTh>
               <AdminTh>요청 일시</AdminTh>
+              <AdminTh>환불 기한</AdminTh>
               <AdminTh>주문 번호</AdminTh>
               <AdminTh>고객</AdminTh>
               <AdminTh>구분</AdminTh>

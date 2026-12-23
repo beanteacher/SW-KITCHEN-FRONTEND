@@ -9,6 +9,7 @@ import {
   CLAIM_TYPE_LABEL,
   ITEM_TYPE_LABEL,
   orderStepStatuses,
+  paymentMethodLabel,
   STATUS_COLOR,
   STATUS_LABEL,
   stepTimes,
@@ -18,6 +19,7 @@ import {
 import { ApiError } from "@/shared/api";
 import {
   addDays,
+  addMonths,
   cn,
   formatPhone,
   formatPrice,
@@ -35,8 +37,9 @@ const CLAIM_STATUS_CLASS: Record<OrderDto.ClaimStatus, string> = {
   REJECTED: "border-[#9a9a9a] text-[#9a9a9a]",
 };
 
-// 반품·교환 신청 기간: 배송 완료일로부터 7일
-const CLAIM_DAYS = 7;
+// 반품·교환 신청 기간: 배송 완료일로부터 단순 변심 7일, 불량·파손·오배송 3개월 (서버와 같다)
+const CHANGE_OF_MIND_DAYS = 7;
+const CLAIM_MONTHS = 3;
 
 // 주문 상세
 export default function MyOrderDetail({ id, memberName }: { id: number; memberName: string }) {
@@ -132,7 +135,7 @@ export default function MyOrderDetail({ id, memberName }: { id: number; memberNa
                   <small className="block text-xs text-[#8a8a8a] tabular-nums">{item.spec}</small>
                   {item.itemType === "CUSTOM" && (
                     <span className="mt-[3px] block text-xs text-store-danger">
-                      주문제작품은 제작 착수 후 취소·반품·환불되지 않습니다
+                      주문제작품은 제작 착수 후 단순 변심으로 취소·반품할 수 없습니다
                     </span>
                   )}
                   {item.returnedQty > 0 && (
@@ -176,7 +179,7 @@ export default function MyOrderDetail({ id, memberName }: { id: number; memberNa
 
       <Section title="결제">
         <Table>
-          <Row label="결제 수단">{order.paymentMethod === "CARD" ? "카드" : "계좌 입금"}</Row>
+          <Row label="결제 수단">{paymentMethodLabel(order)}</Row>
           <Row label={awaiting ? "입금할 금액" : "결제 금액"}>
             <b className="tabular-nums">{formatPrice(order.totalAmount)}</b>
           </Row>
@@ -186,7 +189,7 @@ export default function MyOrderDetail({ id, memberName }: { id: number; memberNa
                 {formatPrice(order.refundedAmount)}
               </span>{" "}
               {refundPending ? (
-                <span className="text-[#8a8a8a]">환불 예정 (취소 후 3영업일 이내)</span>
+                <span className="text-[#8a8a8a]">환불 예정 (3영업일 이내)</span>
               ) : (
                 "환불 완료"
               )}
@@ -303,13 +306,15 @@ function Progress({ order }: { order: OrderDto.Detail }) {
 
 // 버튼이 없어 고객이 찾을 때만 다음 할 일을 알린다
 function nextNote(order: OrderDto.Detail) {
-  if (order.orderType === "ESTIMATE" && order.status === "PAID")
-    return "견적 주문은 취소 불가합니다. 변경은 담당자에게 문의해 주세요.";
+  if (order.status === "PAID" && !order.cancelable)
+    return "주문제작품이 포함된 주문은 고객센터로 취소를 문의해 주세요.";
   if (order.status === "READY" || order.status === "SHIPPING")
     return "배송 준비 완료 후에는 취소 불가합니다. 수령 후 7일 이내 반품·교환을 신청해 주세요.";
   if (order.status === "DELIVERED" && order.deliveredAt) {
-    const last = formatStoreDate(addDays(order.deliveredAt.slice(0, 10), CLAIM_DAYS));
-    return `반품·교환 신청 기간: 배송 완료일로부터 7일 이내 (${last} 까지)`;
+    const deliveredOn = order.deliveredAt.slice(0, 10);
+    const changeOfMind = formatStoreDate(addDays(deliveredOn, CHANGE_OF_MIND_DAYS));
+    const defect = formatStoreDate(addMonths(deliveredOn, CLAIM_MONTHS));
+    return `반품·교환 신청 기간: 단순 변심 7일 이내 (${changeOfMind} 까지), 불량·파손·오배송 3개월 이내 (${defect} 까지)`;
   }
   return "";
 }

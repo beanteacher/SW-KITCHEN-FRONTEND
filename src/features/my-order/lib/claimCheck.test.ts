@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/shared/api";
-import { checkClaim, claimFailure, refundEstimate, type ClaimDraft } from "./claimCheck";
+import {
+  blockedNote,
+  checkClaim,
+  claimFailure,
+  dropBlocked,
+  refundEstimate,
+  type ClaimDraft,
+} from "./claimCheck";
 
 const draft: ClaimDraft = {
   claimType: "RETURN",
@@ -60,6 +67,39 @@ describe("반품·교환 신청 칸 검사", () => {
         { 7: 2 },
       ),
     ).toBe(180_000);
+  });
+});
+
+describe("고를 수 없는 상품", () => {
+  const stock = { id: 7, itemType: "STOCK", claimableQty: 2, changeOfMindAllowed: true } as const;
+  const late = { ...stock, id: 8, changeOfMindAllowed: false };
+  const custom = { ...late, id: 9, itemType: "CUSTOM" } as const;
+
+  it("단순 변심일 때만 7일이 지난 상품과 주문제작품을 막는다", () => {
+    expect(blockedNote(stock, "CHANGE_OF_MIND")).toBeNull();
+    expect(blockedNote(late, "CHANGE_OF_MIND")).toEqual({
+      text: "단순 변심은 배송 완료일로부터 7일 이내에만 신청할 수 있습니다",
+      rule: true,
+    });
+    expect(blockedNote(custom, "CHANGE_OF_MIND")?.text).toBe(
+      "주문제작품은 단순 변심으로 반품·교환할 수 없습니다",
+    );
+    expect(blockedNote(late, null)).toBeNull();
+    expect(blockedNote(custom, "DEFECT")).toBeNull();
+    expect(blockedNote(custom, "WRONG_ITEM")).toBeNull();
+  });
+
+  it("남은 수량이 없으면 사유와 상관없이 막는다", () => {
+    expect(blockedNote({ ...stock, claimableQty: 0 }, "DEFECT")).toEqual({
+      text: "이미 신청했거나 반품된 상품입니다",
+      rule: false,
+    });
+  });
+
+  it("단순 변심으로 바꾸면 막힌 상품만 고른 것에서 빠진다", () => {
+    const picked = { 7: 2, 8: 1, 9: 1 };
+    expect(dropBlocked([stock, late, custom], picked, "CHANGE_OF_MIND")).toEqual({ 7: 2 });
+    expect(dropBlocked([stock, late, custom], picked, "DEFECT")).toEqual(picked);
   });
 });
 

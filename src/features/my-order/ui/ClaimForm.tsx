@@ -16,8 +16,10 @@ import { ApiError, toApiError } from "@/shared/api";
 import { cn, formatPrice, toast, useLeaveGuard, useRedirectWhenNotCustomer } from "@/shared/lib";
 import { Dialog, ErrorView, StatusView, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
 import {
+  blockedNote,
   checkClaim,
   claimFailure,
+  dropBlocked,
   refundEstimate,
   type ClaimDraft,
   type ClaimErrors,
@@ -81,6 +83,14 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
     else delete picked[item.id];
     setItemErrors((current) => ({ ...current, [item.id]: "" }));
     update({ picked }, ["items"]);
+  };
+
+  // 단순 변심으로 신청할 수 없는 상품을 고른 채 단순 변심을 누르면 고른 것에서 뺀다
+  const chooseReason = (reason: OrderDto.ClaimReason) => {
+    setItemErrors({});
+    update({ reasonType: reason, picked: dropBlocked(order.items, draft.picked, reason) }, [
+      "reasonType",
+    ]);
   };
 
   const submit = async () => {
@@ -176,6 +186,42 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
           )}
         </Row>
 
+        <Row label="사유" required>
+          <div
+            role="radiogroup"
+            aria-label="사유"
+            data-claim-error={errors.reasonType ? "" : undefined}
+            className="inline-flex"
+          >
+            {REASONS.map((reason, index) => {
+              const on = draft.reasonType === reason;
+              return (
+                <button
+                  key={reason}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => chooseReason(reason)}
+                  className={cn(
+                    "h-10 border px-4 text-sm whitespace-nowrap",
+                    index === 0 && "rounded-l-[4px]",
+                    index === REASONS.length - 1 && "rounded-r-[4px]",
+                    index > 0 && "-ml-px",
+                    on
+                      ? "relative z-10 border-black bg-black text-white"
+                      : errors.reasonType
+                        ? "border-store-danger bg-white"
+                        : "border-[#d0d0d0] bg-white",
+                  )}
+                >
+                  {CLAIM_REASON_LABEL[reason]}
+                </button>
+              );
+            })}
+          </div>
+          {errors.reasonType && <StoreFieldMessage>{errors.reasonType}</StoreFieldMessage>}
+        </Row>
+
         <Row label="상품" required>
           <ul
             data-claim-error={errors.items ? "" : undefined}
@@ -185,7 +231,8 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
             )}
           >
             {order.items.map((item) => {
-              const off = item.claimableQty === 0;
+              const note = blockedNote(item, draft.reasonType);
+              const off = note !== null;
               const picked = draft.picked[item.id];
               return (
                 <li key={item.id} className="border-b border-[#f0f0f0] px-3.5 py-3 last:border-b-0">
@@ -240,16 +287,14 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
                       / {item.claimableQty}개
                     </span>
                   </div>
-                  {off && (
+                  {note && (
                     <p
                       className={cn(
-                        "mt-1 ml-[30px] text-xs",
-                        item.itemType === "CUSTOM" ? "text-store-danger" : "text-[#8a8a8a]",
+                        "mt-1 ml-[30px] text-xs break-keep",
+                        note.rule ? "text-store-danger" : "text-[#8a8a8a]",
                       )}
                     >
-                      {item.itemType === "CUSTOM"
-                        ? "주문제작품은 반품·교환할 수 없습니다"
-                        : "이미 신청했거나 반품된 상품입니다"}
+                      {note.text}
                     </p>
                   )}
                   {itemErrors[item.id] && (
@@ -262,42 +307,6 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
             })}
           </ul>
           {errors.items && <StoreFieldMessage>{errors.items}</StoreFieldMessage>}
-        </Row>
-
-        <Row label="사유" required>
-          <div
-            role="radiogroup"
-            aria-label="사유"
-            data-claim-error={errors.reasonType ? "" : undefined}
-            className="inline-flex"
-          >
-            {REASONS.map((reason, index) => {
-              const on = draft.reasonType === reason;
-              return (
-                <button
-                  key={reason}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => update({ reasonType: reason }, ["reasonType"])}
-                  className={cn(
-                    "h-10 border px-4 text-sm whitespace-nowrap",
-                    index === 0 && "rounded-l-[4px]",
-                    index === REASONS.length - 1 && "rounded-r-[4px]",
-                    index > 0 && "-ml-px",
-                    on
-                      ? "relative z-10 border-black bg-black text-white"
-                      : errors.reasonType
-                        ? "border-store-danger bg-white"
-                        : "border-[#d0d0d0] bg-white",
-                  )}
-                >
-                  {CLAIM_REASON_LABEL[reason]}
-                </button>
-              );
-            })}
-          </div>
-          {errors.reasonType && <StoreFieldMessage>{errors.reasonType}</StoreFieldMessage>}
         </Row>
 
         <Row label="설명" required>
@@ -327,7 +336,7 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
               />
             </div>
             <p className="mx-0.5 mt-1.5 text-xs text-[#8a8a8a]">
-              승인 후 <b>3영업일 이내</b> 이 계좌로 환불됩니다.
+              상품을 돌려받은 날부터 <b>3영업일 이내</b>에 이 계좌로 환불됩니다.
             </p>
           </Row>
         )}
@@ -337,7 +346,7 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
             <b className="text-base tabular-nums">{formatPrice(refund)}</b>
             {order.paymentMethod === "CARD" && (
               <p className="mx-0.5 mt-1 text-xs text-[#8a8a8a]">
-                승인 후 결제한 카드로 환불됩니다.
+                상품을 돌려받은 날부터 3영업일 이내에 결제한 카드로 환불됩니다.
               </p>
             )}
           </Row>
@@ -351,11 +360,15 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
         <h3 className="mb-2 text-sm font-bold text-[#222]">반품·교환 안내</h3>
         <ul className="list-disc pl-[18px]">
           <li>
+            불량·파손·오배송은 배송 완료일로부터 <b className="text-[#222]">3개월 이내</b>, 그
+            사실을 안 날부터 <b className="text-[#222]">30일 이내</b>에 신청해 주세요.
+          </li>
+          <li>
             반품 상품은 <b className="text-[#222]">도착 후 검수</b>를 거쳐 승인됩니다.
           </li>
           <li>
-            사용 흔적이나 훼손이 있으면 반품·교환이 <b className="text-[#222]">거절</b>되며, 왕복
-            배송비는 고객 부담입니다.
+            단순 변심은 사용 흔적이나 훼손이 있으면 반품·교환이 <b className="text-[#222]">거절</b>
+            되며, 왕복 배송비는 고객 부담입니다.
           </li>
           <li>
             반품 배송비는 <b className="text-[#222]">단순 변심은 고객 부담</b>,{" "}

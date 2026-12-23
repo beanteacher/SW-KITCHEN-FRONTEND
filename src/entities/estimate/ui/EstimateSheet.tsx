@@ -138,7 +138,8 @@ export default function EstimateSheet({ estimate, recipient, staffPhone }: Props
       )}
       {estimate.hasCustomItem && (
         <p className="mt-2.5 text-[13px] font-semibold text-[#333]">
-          ※ 주문제작품({customItems.join(", ")})은 제작 착수 후 취소·반품·환불되지 않습니다.
+          ※ 주문제작품({customItems.join(", ")})은 제작 착수 후 단순 변심으로 취소·반품할 수
+          없습니다.
         </p>
       )}
       {estimate.staffName && (

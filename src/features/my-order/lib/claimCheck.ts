@@ -50,6 +50,35 @@ export function refundEstimate(
   return items.reduce((sum, item) => sum + item.unitPrice * (picked[item.id] ?? 0), 0);
 }
 
+// 이 상품을 고를 수 없는 이유. rule 은 규칙 때문에 막힌 것(빨간 글씨), 아니면 남은 수량이 없는 것
+export function blockedNote(
+  item: Pick<OrderDto.Item, "itemType" | "claimableQty" | "changeOfMindAllowed">,
+  reason: OrderDto.ClaimReason | null,
+): { text: string; rule: boolean } | null {
+  if (item.claimableQty === 0) return { text: "이미 신청했거나 반품된 상품입니다", rule: false };
+  if (reason !== "CHANGE_OF_MIND" || item.changeOfMindAllowed) return null;
+  return {
+    text:
+      item.itemType === "CUSTOM"
+        ? "주문제작품은 단순 변심으로 반품·교환할 수 없습니다"
+        : "단순 변심은 배송 완료일로부터 7일 이내에만 신청할 수 있습니다",
+    rule: true,
+  };
+}
+
+// 사유를 바꾸면 고를 수 없게 된 상품을 고른 것에서 뺀다
+export function dropBlocked(
+  items: Pick<OrderDto.Item, "id" | "itemType" | "claimableQty" | "changeOfMindAllowed">[],
+  picked: Record<number, number>,
+  reason: OrderDto.ClaimReason,
+): Record<number, number> {
+  return Object.fromEntries(
+    items
+      .filter((item) => picked[item.id] && !blockedNote(item, reason))
+      .map((item) => [item.id, picked[item.id]]),
+  );
+}
+
 export type ClaimFailure =
   // 그 사이 수량이 바뀌었을 때 품목 줄 아래 서버 문구 (품목 id → 문구)
   | { kind: "items"; errors: Record<number, string> }

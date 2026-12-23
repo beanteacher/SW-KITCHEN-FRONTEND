@@ -9,6 +9,8 @@ const valid: CheckoutSchema.FormValues = {
   addressDetail: "1층",
   deliveryRequest: "",
   paymentMethod: "CARD",
+  escrow: false,
+  customAgreed: true,
   save: false,
   saveLabel: "",
   saveAsDefault: false,
@@ -83,6 +85,12 @@ describe("주문서 칸 검사", () => {
       { save: true },
       "saveLabel",
       "배송지 이름을 입력해 주세요.",
+    ],
+    [
+      "주문제작품 안내에 동의하지 않으면",
+      { customAgreed: false },
+      "customAgreed",
+      "주문제작품 안내에 동의해 주세요.",
     ],
   ])("%s 막는다", (_, change, field, message) => {
     expect(errors({ ...valid, ...change })).toEqual([[field, message]]);

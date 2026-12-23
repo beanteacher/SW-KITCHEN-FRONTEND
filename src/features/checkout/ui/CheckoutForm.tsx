@@ -46,6 +46,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
   const queryClient = useQueryClient();
   const estimate = target.kind === "estimate" ? target.detail : null;
   const sheet = estimate?.request;
+  const hasCustom = estimate?.estimate?.items.some((item) => item.itemType === "CUSTOM") ?? false;
   const defaultAddress = addresses.find((address) => address.isDefault) ?? null;
   // 고른 저장 배송지. 없으면 입력 칸을 쓴다 (견적 주문은 설치 주소로 채운 입력 칸이 처음)
   const [chosen, setChosen] = useState<DeliveryAddressDto.Summary | null>(
@@ -79,6 +80,8 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       ...(chosen ? fromAddress(chosen) : blankInput),
       deliveryRequest: "",
       paymentMethod: "CARD",
+      escrow: false,
+      customAgreed: !hasCustom,
       save: false,
       saveLabel: "",
       saveAsDefault: false,
@@ -196,6 +199,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       address: values.address,
       addressDetail: values.addressDetail.trim(),
       deliveryRequest: values.deliveryRequest,
+      ...(values.paymentMethod === "VIRTUAL_ACCOUNT" && { escrow: values.escrow }),
       ...(!chosen &&
         values.save && {
           saveAddress: { label: values.saveLabel.trim(), asDefault: values.saveAsDefault },
@@ -213,6 +217,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
               ...base,
               estimateRequestId: target.detail.id,
               basedOn: target.detail.estimate?.revisedAt ?? target.detail.estimate?.quotedAt ?? "",
+              customAgreed: hasCustom,
             });
       const result = await requestPayment({
         paymentId: window.paymentId,
@@ -221,6 +226,8 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
         payMethod: window.paymentMethod,
         customer: window.customer,
         virtualAccountDueAt: window.virtualAccountDueAt,
+        escrow: window.escrow,
+        products: window.products,
       });
       // 고객이 결제 창을 닫았으면 아무것도 띄우지 않고 주문서에 둔다
       if (result === "closed") return;
@@ -273,7 +280,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
                     <small className="block text-xs text-[#8a8a8a] tabular-nums">{row.spec}</small>
                     {row.custom && (
                       <span className="mt-[3px] block text-xs text-store-danger">
-                        주문제작품은 제작 착수 후 취소·반품·환불되지 않습니다
+                        주문제작품은 제작 착수 후 단순 변심으로 취소·반품할 수 없습니다
                       </span>
                     )}
                   </td>
@@ -301,6 +308,23 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
             <p className="mx-0.5 mt-1.5 text-xs text-[#8a8a8a]">
               바꿀 내용은 담당자에게 연락해 주세요.
             </p>
+          )}
+          {hasCustom && (
+            <div className="mt-3 rounded-[4px] bg-[#fafafa] p-4">
+              <label className="flex cursor-pointer items-start gap-2 text-sm leading-[1.6] break-keep text-[#333]">
+                <input
+                  type="checkbox"
+                  {...register("customAgreed")}
+                  className="mt-[3px] size-[18px] shrink-0 accent-black"
+                />
+                <span>
+                  <b>[필수]</b> 주문제작품의 취소·반품 제한에 동의합니다.
+                </span>
+              </label>
+              {errors.customAgreed && (
+                <StoreFieldMessage>{errors.customAgreed.message}</StoreFieldMessage>
+              )}
+            </div>
           )}
         </section>
 
@@ -525,9 +549,24 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
             })}
           </div>
           {paymentMethod === "VIRTUAL_ACCOUNT" && (
-            <p className="mx-0.5 mt-2.5 text-sm leading-[1.6] break-keep text-[#c62f35]">
-              입금 기한 <b>{dueDate} 자정</b>까지이며, 미입금 시 자동 취소됩니다.
-            </p>
+            <>
+              <p className="mx-0.5 mt-2.5 text-sm leading-[1.6] break-keep text-[#c62f35]">
+                입금 기한 <b>{dueDate} 자정</b>까지이며, 미입금 시 자동 취소됩니다.
+              </p>
+              <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-[4px] bg-[#fafafa] p-4 text-sm leading-[1.6] text-[#333]">
+                <input
+                  type="checkbox"
+                  {...register("escrow")}
+                  className="mt-[3px] size-[18px] shrink-0 accent-black"
+                />
+                <span className="break-keep">
+                  구매안전서비스(에스크로) 이용
+                  <small className="block text-xs text-[#8a8a8a]">
+                    입금액은 결제대행사가 보관하며, 상품 수령 후 당사에 지급됩니다.
+                  </small>
+                </span>
+              </label>
+            </>
           )}
         </section>
       </div>

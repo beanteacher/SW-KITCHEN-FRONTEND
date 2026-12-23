@@ -6,6 +6,7 @@ export {
   DELIVERY_METHOD_LABEL,
   ITEM_TYPE_LABEL,
   PAYMENT_METHOD_LABEL,
+  paymentMethodLabel,
   STATUS_COLOR,
   STATUS_LABEL,
 } from "./config/orderLabel";

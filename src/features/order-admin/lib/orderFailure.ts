@@ -9,8 +9,12 @@ export const MODIFIED_NOTICE =
 
 export const isModified = (error: ApiError) => MODIFIED.includes(error.code);
 
-// 결제사 환불이 실패함 (창은 닫지 않고 버튼 위에 안내)
+// 결제사 호출이 실패함 (창은 닫지 않고 버튼 위에 안내)
 export const isGatewayError = (error: ApiError) => error.code === "PAYMENT_GATEWAY_ERROR";
+
+// 구매안전서비스 주문은 결제사에 배송을 등록하지 못하면 상태도 바뀌지 않는다
+export const deliveryFailure = (error: ApiError) =>
+  isGatewayError(error) ? "배송을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요." : error.message;
 
 // 운송장 번호: 숫자와 -, 30자 (서버 검사와 같다)
 export function checkTracking(courier: string, trackingNo: string) {

@@ -67,7 +67,9 @@ export function ApproveDialog({
           <li>
             {claim.paymentMethod === "CARD"
               ? `${amount}을 카드 결제 취소로 자동 환불합니다.`
-              : `${amount}은 [환불 대기]에 올라갑니다. 고객이 입력한 계좌로 이체한 뒤 환불 완료해 주세요.`}
+              : claim.escrow
+                ? `${amount}을 고객이 입력한 계좌로 자동 환불합니다.`
+                : `${amount}은 [환불 대기]에 올라갑니다. 고객이 입력한 계좌로 이체한 뒤 환불 완료해 주세요.`}
           </li>
         ) : (
           <li>
@@ -83,6 +85,7 @@ export function ApproveDialog({
             {isReturn && <small className="block text-xs text-admin-muted">{stocked}</small>}
           </li>
         )}
+        {!claim.receivedOn && <li>도착일은 오늘로 저장됩니다.</li>}
         <li>되돌릴 수 없습니다.</li>
       </ul>
       {error && <AdminErrorNotice className="mt-3">{error}</AdminErrorNotice>}

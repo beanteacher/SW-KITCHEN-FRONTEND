@@ -34,7 +34,7 @@ export const myList = ({ page, size }: { page?: number; size?: number }) =>
     searchParams: { ...(page ? { page } : {}), ...(size ? { size } : {}) },
   });
 
-// 장바구니 주문·입금 대기·결제 완료만. 그 사이 바뀌었으면 409 ORDER_NOT_CANCELABLE·ORDER_MODIFIED
+// 배송 준비 완료 전이고 결제한 주문제작품이 없을 때만. 그 사이 바뀌었으면 409 ORDER_NOT_CANCELABLE·ORDER_MODIFIED
 export const cancel = (orderId: number, form: OrderDto.CancelForm) =>
   apiRequest<OrderDto.Detail>(`${BASE_URL}/${orderId}/cancel`, { method: "post", json: form });
 
@@ -105,6 +105,13 @@ export const claimRequestedCount = () => apiRequest<OrderDto.Count>(`${CLAIM_URL
 
 export const claimDetail = (id: number) =>
   apiRequest<OrderDto.AdminClaimDetail>(`${CLAIM_URL}/${id}`);
+
+// 반품·교환 상품이 도착한 날. 신청일부터 오늘까지만 받는다 (400 CLAIM_RECEIVED_ON_INVALID)
+export const receiveClaim = (id: number, receivedOn: string) =>
+  apiRequest<OrderDto.AdminClaimDetail>(`${CLAIM_URL}/${id}/received-on`, {
+    method: "put",
+    json: { receivedOn },
+  });
 
 // 먼저 처리됐으면 409 CLAIM_ALREADY_PROCESSED, 교환 수량이 모자라면 409 CLAIM_STOCK_SHORT
 export const approveClaim = (id: number) =>

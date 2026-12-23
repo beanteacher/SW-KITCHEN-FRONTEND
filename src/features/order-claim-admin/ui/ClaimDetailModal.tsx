@@ -9,22 +9,32 @@ import {
   ClaimStatusStamp,
   DELIVERY_METHOD_LABEL,
   type OrderDto,
-  PAYMENT_METHOD_LABEL,
+  paymentMethodLabel,
   useAdminClaim,
 } from "@/entities/order";
 import { ItemTypeBadge } from "@/entities/product";
 import { ApiError, toApiError } from "@/shared/api";
-import { formatDateTime, formatNumber, formatPhone, toast } from "@/shared/lib";
+import {
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatPhone,
+  toast,
+  todayIso,
+} from "@/shared/lib";
 import { StatusView } from "@/shared/ui";
 import {
   AdminButton,
+  AdminDatePicker,
   AdminErrorNotice,
+  AdminFieldError,
   AdminInfoTable,
   AdminModal,
   AdminSection,
   AdminTable,
   AdminTd,
   AdminTh,
+  type InfoCell,
 } from "@/shared/ui/admin";
 import { isStockShort } from "../lib/claimList";
 import { useClaimActions } from "../model/useClaimActions";
@@ -47,6 +57,7 @@ export default function ClaimDetailModal({ claimId, onClose, onAlreadyProcessed 
   const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string>();
+  const [receiveError, setReceiveError] = useState<string>();
 
   if (error instanceof ApiError && error.status === 404) notFound();
 
@@ -78,6 +89,18 @@ export default function ClaimDetailModal({ claimId, onClose, onAlreadyProcessed 
     const reason = apiError.fieldErrors.find((field) => field.field === "reason");
     if (reason) return setFieldError(reason.message);
     setDialogError(apiError.message);
+  };
+
+  const handleReceive = (receivedOn: string) => {
+    setReceiveError(undefined);
+    actions.receive.mutate(receivedOn, {
+      onSuccess: () => toast("도착일을 저장했습니다."),
+      onError: (cause) => {
+        const apiError = toApiError(cause);
+        if (apiError.code === "CLAIM_ALREADY_PROCESSED") return handleFailure(cause);
+        setReceiveError(apiError.fieldErrors[0]?.message ?? apiError.message);
+      },
+    });
   };
 
   const handleApprove = () => {
@@ -115,7 +138,8 @@ export default function ClaimDetailModal({ claimId, onClose, onAlreadyProcessed 
       onClose={onClose}
       title={claim ? `${claim.orderNo} ${CLAIM_TYPE_LABEL[claim.claimType]}` : "반품·교환 신청"}
       description={
-        requested && "물건이 도착하면 상태를 확인하고 [승인]하거나 사유를 적어 [거절]해 주세요."
+        requested &&
+        "상품이 도착하면 도착일을 넣고, 상태를 확인해 [승인]하거나 사유를 적어 [거절]해 주세요."
       }
       actions={
         requested && (
@@ -134,7 +158,12 @@ export default function ClaimDetailModal({ claimId, onClose, onAlreadyProcessed 
       {isPending && <StatusView message="불러오는 중…" />}
       {claim && (
         <>
-          <ClaimBody claim={claim} short={short} />
+          <ClaimBody
+            claim={claim}
+            short={short}
+            receiveError={receiveError}
+            onReceive={handleReceive}
+          />
           {dialog === "approve" && (
             <ApproveDialog
               claim={claim}
@@ -160,12 +189,43 @@ export default function ClaimDetailModal({ claimId, onClose, onAlreadyProcessed 
   );
 }
 
-function ClaimBody({ claim, short }: { claim: OrderDto.AdminClaimDetail; short: boolean }) {
+function ClaimBody({
+  claim,
+  short,
+  receiveError,
+  onReceive,
+}: {
+  claim: OrderDto.AdminClaimDetail;
+  short: boolean;
+  receiveError?: string;
+  onReceive: (receivedOn: string) => void;
+}) {
   const isReturn = claim.claimType === "RETURN";
   const rejected = claim.status === "REJECTED";
   // 거절한 반품은 돈이 돌아가지 않아 "반품 금액"으로 쓰고 합계 줄을 두지 않는다
   const amountLabel = rejected ? "반품 금액" : "환불 금액";
   const columnCount = 7;
+  const received: InfoCell = {
+    label: "도착일",
+    value:
+      claim.status === "REQUESTED" ? (
+        <>
+          <AdminDatePicker
+            label="도착일"
+            value={claim.receivedOn ?? ""}
+            min={claim.createdAt.slice(0, 10)}
+            max={todayIso()}
+            invalid={Boolean(receiveError)}
+            onChange={onReceive}
+          />
+          {receiveError && <AdminFieldError>{receiveError}</AdminFieldError>}
+        </>
+      ) : claim.receivedOn ? (
+        formatDate(claim.receivedOn)
+      ) : (
+        DASH
+      ),
+  };
 
   return (
     <>
@@ -186,6 +246,19 @@ function ClaimBody({ claim, short }: { claim: OrderDto.AdminClaimDetail; short: 
                 value: <span className="whitespace-pre-wrap">{claim.reasonDetail || DASH}</span>,
               },
             ],
+            isReturn && !rejected
+              ? [
+                  received,
+                  {
+                    label: "환불 기한",
+                    value: claim.refundDueOn ? (
+                      <b className={requestedClass(claim)}>{formatDate(claim.refundDueOn)}</b>
+                    ) : (
+                      <span className="text-admin-muted">도착일부터 3영업일</span>
+                    ),
+                  },
+                ]
+              : [received],
             isReturn &&
               claim.hasRefundAccount && [{ label: "환불 계좌", value: "고객이 신청 때 입력함" }],
             !!claim.processedAt && [
@@ -278,7 +351,7 @@ function ClaimBody({ claim, short }: { claim: OrderDto.AdminClaimDetail; short: 
                   </Link>
                 ),
               },
-              { label: "결제 수단", value: PAYMENT_METHOD_LABEL[claim.paymentMethod] },
+              { label: "결제 수단", value: paymentMethodLabel(claim) },
             ],
             [
               { label: "고객", value: claim.ordererName },
@@ -306,6 +379,10 @@ function ClaimBody({ claim, short }: { claim: OrderDto.AdminClaimDetail; short: 
     </>
   );
 }
+
+// 아직 환불하지 않은 신청의 기한은 빨강
+const requestedClass = (claim: OrderDto.AdminClaimDetail) =>
+  claim.status === "REQUESTED" ? "text-admin-error" : undefined;
 
 // 교환 남은 수량: 파랑 굵게, 모자라면 빨강 "남은 0", 신제품은 회색 -
 function RemainQty({ item }: { item: OrderDto.AdminClaimItem }) {

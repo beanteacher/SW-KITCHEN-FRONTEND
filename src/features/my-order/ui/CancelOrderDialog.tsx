@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   checkRefundAccount,
   OrderApi,
@@ -18,7 +18,7 @@ import RefundAccountFields from "./RefundAccountFields";
 interface Props {
   order: Pick<
     OrderDto.Detail,
-    "id" | "orderNo" | "version" | "status" | "paymentMethod" | "totalAmount"
+    "id" | "orderNo" | "version" | "status" | "orderType" | "paymentMethod" | "totalAmount"
   >;
   // 예금주 처음 값
   memberName: string;
@@ -94,7 +94,7 @@ export default function CancelOrderDialog({ order, memberName, onClose }: Props)
     );
 
   const amount = formatPrice(order.totalAmount);
-  const lines =
+  const lines: ReactNode[] =
     order.status === "AWAITING_DEPOSIT"
       ? ["입금 전이라 환불할 금액은 없습니다.", "입금 계좌가 닫혀 더 입금할 수 없습니다."]
       : needsAccount
@@ -108,6 +108,9 @@ export default function CancelOrderDialog({ order, memberName, onClose }: Props)
             `결제한 ${amount}을 카드 결제 취소로 환불합니다.`,
             "취소하면 되돌릴 수 없습니다. 다시 사려면 새로 주문해 주세요.",
           ];
+
+  if (order.orderType === "ESTIMATE" && order.status !== "AWAITING_DEPOSIT")
+    lines.splice(1, 0, "견적도 함께 취소됩니다.");
 
   return (
     <Dialog

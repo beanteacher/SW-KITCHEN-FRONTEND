@@ -8,6 +8,10 @@ export function useClaimActions(id: number) {
   const queryClient = useQueryClient();
   const onSettled = () => queryClient.invalidateQueries({ queryKey: orderKeys.admin() });
   return {
+    receive: useMutation({
+      mutationFn: (receivedOn: string) => OrderApi.receiveClaim(id, receivedOn),
+      onSettled,
+    }),
     approve: useMutation({ mutationFn: () => OrderApi.approveClaim(id), onSettled }),
     reject: useMutation({
       mutationFn: (reason: string) => OrderApi.rejectClaim(id, reason),
