@@ -1,5 +1,5 @@
-import PublicBoard from "@/features/public-board/ui/PublicBoard";
+import { FaqBoard } from "@/features/public-board";
 
-export default function Page() {
-  return <PublicBoard kind="faq" />;
+export default function FaqPage() {
+  return <FaqBoard />;
 }

@@ -1,5 +1,5 @@
-import PublicBoard from "@/features/public-board/ui/PublicBoard";
+import { NoticeBoard } from "@/features/public-board";
 
-export default function Page() {
-  return <PublicBoard kind="notice" />;
+export default function NoticePage() {
+  return <NoticeBoard />;
 }
