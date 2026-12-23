@@ -1,4 +1,5 @@
 import { cn } from "@/shared/lib";
+import { StoreStatusLabel } from "@/shared/ui";
 import { AdminStamp } from "@/shared/ui/admin";
 import { STATUS_COLOR, STATUS_LABEL, STATUS_STEPS } from "../config/statusLabel";
 import type { EstimateDto } from "../model/dto/estimateDto";
@@ -60,12 +61,5 @@ export default function EstimateStatusBadge({ status, variant = "store" }: Badge
   if (variant === "admin") {
     return <AdminStamp color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</AdminStamp>;
   }
-  return (
-    <span
-      style={{ color: STATUS_COLOR[status], borderColor: STATUS_COLOR[status] }}
-      className="inline-flex h-6 items-center rounded-[4px] border px-2 text-xs font-semibold whitespace-nowrap"
-    >
-      {STATUS_LABEL[status]}
-    </span>
-  );
+  return <StoreStatusLabel color={STATUS_COLOR[status]}>{STATUS_LABEL[status]}</StoreStatusLabel>;
 }

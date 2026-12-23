@@ -10,7 +10,7 @@ export {
   formatStoreDate,
   formatStoreTime,
 } from "./format";
-export { applyServerFieldErrors, toFormFieldPath } from "./formErrors";
+export { applyServerFieldErrors, focusFirstErrorField, toFormFieldPath } from "./formErrors";
 export { getPageWindow } from "./pagination";
 export { toast, useToastStore, type ToastKind } from "./toast";
 export { useHydrated } from "./useHydrated";

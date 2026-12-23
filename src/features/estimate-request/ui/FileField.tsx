@@ -4,9 +4,9 @@ import { X } from "lucide-react";
 import { useRef, useState } from "react";
 import { formatFileSize } from "@/entities/estimate";
 import { ApiError } from "@/shared/api";
+import { StoreFormError, StoreFormHint } from "@/shared/ui";
 import type { EstimateRequestSchema } from "../model/schema/estimateRequestSchema";
 import { useUploadEstimateFile } from "../model/useEstimateRequestActions";
-import { FormError, FormHint } from "./FormParts";
 
 const MAX_FILES = 10;
 
@@ -65,10 +65,10 @@ export default function FileField({ files, onChange, error }: Props) {
       >
         {upload.isPending ? "올리는 중…" : "파일 첨부"}
       </button>
-      <FormHint>
+      <StoreFormHint>
         매장 사진이나 도면이 있으면 첨부해 주세요. JPG·PNG·WEBP·PDF, 10개까지, 파일당 20MB까지.
-      </FormHint>
-      <FormError>{uploadError ?? error}</FormError>
+      </StoreFormHint>
+      <StoreFormError>{uploadError ?? error}</StoreFormError>
       {files.length > 0 && (
         <ul className="mt-2 flex flex-col gap-1.5 p-0">
           {files.map((file) => (

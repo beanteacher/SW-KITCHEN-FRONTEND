@@ -3,24 +3,35 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { BUSINESS_TYPE_LABEL, type EstimateDto } from "@/entities/estimate";
 import { ApiError } from "@/shared/api";
 import {
   applyServerFieldErrors,
   cn,
+  focusFirstErrorField,
   formatPhone,
   openPostcode,
   toast,
   todayIso,
   useLeaveGuard,
 } from "@/shared/lib";
-import { DatePicker, Dialog, storeButtonClass, storeFormInputClass } from "@/shared/ui";
+import {
+  DatePicker,
+  storeButtonClass,
+  StoreFormError,
+  StoreFormHint,
+  storeFormInputClass,
+  StoreFormRow,
+  StoreFormSection,
+  StoreLeaveDialog,
+  StoreSegmentButtons,
+  Dialog,
+} from "@/shared/ui";
 import { EstimateRequestSchema } from "../model/schema/estimateRequestSchema";
 import { useCreateEstimate, useUpdateEstimate } from "../model/useEstimateRequestActions";
-import { BusinessTiles, DescribedCards, SegmentButtons } from "./ChoiceControls";
+import { BusinessTiles, DescribedCards } from "./ChoiceControls";
 import FileField from "./FileField";
-import { FormError, FormHint, FormRow, FormSection } from "./FormParts";
 
 const BUSINESS_OPTIONS = (Object.keys(BUSINESS_TYPE_LABEL) as EstimateDto.BusinessType[]).map(
   (value) => ({
@@ -86,19 +97,6 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
   const storeState = useWatch({ control, name: "storeState" });
   const floorLevel = useWatch({ control, name: "floorLevel" });
 
-  // 첫 번째 오류 칸으로 스크롤하고, 입력칸이면 커서를 둔다
-  const onInvalid = (fieldErrors: FieldErrors<EstimateRequestSchema.FormValues>) => {
-    const first = document.querySelector<HTMLElement>(
-      Object.keys(fieldErrors)
-        .map((name) => `[data-field="${name}"]`)
-        .join(","),
-    );
-    first?.scrollIntoView({ block: "center" });
-    first
-      ?.querySelector<HTMLElement>("input:not([readonly]):not([type=checkbox]), textarea, button")
-      ?.focus({ preventScroll: true });
-  };
-
   const onServerError = (error: unknown) => {
     if (error instanceof ApiError && error.code === "ESTIMATE_ALREADY_ASSIGNED")
       return setBlocked(true);
@@ -157,9 +155,9 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
       ) : (
         <div className="mb-7" />
       )}
-      <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
-        <FormSection title="가게 정보">
-          <FormRow label="업종" required name="businessType">
+      <form noValidate onSubmit={handleSubmit(onSubmit, focusFirstErrorField)}>
+        <StoreFormSection title="가게 정보">
+          <StoreFormRow label="업종" required name="businessType">
             <Controller
               control={control}
               name="businessType"
@@ -172,9 +170,9 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-            <FormError>{errors.businessType?.message}</FormError>
-          </FormRow>
-          <FormRow label="가게 상태" required name="storeState">
+            <StoreFormError>{errors.businessType?.message}</StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="가게 상태" required name="storeState">
             <Controller
               control={control}
               name="storeState"
@@ -187,9 +185,9 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-            <FormError>{errors.storeState?.message}</FormError>
-          </FormRow>
-          <FormRow label="가게 이름" name="storeName">
+            <StoreFormError>{errors.storeState?.message}</StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="가게 이름" name="storeName">
             <input
               {...register("storeName")}
               maxLength={30}
@@ -197,14 +195,14 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               aria-label="가게 이름"
               className={storeFormInputClass(Boolean(errors.storeName), "w-full sm:w-[260px]")}
             />
-            <FormHint>
+            <StoreFormHint>
               간판에 쓰는 상호를 입력해 주세요. 가맹점은 지점명까지 입력합니다.
               <br />
               상호가 정해지지 않았으면 비워 두셔도 됩니다.
-            </FormHint>
-            <FormError>{errors.storeName?.message}</FormError>
-          </FormRow>
-          <FormRow label="오픈 예정일" name="openDate">
+            </StoreFormHint>
+            <StoreFormError>{errors.storeName?.message}</StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="오픈 예정일" name="openDate">
             <Controller
               control={control}
               name="openDate"
@@ -217,8 +215,8 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-          </FormRow>
-          <FormRow label="주요 메뉴" name="mainMenu">
+          </StoreFormRow>
+          <StoreFormRow label="주요 메뉴" name="mainMenu">
             <input
               {...register("mainMenu")}
               maxLength={100}
@@ -226,12 +224,12 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               aria-label="주요 메뉴"
               className={storeFormInputClass(Boolean(errors.mainMenu))}
             />
-            <FormError>{errors.mainMenu?.message}</FormError>
-          </FormRow>
-        </FormSection>
+            <StoreFormError>{errors.mainMenu?.message}</StoreFormError>
+          </StoreFormRow>
+        </StoreFormSection>
 
-        <FormSection title="설치 장소">
-          <FormRow label="주소" required name="zipCode">
+        <StoreFormSection title="설치 장소">
+          <StoreFormRow label="주소" required name="zipCode">
             <div className="flex flex-wrap items-center gap-2">
               <input
                 {...register("zipCode")}
@@ -264,15 +262,17 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 className={cn(storeFormInputClass(Boolean(errors.addressDetail)), "mt-2")}
               />
             </div>
-            <FormError>{errors.zipCode?.message ?? errors.addressDetail?.message}</FormError>
-          </FormRow>
-          <FormRow label="층" required name="floorNumber">
+            <StoreFormError>
+              {errors.zipCode?.message ?? errors.addressDetail?.message}
+            </StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="층" required name="floorNumber">
             <div className="flex flex-wrap items-center gap-2">
               <Controller
                 control={control}
                 name="floorLevel"
                 render={({ field }) => (
-                  <SegmentButtons
+                  <StoreSegmentButtons
                     label="지상·지하"
                     small
                     value={field.value}
@@ -295,14 +295,14 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 <span className="text-[#555]">층</span>
               </span>
             </div>
-            <FormError>{errors.floorNumber?.message}</FormError>
-          </FormRow>
-          <FormRow label="엘리베이터" required name="hasElevator">
+            <StoreFormError>{errors.floorNumber?.message}</StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="엘리베이터" required name="hasElevator">
             <Controller
               control={control}
               name="hasElevator"
               render={({ field }) => (
-                <SegmentButtons
+                <StoreSegmentButtons
                   label="엘리베이터"
                   small
                   invalid={Boolean(errors.hasElevator)}
@@ -315,11 +315,13 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-            <FormHint>장비 반입에 사용할 수 있는 엘리베이터가 있는지 선택해 주세요.</FormHint>
-            <FormError>{errors.hasElevator?.message}</FormError>
-          </FormRow>
+            <StoreFormHint>
+              장비 반입에 사용할 수 있는 엘리베이터가 있는지 선택해 주세요.
+            </StoreFormHint>
+            <StoreFormError>{errors.hasElevator?.message}</StoreFormError>
+          </StoreFormRow>
           {storeState === "OPERATING" && (
-            <FormRow label="철거" name="needsDemolition">
+            <StoreFormRow label="철거" name="needsDemolition">
               <label className="inline-flex cursor-pointer items-center gap-2 pt-[9px] text-sm text-[#333]">
                 <input
                   type="checkbox"
@@ -328,13 +330,13 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
                 기존 설비 철거 필요
               </label>
-            </FormRow>
+            </StoreFormRow>
           )}
-        </FormSection>
+        </StoreFormSection>
 
-        <FormSection title="주방">
+        <StoreFormSection title="주방">
           {(["storeArea", "kitchenArea"] as const).map((name) => (
-            <FormRow
+            <StoreFormRow
               key={name}
               label={name === "storeArea" ? "매장 평수" : "주방 평수"}
               required
@@ -350,17 +352,17 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 <span className="text-[#555]">평</span>
               </span>
               {name === "storeArea" && (
-                <FormHint>대략적인 면적을 입력해 주세요. (1평 ≈ 3.3㎡)</FormHint>
+                <StoreFormHint>대략적인 면적을 입력해 주세요. (1평 ≈ 3.3㎡)</StoreFormHint>
               )}
-              <FormError>{errors[name]?.message}</FormError>
-            </FormRow>
+              <StoreFormError>{errors[name]?.message}</StoreFormError>
+            </StoreFormRow>
           ))}
-          <FormRow label="가스" required name="gasType">
+          <StoreFormRow label="가스" required name="gasType">
             <Controller
               control={control}
               name="gasType"
               render={({ field }) => (
-                <SegmentButtons
+                <StoreSegmentButtons
                   label="가스"
                   invalid={Boolean(errors.gasType)}
                   value={field.value}
@@ -369,14 +371,14 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-            <FormError>{errors.gasType?.message}</FormError>
-          </FormRow>
-          <FormRow label="전기" name="powerType">
+            <StoreFormError>{errors.gasType?.message}</StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="전기" name="powerType">
             <Controller
               control={control}
               name="powerType"
               render={({ field }) => (
-                <SegmentButtons
+                <StoreSegmentButtons
                   label="전기"
                   value={field.value}
                   onChange={field.onChange}
@@ -384,11 +386,11 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-          </FormRow>
-        </FormSection>
+          </StoreFormRow>
+        </StoreFormSection>
 
-        <FormSection title="요구사항">
-          <FormRow label="요구사항" required name="requirement">
+        <StoreFormSection title="요구사항">
+          <StoreFormRow label="요구사항" required name="requirement">
             <textarea
               {...register("requirement")}
               maxLength={2000}
@@ -399,9 +401,9 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 "h-[120px] resize-y py-2.5 leading-[1.6]",
               )}
             />
-            <FormError>{errors.requirement?.message}</FormError>
-          </FormRow>
-          <FormRow label="사진·도면" name="files">
+            <StoreFormError>{errors.requirement?.message}</StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="사진·도면" name="files">
             <Controller
               control={control}
               name="files"
@@ -415,8 +417,8 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 />
               )}
             />
-          </FormRow>
-          <FormRow label="연락 가능한 시간" name="contactTime">
+          </StoreFormRow>
+          <StoreFormRow label="연락 가능한 시간" name="contactTime">
             <input
               {...register("contactTime")}
               maxLength={50}
@@ -424,16 +426,16 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
               aria-label="연락 가능한 시간"
               className={storeFormInputClass(Boolean(errors.contactTime))}
             />
-            <FormError>{errors.contactTime?.message}</FormError>
-          </FormRow>
-          <FormRow label="연락처">
+            <StoreFormError>{errors.contactTime?.message}</StoreFormError>
+          </StoreFormRow>
+          <StoreFormRow label="연락처">
             <p className="pt-[9px] text-[#333]">
               {customerName}
               {customerPhone && ` · ${formatPhone(customerPhone)}`}
               <small className="ml-1.5 text-[#8a8a8a]">회원 정보의 연락처로 연락드립니다</small>
             </p>
-          </FormRow>
-        </FormSection>
+          </StoreFormRow>
+        </StoreFormSection>
 
         {!editing && (
           <section data-field="customAgreement" className="mt-7 rounded-[4px] bg-[#fafafa] p-4">
@@ -448,7 +450,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
                 취소·반품할 수 없는 것에 동의합니다.
               </span>
             </label>
-            <FormError>{errors.customAgreement?.message}</FormError>
+            <StoreFormError>{errors.customAgreement?.message}</StoreFormError>
           </section>
         )}
 
@@ -484,32 +486,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
         </div>
       </form>
 
-      <Dialog
-        variant="store"
-        open={leaveGuard.pendingHref !== null}
-        onClose={leaveGuard.stay}
-        title="작성을 그만둘까요?"
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={leaveGuard.stay}
-              className={cn(storeButtonClass({ variant: "line", size: "sm" }), "px-6")}
-            >
-              계속 작성
-            </button>
-            <button
-              type="button"
-              onClick={leaveGuard.leave}
-              className={cn(storeButtonClass({ variant: "danger", size: "sm" }), "px-6")}
-            >
-              나가기
-            </button>
-          </>
-        }
-      >
-        입력한 내용은 저장되지 않습니다.
-      </Dialog>
+      <StoreLeaveDialog guard={leaveGuard} />
       {editing && (
         <Dialog
           variant="store"
