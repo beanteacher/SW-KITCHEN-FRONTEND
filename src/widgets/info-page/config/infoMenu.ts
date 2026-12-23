@@ -1,6 +1,15 @@
 // 회사·이용안내 왼쪽 메뉴. 비회원에게도 같다
 export const GUIDE_MENU = [
-  { label: "회사소개", href: "/about", sections: [{ id: "business", label: "사업자 정보" }] },
+  {
+    label: "회사소개",
+    href: "/about",
+    sections: [
+      { id: "work", label: "하는 일" },
+      { id: "history", label: "연혁" },
+      { id: "store", label: "매장 안내" },
+      { id: "business", label: "사업자 정보" },
+    ],
+  },
   {
     label: "이용안내",
     href: "/guide",
