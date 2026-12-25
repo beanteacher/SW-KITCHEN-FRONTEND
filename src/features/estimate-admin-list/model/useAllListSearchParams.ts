@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePendingFilters } from "@/shared/lib";
 import {
   type AllListFilters,
   ALL_STATUSES,
@@ -12,13 +13,16 @@ import {
 export function useAllListSearchParams() {
   const router = useRouter();
   const pathname = usePathname();
-  const filters = parseAllListFilters(useSearchParams());
+  const searchParams = useSearchParams();
+  const filters = parseAllListFilters(searchParams);
+  const mergeFilters = usePendingFilters(filters, searchParams.toString());
 
   const hrefWith = (next: Partial<AllListFilters>) => {
     const query = toAllListQuery({ ...filters, ...next });
     return query ? `${pathname}?${query}` : pathname;
   };
-  const push = (next: Partial<AllListFilters>) => router.push(hrefWith(next), { scroll: false });
+  const push = (next: Partial<AllListFilters>) =>
+    router.push(hrefWith(mergeFilters(next)), { scroll: false });
 
   return {
     filters,

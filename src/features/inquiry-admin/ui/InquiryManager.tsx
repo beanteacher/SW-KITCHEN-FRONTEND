@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   INQUIRY_KIND_LABEL,
@@ -12,7 +11,7 @@ import {
 import { formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import { AdminButton, AdminSelect } from "@/shared/ui/admin";
-import { parseInquiryFilter, toInquiryQuery } from "../lib/inquiryFilter";
+import { useInquirySearchParams } from "../model/useInquirySearchParams";
 import InquiryPanel from "./InquiryPanel";
 import InquiryTable from "./InquiryTable";
 
@@ -31,18 +30,9 @@ const STATUS_OPTIONS: { value: InquiryDto.Status | ""; label: string }[] = [
 
 // 두 게시판을 합친 문의 목록. 종류와 상태를 함께 거르고 주소에 남긴다
 export default function InquiryManager() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const filter = parseInquiryFilter(useSearchParams());
+  const { filter, apply, getHref } = useInquirySearchParams();
   const { data, isError, refetch } = useAdminInquiries(filter);
   const [openId, setOpenId] = useState<number | null>(null);
-
-  const hrefOf = (next: InquiryDto.AdminSearchParams) => {
-    const query = toInquiryQuery(next);
-    return query ? `${pathname}?${query}` : pathname;
-  };
-  const apply = (next: Partial<InquiryDto.AdminSearchParams>) =>
-    router.replace(hrefOf({ ...filter, page: 1, ...next }), { scroll: false });
 
   return (
     <>
@@ -95,7 +85,7 @@ export default function InquiryManager() {
             page={filter.page}
             totalPages={data.totalPages}
             size="sm"
-            getHref={(page) => hrefOf({ ...filter, page })}
+            getHref={getHref}
           />
         </div>
       )}
