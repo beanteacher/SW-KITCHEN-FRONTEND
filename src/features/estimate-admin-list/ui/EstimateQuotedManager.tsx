@@ -129,8 +129,12 @@ export default function EstimateQuotedManager() {
       />
 
       <div className="mb-2 flex items-end justify-between gap-2">
-        <p>
-          검색 결과 <b className="text-admin-error">{formatNumber(data?.totalElements ?? 0)}</b>건
+        <p className="min-h-[1lh]">
+          {data && !isError && (
+            <>
+              검색 결과 <b className="text-admin-error">{formatNumber(data.totalElements)}</b>건
+            </>
+          )}
         </p>
         <AdminSelect
           aria-label="정렬"

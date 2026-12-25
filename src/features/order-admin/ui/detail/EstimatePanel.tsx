@@ -8,7 +8,7 @@ import {
   useAdminEstimate,
 } from "@/entities/estimate";
 import { formatDateTime } from "@/shared/lib";
-import { StatusView } from "@/shared/ui";
+import { ErrorView, StatusView } from "@/shared/ui";
 import { AdminInfoTable, AdminSection, AdminSidePanel } from "@/shared/ui/admin";
 import ItemsTable from "./ItemsTable";
 
@@ -22,11 +22,18 @@ const DASH = <span className="text-admin-muted">-</span>;
 
 // [견적서 조회]: 화면을 옮기지 않고 고객이 결제한 견적서를 읽기만 한다
 export default function EstimatePanel({ estimateId, title, onClose }: Props) {
-  const { data, isPending, isError } = useAdminEstimate(estimateId);
+  const { data, isPending, isError, refetch } = useAdminEstimate(estimateId);
   const estimate = data?.estimate;
 
   const renderBody = () => {
-    if (isError) return <StatusView message="견적서를 불러오지 못했습니다." />;
+    if (isError)
+      return (
+        <ErrorView
+          variant="admin"
+          onRetry={() => refetch()}
+          message="견적서를 불러오지 못했습니다."
+        />
+      );
     if (isPending || !data) return <StatusView message="불러오는 중…" />;
     if (!estimate) return <StatusView message="견적서가 없습니다." />;
     return (

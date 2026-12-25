@@ -3,13 +3,21 @@
 import type { FormEvent, ReactNode } from "react";
 import type { CategoryDto } from "@/entities/category";
 import { type ProductDto, SALES_TYPE_LABEL } from "@/entities/product";
-import { AdminButton, AdminInput, AdminRadio, AdminSelect, AdminTable } from "@/shared/ui/admin";
+import {
+  AdminRetryError,
+  AdminButton,
+  AdminInput,
+  AdminRadio,
+  AdminSelect,
+  AdminTable,
+} from "@/shared/ui/admin";
 import type { ProductListFilters } from "../lib/productListFilters";
 
 const SALES_TYPES = Object.keys(SALES_TYPE_LABEL) as ProductDto.SalesType[];
 
 interface Props {
   filters: ProductListFilters;
+  onRetryCategories?: () => void;
   tree: CategoryDto.Tree[];
   bigId: number | null;
   midId: number | null;
@@ -36,6 +44,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export default function ProductSearchBox({
   filters,
   tree,
+  onRetryCategories,
   bigId,
   midId,
   mids,
@@ -91,6 +100,12 @@ export default function ProductSearchBox({
                   onChange={onSelectMid}
                 />
               </div>
+              {onRetryCategories && (
+                <AdminRetryError
+                  message="분류를 불러오지 못했습니다."
+                  onRetry={onRetryCategories}
+                />
+              )}
             </Row>
             <Row label="판매 구분">
               <AdminRadio

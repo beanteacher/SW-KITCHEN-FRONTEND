@@ -22,7 +22,7 @@ import {
   toast,
   todayIso,
 } from "@/shared/lib";
-import { StatusView } from "@/shared/ui";
+import { ErrorView, StatusView } from "@/shared/ui";
 import {
   AdminButton,
   AdminDatePicker,
@@ -154,7 +154,13 @@ export default function ClaimDetailModal({ claimId, onClose, onAlreadyProcessed 
         )
       }
     >
-      {error && !claim && <StatusView message="신청을 불러오지 못했습니다." />}
+      {error && !claim && (
+        <ErrorView
+          variant="admin"
+          onRetry={() => refetch()}
+          message="신청을 불러오지 못했습니다."
+        />
+      )}
       {isPending && <StatusView message="불러오는 중…" />}
       {claim && (
         <>

@@ -13,6 +13,7 @@ import { useStaffList } from "@/entities/member";
 import { formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
+  AdminRetryError,
   AdminButton,
   adminButtonClass,
   AdminCheckbox,
@@ -50,7 +51,7 @@ function ExtraRows({
   value: ExtraFilters;
   onChange: (next: ExtraFilters) => void;
 }) {
-  const { data: staffList = [] } = useStaffList();
+  const { data: staffList = [], isError: staffError, refetch: retryStaff } = useStaffList();
   const toggle = (status: EstimateDto.Status) => {
     const has = value.statuses.includes(status);
     // 하나는 남긴다 (모두 끄면 볼 것이 없다)
@@ -95,6 +96,9 @@ function ExtraRows({
             value={value.staffId ?? 0}
             onChange={(id) => onChange({ ...value, staffId: id || null })}
           />
+          {staffError && (
+            <AdminRetryError message="담당자를 불러오지 못했습니다." onRetry={retryStaff} />
+          )}
         </td>
       </tr>
       <tr>
@@ -227,8 +231,12 @@ export default function EstimateAllManager() {
       />
 
       <div className="mb-2 flex items-end justify-between gap-2">
-        <p>
-          검색 결과 <b className="text-admin-error">{formatNumber(data?.totalElements ?? 0)}</b>건
+        <p className="min-h-[1lh]">
+          {data && !isError && (
+            <>
+              검색 결과 <b className="text-admin-error">{formatNumber(data.totalElements)}</b>건
+            </>
+          )}
         </p>
         <AdminSelect
           aria-label="정렬"

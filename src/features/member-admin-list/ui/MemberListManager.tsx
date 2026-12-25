@@ -108,8 +108,12 @@ export default function MemberListManager() {
         </div>
       </form>
 
-      <p className="mb-2">
-        검색 <b className="text-admin-error">{formatNumber(data?.totalElements ?? 0)}</b>명
+      <p className="mb-2 min-h-[1lh]">
+        {data && !isError && (
+          <>
+            검색 <b className="text-admin-error">{formatNumber(data.totalElements)}</b>명
+          </>
+        )}
       </p>
       <AdminTable>
         <table className="w-full table-fixed border-collapse text-[13px]">

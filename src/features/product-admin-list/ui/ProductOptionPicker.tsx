@@ -36,7 +36,7 @@ export default function ProductOptionPicker({ addedOptionIds, onAdd }: Props) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   // 조건·페이지가 바뀌면 고른 것이 풀린다
   const [picked, setPicked] = useState<Map<number, PickedOption>>(new Map());
-  const { data: tree = [] } = useCategoryTree();
+  const { data: tree = [], isError: categoryError, refetch: retryCategories } = useCategoryTree();
   const { bigId, midId, mids } = categorySelection(tree, filters.categoryId);
   const { data, isPending, isError, refetch } = useAdminProducts({
     keyword: filters.keyword || undefined,
@@ -182,6 +182,7 @@ export default function ProductOptionPicker({ addedOptionIds, onAdd }: Props) {
       <ProductSearchBox
         filters={filters}
         tree={tree}
+        onRetryCategories={categoryError ? retryCategories : undefined}
         bigId={bigId}
         midId={midId}
         mids={mids}

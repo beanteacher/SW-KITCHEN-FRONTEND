@@ -33,3 +33,15 @@ it("빈 마지막 페이지를 교체한다", () => {
   expect(JSON.stringify(view())).toContain(empty);
   expect(replace).toHaveBeenCalledTimes(1);
 });
+
+it("조회 전과 실패 때는 건수를 숨기고 실제 빈 목록은 0건을 표시한다", () => {
+  const view = () => JSON.stringify(RefundPendingList({ page: 1, pageHref: String }));
+  const data = { content: [], totalElements: 0, totalPages: 0 };
+  for (const result of [{ isPending: true }, { isError: true }, { data, isError: true }]) {
+    query.mockReturnValue(result);
+    expect(view()).not.toContain("환불 대기 ");
+  }
+  query.mockReturnValue({ data });
+  expect(view()).toContain("환불 대기 ");
+  expect(view()).toContain('"children":"0"');
+});

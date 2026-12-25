@@ -5,6 +5,7 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useCategoryTree } from "@/entities/category";
 import { MATERIAL_LABEL, MATERIALS, SALES_TYPE_LABEL, type ProductDto } from "@/entities/product";
 import {
+  AdminRetryError,
   AdminCheckbox,
   AdminFormField,
   AdminHint,
@@ -37,7 +38,7 @@ export default function BasicInfoSection({ originalSalesType, hasReserved }: Pro
   const name = useWatch({ control, name: "name" });
   const categoryId = useWatch({ control, name: "categoryId" });
   const salesType = useWatch({ control, name: "salesType" });
-  const { data: tree = [] } = useCategoryTree();
+  const { data: tree = [], isError: categoryError, refetch: retryCategories } = useCategoryTree();
 
   // 제품은 중분류에만 넣는다. 대분류만 고른 상태는 폼 값이 아니라 화면에만 둔다
   const parentOfCategory = tree.find((big) => big.children?.some((mid) => mid.id === categoryId));
@@ -84,39 +85,44 @@ export default function BasicInfoSection({ originalSalesType, hasReserved }: Pro
           hint={isEdit && <AdminHint>분류를 바꿔도 이미 만든 상품 코드는 그대로입니다.</AdminHint>}
         >
           {(field) => (
-            <div className="flex gap-1.5">
-              <AdminSelect
-                id={field.id}
-                aria-label="대분류"
-                aria-invalid={field["aria-invalid"] && !big}
-                aria-describedby={field["aria-describedby"]}
-                className="w-[200px]"
-                placeholder="대분류 선택"
-                value={bigId}
-                options={tree.map((item) => ({ value: item.id, label: item.name ?? "" }))}
-                onChange={(id) => {
-                  if (id === bigId) return;
-                  setPickedBigId(id);
-                  // 대분류를 바꾸면 중분류는 다시 고른다
-                  setValue("categoryId", null, { shouldDirty: true });
-                }}
-              />
-              <AdminSelect
-                aria-label="중분류"
-                aria-invalid={field["aria-invalid"] && Boolean(big)}
-                className="w-[200px]"
-                placeholder="중분류 선택"
-                disabled={!big}
-                value={categoryId}
-                options={(big?.children ?? []).map((item) => ({
-                  value: item.id,
-                  label: item.name ?? "",
-                }))}
-                onChange={(id) =>
-                  setValue("categoryId", id, { shouldDirty: true, shouldValidate: true })
-                }
-              />
-            </div>
+            <>
+              <div className="flex gap-1.5">
+                <AdminSelect
+                  id={field.id}
+                  aria-label="대분류"
+                  aria-invalid={field["aria-invalid"] && !big}
+                  aria-describedby={field["aria-describedby"]}
+                  className="w-[200px]"
+                  placeholder="대분류 선택"
+                  value={bigId}
+                  options={tree.map((item) => ({ value: item.id, label: item.name ?? "" }))}
+                  onChange={(id) => {
+                    if (id === bigId) return;
+                    setPickedBigId(id);
+                    // 대분류를 바꾸면 중분류는 다시 고른다
+                    setValue("categoryId", null, { shouldDirty: true });
+                  }}
+                />
+                <AdminSelect
+                  aria-label="중분류"
+                  aria-invalid={field["aria-invalid"] && Boolean(big)}
+                  className="w-[200px]"
+                  placeholder="중분류 선택"
+                  disabled={!big}
+                  value={categoryId}
+                  options={(big?.children ?? []).map((item) => ({
+                    value: item.id,
+                    label: item.name ?? "",
+                  }))}
+                  onChange={(id) =>
+                    setValue("categoryId", id, { shouldDirty: true, shouldValidate: true })
+                  }
+                />
+              </div>
+              {categoryError && (
+                <AdminRetryError message="분류를 불러오지 못했습니다." onRetry={retryCategories} />
+              )}
+            </>
           )}
         </AdminFormField>
 

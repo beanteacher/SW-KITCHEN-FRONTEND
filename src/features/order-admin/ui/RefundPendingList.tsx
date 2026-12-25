@@ -141,8 +141,12 @@ export default function RefundPendingList({ page, pageHref }: Props) {
       </p>
       {error && <AdminErrorNotice className="mb-3">{error}</AdminErrorNotice>}
       <div className="mb-2 flex items-end justify-between">
-        <p>
-          환불 대기 <b className="text-admin-error">{formatNumber(data?.totalElements ?? 0)}</b>건
+        <p className="min-h-[1lh]">
+          {data && !isError && (
+            <>
+              환불 대기 <b className="text-admin-error">{formatNumber(data.totalElements)}</b>건
+            </>
+          )}
         </p>
         <AdminButton
           className="h-8"

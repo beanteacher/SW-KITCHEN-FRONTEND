@@ -13,7 +13,7 @@ import { useStaffList } from "@/entities/member";
 import { toApiError } from "@/shared/api";
 import { toast } from "@/shared/lib";
 import { Dialog } from "@/shared/ui";
-import { AdminButton, AdminErrorNotice, AdminSelect } from "@/shared/ui/admin";
+import { AdminRetryError, AdminButton, AdminErrorNotice, AdminSelect } from "@/shared/ui/admin";
 import { withEuro } from "../lib/withEuro";
 
 interface Props {
@@ -29,7 +29,7 @@ export default function ChangeStaffDialog({ row, onClose }: Props) {
 
 function ChangeStaffDialogContent({ row, onClose }: Props) {
   const queryClient = useQueryClient();
-  const { data: staffList = [] } = useStaffList();
+  const { data: staffList = [], isError: staffError, refetch: retryStaff } = useStaffList();
   // 목록 줄에는 담당자 번호가 없어 상세에서 받는다 (같은 이름의 직원이 있어도 지금 담당을 정확히 가린다)
   const { data: detail } = useAdminEstimate(row?.id ?? null);
   const [staffId, setStaffId] = useState<number | null>(null);
@@ -94,6 +94,9 @@ function ChangeStaffDialogContent({ row, onClose }: Props) {
         placeholder="담당자를 골라 주세요"
         onChange={setStaffId}
       />
+      {staffError && (
+        <AdminRetryError message="담당자를 불러오지 못했습니다." onRetry={retryStaff} />
+      )}
       <p className="mt-1 text-xs text-admin-muted">정지한 직원은 고를 수 없습니다.</p>
       {error && <AdminErrorNotice className="mt-3">{error}</AdminErrorNotice>}
     </Dialog>
