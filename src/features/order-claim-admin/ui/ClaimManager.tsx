@@ -10,7 +10,7 @@ import {
   useAdminClaims,
   useClaimRequestedCount,
 } from "@/entities/order";
-import { formatDate, formatDateTime, formatNumber } from "@/shared/lib";
+import { formatDate, formatDateTime, formatNumber, useLastPageRedirect } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
@@ -35,7 +35,7 @@ import ClaimDetailModal from "./ClaimDetailModal";
 export default function ClaimManager() {
   const pathname = usePathname();
   const { tab, page } = parseClaimListParams(useSearchParams());
-  const { data, isPending, isError, refetch } = useAdminClaims(tab, page);
+  const { data, isPlaceholderData, isPending, isError, refetch } = useAdminClaims(tab, page);
   const { data: requestedCount } = useClaimRequestedCount();
   const [openId, setOpenId] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -46,6 +46,10 @@ export default function ClaimManager() {
     const query = toClaimListQuery(next);
     return query ? `${pathname}?${query}` : pathname;
   };
+
+  const waitingForPage = useLastPageRedirect(page, data, isPlaceholderData, (page) =>
+    hrefOf({ tab, page }),
+  );
 
   const renderRows = (): ReactNode => {
     if (isError) {
@@ -58,8 +62,9 @@ export default function ClaimManager() {
         </AdminEmptyRow>
       );
     }
-    if (isPending) return <AdminEmptyRow colSpan={columnCount}>불러오는 중…</AdminEmptyRow>;
-    if (data.content.length === 0) {
+    if (isPending || waitingForPage)
+      return <AdminEmptyRow colSpan={columnCount}>불러오는 중…</AdminEmptyRow>;
+    if (data.totalElements === 0) {
       return (
         <AdminEmptyRow colSpan={columnCount}>
           {requested ? "처리할 신청이 없습니다." : "신청이 없습니다."}

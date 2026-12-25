@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { usePendingRefunds } from "@/entities/order";
 import { toApiError } from "@/shared/api";
-import { formatDate, formatDateTime, formatNumber, toast } from "@/shared/lib";
+import { formatDate, formatDateTime, formatNumber, toast, useLastPageRedirect } from "@/shared/lib";
 import { Dialog, Pagination } from "@/shared/ui";
 import {
   AdminButton,
@@ -33,11 +33,13 @@ const copy = (text: string, done: string) =>
 
 // [환불 대기] 탭: 계좌 입금으로 낸 돈을 직원이 은행에서 이체할 목록. 이체한 줄을 골라 환불 완료한다
 export default function RefundPendingList({ page, pageHref }: Props) {
-  const { data, isPending, isError, refetch } = usePendingRefunds(page);
+  const { data, isPlaceholderData, isPending, isError, refetch } = usePendingRefunds(page);
   const complete = useCompleteRefunds();
   const [picked, setPicked] = useState<number[]>([]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const waitingForPage = useLastPageRedirect(page, data, isPlaceholderData, pageHref);
+
   const rows = data?.content ?? [];
   // 이 페이지에 없는 줄(다른 사람이 끝냈거나 페이지를 넘김)은 고른 것에서 뺀다
   const pickedHere = picked.filter((id) => rows.some((row) => row.id === id));
@@ -74,8 +76,9 @@ export default function RefundPendingList({ page, pageHref }: Props) {
         </AdminEmptyRow>
       );
     }
-    if (isPending) return <AdminEmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</AdminEmptyRow>;
-    if (rows.length === 0) {
+    if (isPending || waitingForPage)
+      return <AdminEmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</AdminEmptyRow>;
+    if (data.totalElements === 0) {
       return <AdminEmptyRow colSpan={COLUMN_COUNT}>환불 대기가 없습니다.</AdminEmptyRow>;
     }
 

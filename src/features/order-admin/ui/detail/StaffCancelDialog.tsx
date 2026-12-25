@@ -169,7 +169,6 @@ export default function StaffCancelDialog({ order, actions, onClose, onModified 
             <AdminInput
               aria-label="계좌 번호"
               inputMode="numeric"
-              maxLength={20}
               placeholder="계좌 번호 (숫자만)"
               value={account.accountNo}
               aria-invalid={Boolean(accountErrors.accountNo)}

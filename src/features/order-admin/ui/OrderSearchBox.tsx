@@ -21,12 +21,13 @@ const TD = "border-b border-admin-head-line px-3 py-2";
 
 // 검색 조건 표: 검색어 · 주문 기간. [검색]을 눌러야 목록이 바뀐다. 주소가 바뀌면 부모가 key 로 다시 그려 칸을 주소 값으로 채운다
 export default function OrderSearchBox({ keyword, from, to, onSearch, onReset }: Props) {
+  const [term, setTerm] = useState(keyword);
   const [range, setRange] = useState({ from, to });
   const today = todayIso();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSearch({ keyword: String(new FormData(event.currentTarget).get("keyword") ?? ""), ...range });
+    onSearch({ keyword: term, ...range });
   };
 
   return (
@@ -41,7 +42,8 @@ export default function OrderSearchBox({ keyword, from, to, onSearch, onReset }:
               <td className={TD}>
                 <AdminInput
                   name="keyword"
-                  defaultValue={keyword}
+                  value={term}
+                  onChange={(event) => setTerm(event.target.value)}
                   maxLength={20}
                   placeholder="주문 번호, 고객 이름, 받는 사람"
                   aria-label="검색어"
@@ -79,7 +81,15 @@ export default function OrderSearchBox({ keyword, from, to, onSearch, onReset }:
         <AdminButton type="submit" className="h-9 min-w-[90px]">
           검색
         </AdminButton>
-        <AdminButton variant="outline" className="h-9 min-w-[90px]" onClick={onReset}>
+        <AdminButton
+          variant="outline"
+          className="h-9 min-w-[90px]"
+          onClick={() => {
+            setTerm("");
+            setRange({ from: "", to: "" });
+            onReset();
+          }}
+        >
           초기화
         </AdminButton>
       </div>

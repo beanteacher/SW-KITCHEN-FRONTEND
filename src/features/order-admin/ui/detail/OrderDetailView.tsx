@@ -377,12 +377,12 @@ function MainButton({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-// 환불 줄: 금액(빨강) + 계좌 이체 전이면 주황 "환불 대기"와 이체할 계좌, 끝났으면 회색 "환불 완료"
-function RefundValue({ refund }: { refund: OrderDto.AdminRefund }) {
+// 환불 줄: 금액(빨강) + 계좌 이체 전이면 주황 "환불 대기"와 이체할 계좌, 자동 환불이 끝나기 전이면 회색 "환불 처리 중", 끝났으면 회색 "환불 완료"
+export function RefundValue({ refund }: { refund: OrderDto.AdminRefund }) {
   return (
     <span className="flex items-center gap-2">
       <b className="text-admin-error">{formatNumber(refund.amount)}원</b>
-      {refund.status === "PENDING" ? (
+      {refund.status === "PENDING" && refund.method === "TRANSFER" ? (
         <>
           <AdminStamp color={PENDING_COLOR}>환불 대기</AdminStamp>
           {refund.bankName && (
@@ -392,7 +392,9 @@ function RefundValue({ refund }: { refund: OrderDto.AdminRefund }) {
           )}
         </>
       ) : (
-        <span className="text-admin-muted">환불 완료</span>
+        <span className="text-admin-muted">
+          {refund.status === "PENDING" ? "환불 처리 중" : "환불 완료"}
+        </span>
       )}
     </span>
   );
