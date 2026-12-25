@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { type MemberDto, PasswordRules } from "@/entities/member";
 import { ApiError } from "@/shared/api";
-import { applyServerFieldErrors, formatPhone } from "@/shared/lib";
+import { formatPhone } from "@/shared/lib";
 import {
   StoreField,
   StoreFieldMessage,
@@ -80,7 +80,14 @@ export default function AccountForm({ verified, onSubmit, onReadyChange }: Props
       setError("userId", { message: "이미 쓰고 있는 아이디입니다." }, { shouldFocus: true });
       return;
     }
-    applyServerFieldErrors(error, setError);
+    const fields = error instanceof ApiError ? error.fieldErrors : [];
+    let visible = false;
+    for (const { field, message } of fields) {
+      if (field !== "userId" && field !== "password") continue;
+      setError(field, { type: "server", message }, { shouldFocus: !visible });
+      visible = true;
+    }
+    if (!visible) setError("root", { message: "가입하지 못했습니다. 잠시 뒤 다시 시도해 주세요." });
   };
 
   return (
@@ -150,6 +157,7 @@ export default function AccountForm({ verified, onSubmit, onReadyChange }: Props
           <StoreFieldMessage>{errors.passwordConfirm.message}</StoreFieldMessage>
         )}
       </StoreField>
+      {errors.root && <StoreFieldMessage>{errors.root.message}</StoreFieldMessage>}
     </form>
   );
 }

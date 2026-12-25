@@ -23,6 +23,7 @@ import FindTabs from "./FindTabs";
 
 type Step = "userId" | "verify" | "reset" | "done";
 
+const CHECK_FAILED = "확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
 const VERIFY_FAILED = "본인확인을 마치지 못했습니다. 다시 시도해 주세요.";
 const MISMATCH = "입력한 아이디는 본인확인한 분의 계정이 아닙니다. 아이디를 다시 확인해 주세요.";
 const EXPIRED = "본인확인한 지 10분이 지났습니다. 다시 본인확인해 주세요.";
@@ -75,7 +76,12 @@ export default function ResetPasswordFlow() {
         setStep("verify");
       },
       // 형식이 틀린 아이디는 서버가 400 을 준다. 그런 아이디로는 가입할 수 없다
-      onError: () => setUserIdError("가입되지 않은 아이디입니다."),
+      onError: (error) =>
+        setUserIdError(
+          error instanceof ApiError && error.status === 400 && error.code === "VALIDATION_ERROR"
+            ? "가입되지 않은 아이디입니다."
+            : CHECK_FAILED,
+        ),
     });
   };
 
@@ -95,7 +101,11 @@ export default function ResetPasswordFlow() {
             if (step !== "reset") reset();
             setStep("reset");
           },
-          onError: () => setTopError(MISMATCH),
+          onError: (error) => {
+            const code = error instanceof ApiError ? error.code : null;
+            if (code === "IDENTITY_VERIFICATION_REQUIRED") setTopError(EXPIRED);
+            else setTopError(code === "ACCOUNT_NOT_FOUND" ? MISMATCH : CHECK_FAILED);
+          },
         }),
       onError: (error) =>
         setTopError(

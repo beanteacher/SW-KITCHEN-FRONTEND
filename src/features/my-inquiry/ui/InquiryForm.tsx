@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { toApiError } from "@/shared/api";
 import type { InquiryDto } from "@/entities/inquiry";
 import {
   applyServerFieldErrors,
@@ -68,6 +69,10 @@ export default function InquiryForm({ board }: Props) {
       router.push(`${path}/${created.id}`);
     } catch (error) {
       setConfirming(false);
+      if (toApiError(error).status === 401) {
+        setError("root", { message: "로그인이 풀렸습니다. 다시 로그인해 주세요." });
+        return;
+      }
       if (applyServerFieldErrors(error, setError) > 0) return;
       setError("root", {
         message: "문의를 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.",
