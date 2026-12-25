@@ -25,7 +25,9 @@ interface Props {
 
 // 문의 상세와 답변. 답변은 고치거나 지울 수 없어 등록 전에 한 번 묻는다
 export default function InquiryPanel({ id, onClose }: Props) {
-  const { data, error, isPending, refetch } = useAdminInquiry(id);
+  const { data: cached, error, isPending, refetch } = useAdminInquiry(id);
+  const missing = error && toApiError(error).status === 404;
+  const data = missing ? undefined : cached;
   const answer = useAnswerInquiry(id);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState("");
@@ -79,13 +81,11 @@ export default function InquiryPanel({ id, onClose }: Props) {
         {error && !data && (
           <ErrorView
             variant="admin"
-            message={
-              toApiError(error).status === 404 ? error.message : "문의를 불러오지 못했습니다."
-            }
+            message={missing ? error.message : "문의를 불러오지 못했습니다."}
             onRetry={() => refetch()}
           />
         )}
-        {notice && <AdminErrorNotice>{notice}</AdminErrorNotice>}
+        {!missing && notice && <AdminErrorNotice>{notice}</AdminErrorNotice>}
         {data && <PanelSection title="문의 내용">{data.body}</PanelSection>}
         {data?.status === "ANSWERED" && (
           <PanelSection
@@ -128,7 +128,7 @@ export default function InquiryPanel({ id, onClose }: Props) {
       </AdminSidePanel>
 
       <AdminConfirmDialog
-        open={asking === "answer"}
+        open={!missing && asking === "answer"}
         title="답변을 등록할까요?"
         cancelLabel="취소"
         confirmLabel="답변 등록"
@@ -139,7 +139,7 @@ export default function InquiryPanel({ id, onClose }: Props) {
         고객이 바로 답변을 볼 수 있습니다. 등록한 답변은 수정하거나 삭제할 수 없습니다.
       </AdminConfirmDialog>
       <AdminConfirmDialog
-        open={asking === "leave"}
+        open={!missing && asking === "leave"}
         title="작성을 그만둘까요?"
         cancelLabel="계속 작성"
         confirmLabel="나가기"

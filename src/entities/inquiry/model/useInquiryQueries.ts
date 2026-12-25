@@ -41,6 +41,7 @@ export const useAdminInquiry = (id: number) =>
   useQuery({
     queryKey: inquiryKeys.adminDetail(id),
     queryFn: () => InquiryApi.adminDetail(id),
+    gcTime: 0,
     staleTime: 0,
   });
 
@@ -62,4 +63,6 @@ export const useDisputeRecord = (id: number) =>
   useQuery({
     queryKey: inquiryKeys.disputeDetail(id),
     queryFn: () => InquiryApi.disputeDetail(id),
+    gcTime: 0,
+    staleTime: 0,
   });
