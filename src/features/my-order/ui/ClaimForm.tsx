@@ -130,7 +130,6 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
       else if (found.kind === "blocked") setBlocked(found.message);
       else if (found.kind === "fields") setErrors(found.errors);
       else setFailure(found.message);
-    } finally {
       setSending(false);
     }
   };

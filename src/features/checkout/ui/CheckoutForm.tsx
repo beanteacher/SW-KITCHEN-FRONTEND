@@ -3,10 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { cartKeys, formatCartSpec, PriceSummary, summarize, type CartDto } from "@/entities/cart";
-import { MAX_DELIVERY_ADDRESSES, type DeliveryAddressDto } from "@/entities/delivery-address";
+import {
+  deliveryAddressKeys,
+  MAX_DELIVERY_ADDRESSES,
+  type DeliveryAddressDto,
+} from "@/entities/delivery-address";
 import { estimateKeys, type EstimateDto } from "@/entities/estimate";
 import { OrderApi, orderKeys, type OrderDto } from "@/entities/order";
 import { SALES_TYPE_LABEL } from "@/entities/product";
@@ -87,6 +91,11 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       saveAsDefault: false,
     },
   });
+  const basedOn = estimate?.estimate?.revisedAt ?? estimate?.estimate?.quotedAt ?? "";
+  // 견적이 바뀌면 주문제작 동의를 다시 받는다
+  useEffect(() => {
+    setValue("customAgreed", !hasCustom);
+  }, [basedOn, hasCustom, setValue]);
   const paymentMethod = watch("paymentMethod");
   const save = watch("save");
   const full = addresses.length >= MAX_DELIVERY_ADDRESSES;
@@ -216,8 +225,8 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
           : await OrderApi.placeEstimate({
               ...base,
               estimateRequestId: target.detail.id,
-              basedOn: target.detail.estimate?.revisedAt ?? target.detail.estimate?.quotedAt ?? "",
-              customAgreed: hasCustom,
+              basedOn,
+              customAgreed: hasCustom && values.customAgreed,
             });
       const result = await requestPayment({
         paymentId: window.paymentId,
@@ -240,6 +249,9 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       const detail = await OrderApi.confirmPayment(window.orderId);
       queryClient.invalidateQueries({ queryKey: cartKeys.all });
       queryClient.invalidateQueries({ queryKey: estimateKeys.all });
+      if (base.saveAddress) {
+        queryClient.invalidateQueries({ queryKey: deliveryAddressKeys.list() });
+      }
       queryClient.setQueryData(orderKeys.detail(detail.id), detail);
       router.replace(`/order/${detail.id}/complete`);
     } catch (error) {

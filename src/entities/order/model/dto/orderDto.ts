@@ -144,8 +144,13 @@ export interface Summary {
 
 // [장바구니 담기] 결과. 줄인 품목은 added 에도 담은 수량으로 있다
 export interface Recart {
-  added: { itemName: string; quantity: number }[];
-  skipped: { itemName: string; reason: "UNAVAILABLE" | "QTY_REDUCED" }[];
+  added: { orderItemId: number; spec: string | null; itemName: string; quantity: number }[];
+  skipped: {
+    orderItemId: number;
+    spec: string | null;
+    itemName: string;
+    reason: "UNAVAILABLE" | "QTY_REDUCED";
+  }[];
 }
 
 export interface RefundAccount {

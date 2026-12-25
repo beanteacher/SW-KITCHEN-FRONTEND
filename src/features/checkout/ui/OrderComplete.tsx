@@ -3,7 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { OrderApi, orderKeys, paymentMethodLabel } from "@/entities/order";
 import { ApiError } from "@/shared/api";
 import { cn, formatPrice, toast, useRedirectWhenNotCustomer, formatStoreDay } from "@/shared/lib";
@@ -11,6 +12,7 @@ import { ErrorView, StatusView, storeButtonClass } from "@/shared/ui";
 
 // 주문 완료. 결제 확인 응답(주문 상세)으로 그린다. 새로 고침하면 상세를 다시 읽는다
 export default function OrderComplete({ orderId }: { orderId: number }) {
+  const router = useRouter();
   const {
     data: order,
     error,
@@ -23,8 +25,13 @@ export default function OrderComplete({ orderId }: { orderId: number }) {
   });
   const redirecting = useRedirectWhenNotCustomer(error);
 
+  const canceled = order?.status === "CANCELED";
+  useEffect(() => {
+    if (canceled) router.replace(`/my/order/${orderId}`);
+  }, [canceled, orderId, router]);
+
   if (error instanceof ApiError && error.status === 404) notFound();
-  if (isPending || redirecting) return <StatusView message="불러오는 중…" />;
+  if (isPending || redirecting || canceled) return <StatusView message="불러오는 중…" />;
   if (error) return <ErrorView message="주문을 불러오지 못했습니다." onRetry={() => refetch()} />;
 
   const account = order.virtualAccount;

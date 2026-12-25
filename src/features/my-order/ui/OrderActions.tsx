@@ -147,12 +147,14 @@ function RecartResultDialog({
   onGoCart: () => void;
 }) {
   const none = result.added.length === 0;
-  const skipped = new Map(result.skipped.map((item) => [item.itemName, item.reason]));
-  const added = new Map(result.added.map((item) => [item.itemName, item.quantity]));
-  const names = [...new Set([...result.added.map((item) => item.itemName), ...skipped.keys()])];
-  const note = (name: string) => {
-    if (skipped.get(name) === "UNAVAILABLE") return "구매할 수 없음 - 담지 않음";
-    const quantity = added.get(name);
+  const skipped = new Map(result.skipped.map((item) => [item.orderItemId, item.reason]));
+  const added = new Map(result.added.map((item) => [item.orderItemId, item.quantity]));
+  const rows = new Map(
+    [...result.added, ...result.skipped].map((item) => [item.orderItemId, item]),
+  );
+  const note = (id: number) => {
+    if (skipped.get(id) === "UNAVAILABLE") return "구매할 수 없음 - 담지 않음";
+    const quantity = added.get(id);
     return quantity ? `${quantity}개 담음` : "담지 않음";
   };
 
@@ -184,9 +186,13 @@ function RecartResultDialog({
     >
       판매가 끝났거나 남은 수량이 모자란 상품이 있어 담을 수 있는 만큼만 장바구니에 담았습니다.
       <ul className="mt-2 list-disc pl-[18px] leading-[1.7]">
-        {names.map((name) => (
-          <li key={name}>
-            {name} <small className="text-[#8a8a8a]">{note(name)}</small>
+        {[...rows.values()].map(({ orderItemId, itemName, spec }) => (
+          <li key={orderItemId}>
+            {itemName}
+            {spec && (
+              <small className="block text-xs text-[#8a8a8a] tabular-nums">{spec}</small>
+            )}{" "}
+            <small className="text-[#8a8a8a]">{note(orderItemId)}</small>
           </li>
         ))}
       </ul>

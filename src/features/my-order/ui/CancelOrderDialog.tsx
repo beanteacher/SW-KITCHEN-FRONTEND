@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { estimateKeys } from "@/entities/estimate";
 import {
   checkRefundAccount,
   OrderApi,
@@ -40,6 +41,8 @@ export default function CancelOrderDialog({ order, memberName, onClose }: Props)
     onSuccess: (detail) => {
       queryClient.setQueryData(orderKeys.detail(order.id), detail);
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
+      if (order.orderType === "ESTIMATE")
+        queryClient.invalidateQueries({ queryKey: estimateKeys.all });
       onClose();
       toast("주문을 취소했습니다.");
     },

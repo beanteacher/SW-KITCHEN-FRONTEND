@@ -299,7 +299,7 @@ function CartRow({ item, picked, onPick, onQty, onRemove, busy, error }: RowProp
               type="button"
               aria-label="수량 빼기"
               disabled={item.quantity <= 1 || busy}
-              onClick={() => onQty(item.quantity - 1)}
+              onClick={() => onQty(Math.min(item.quantity - 1, item.maxQty))}
               className="size-[30px] text-lg text-[#333] disabled:text-[#ccc]"
             >
               −
