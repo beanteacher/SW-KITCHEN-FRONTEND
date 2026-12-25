@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "@playwright/test";
 import { CUSTOMERS } from "./data/support";
-import { BACKUP_DIR, DB, MYSQL, S3 } from "./helpers/local";
+import { BACKUP_DIR, checkEnvironment, DB, MYSQL, S3 } from "./helpers/local";
 
 // E2E 를 돌리기 전에 로컬 DB·로컬 S3 의 시나리오 데이터를 비운다. 시나리오가 끝나면 늘 같은 한 벌만 남는다.
 // 지우기 전에 DB 를 백업하고 자동 백업은 최근 3개만 남긴다.
@@ -58,6 +58,7 @@ const run = (args: string[], input?: string) =>
   execFileSync("docker", args, { input, encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
 
 test("시나리오 데이터를 비우고 시작한다", () => {
+  checkEnvironment(process.env);
   const running = run(["ps", "--format", "{{.Names}}"]).split("\n");
   if (!running.includes(MYSQL) || !running.includes(S3)) {
     throw new Error(`로컬 도커(${MYSQL}, ${S3})가 떠 있지 않아 비우지 않았습니다`);

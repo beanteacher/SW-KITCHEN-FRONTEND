@@ -253,7 +253,7 @@ test("고객이 제품 카드의 [담기]로 신제품·재고품을 담고, 장
   expect(await lineValue(page, "결제 수단")).toBe("카드");
   // 주문한 품목은 장바구니에서 빠진다
   await page.goto("/cart");
-  await expect(page.getByRole("link", { name: PRODUCTS.worktable.name })).toHaveCount(0);
+  await expect(page.getByText("장바구니에 담긴 상품이 없습니다.", { exact: true })).toBeVisible();
 });
 
 test("고객이 계좌 입금으로 주문하면 입금 계좌·기한을 받고, 입금 전에 주문을 취소한다", async ({
