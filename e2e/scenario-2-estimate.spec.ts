@@ -474,6 +474,16 @@ test("관리자 목록: 대기 중인 요청, 견적서 검색, 전체 견적의
   await expect(
     page.getByRole("row").filter({ hasText: store(WAITING[0]).storeName }),
   ).toContainText("배정 전");
+
+  const storeName = store(MAIN).storeName;
+  await keyword.fill(storeName);
+  await page.getByRole("button", { name: "검색", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get("keyword") === storeName);
+  await expect(row(MAIN)).toContainText(storeName);
+  const results = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: "가게" }) }).locator("tbody tr");
+  await expect(
+    results.filter({ hasNot: page.getByRole("cell", { name: storeName, exact: true }) }),
+  ).toHaveCount(0);
 });
 
 test("고객 견적 문의 목록에서 가게마다 진행 상태를 본다", async ({ page }) => {

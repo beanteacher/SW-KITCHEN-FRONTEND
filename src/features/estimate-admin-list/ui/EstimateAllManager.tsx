@@ -131,7 +131,12 @@ function ExtraRows({
 export default function EstimateAllManager() {
   const { filters, hrefWith, search, sort, reset } = useAllListSearchParams();
   const { data, isPending, isError, refetch } = useAdminAllEstimates(toAllSearchParams(filters));
-  const [extra, setExtra] = useState<ExtraFilters>(filters);
+  const [extra, setExtra] = useState<ExtraFilters>({
+    statuses: filters.statuses,
+    staffId: filters.staffId,
+    from: filters.from,
+    to: filters.to,
+  });
   const [staffRow, setStaffRow] = useState<EstimateDto.AdminSummary | null>(null);
 
   const renderManage = (row: EstimateDto.AdminSummary) => {
