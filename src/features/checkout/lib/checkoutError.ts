@@ -19,7 +19,13 @@ export type CheckoutError =
 
 const OPTION_FIELD = /^optionIds\[(\d+)\]$/;
 
-export function toCheckoutError(error: unknown): CheckoutError {
+export function toCheckoutError(error: unknown, confirming = false): CheckoutError {
+  const result = classifyError(error);
+  if (confirming && (result.kind === "other" || result.kind === "fields")) return { kind: "slow" };
+  return result;
+}
+
+function classifyError(error: unknown): CheckoutError {
   const apiError = toApiError(error);
   switch (apiError.code) {
     case "VALIDATION_ERROR":

@@ -45,3 +45,17 @@ describe("결제하기 실패를 화면으로", () => {
     });
   });
 });
+
+it.each([
+  [new TypeError(), "other"],
+  [new ApiError(500, "UNKNOWN", ""), "other"],
+  [new ApiError(401, "UNKNOWN", ""), "other"],
+  [new ApiError(400, "VALIDATION_ERROR", "", [{ field: "name", message: "x" }]), "fields"],
+] as const)("확인 결과가 불명확할 때만 안내 창을 연다 (%s)", (error, kind) => {
+  expect(toCheckoutError(error).kind).toBe(kind);
+  expect(toCheckoutError(error, true).kind).toBe("slow");
+});
+it("결제 실패가 확실하면 확인 중으로 바꾸지 않는다", () => {
+  const error = new ApiError(400, "PAYMENT_NOT_COMPLETED", "");
+  expect(toCheckoutError(error, true)).toEqual(toCheckoutError(error));
+});

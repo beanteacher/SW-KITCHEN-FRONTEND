@@ -157,8 +157,8 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       setError("zipCode", { message: "주소 검색을 열지 못했습니다. 잠시 뒤 다시 시도해 주세요." }),
     );
 
-  const showError = (error: unknown) => {
-    const result = toCheckoutError(error);
+  const showError = (error: unknown, confirming: boolean) => {
+    const result = toCheckoutError(error, confirming);
     switch (result.kind) {
       case "fields":
         if (applyServerFieldErrors(error, setError) === 0) setPayError("입력값을 확인해 주세요.");
@@ -198,6 +198,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
   };
 
   const pay = handleSubmit(async (values) => {
+    if (paying || notice?.kind === "slow") return;
     setPayError(null);
     setPaying(true);
     const base: OrderDto.CheckoutBase = {
@@ -214,6 +215,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
           saveAddress: { label: values.saveLabel.trim(), asDefault: values.saveAsDefault },
         }),
     };
+    let confirming = false;
     try {
       const window =
         target.kind === "cart"
@@ -246,6 +248,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
         );
         return;
       }
+      confirming = true;
       const detail = await OrderApi.confirmPayment(window.orderId);
       queryClient.invalidateQueries({ queryKey: cartKeys.all });
       queryClient.invalidateQueries({ queryKey: estimateKeys.all });
@@ -255,7 +258,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       queryClient.setQueryData(orderKeys.detail(detail.id), detail);
       router.replace(`/order/${detail.id}/complete`);
     } catch (error) {
-      showError(error);
+      showError(error, confirming);
     } finally {
       setPaying(false);
     }
@@ -592,7 +595,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
         <PriceSummary title="결제 금액" totalLabel="총 결제 금액" summary={summary} />
         <button
           type="submit"
-          disabled={paying}
+          disabled={paying || notice?.kind === "slow"}
           className="mt-4 flex h-[52px] w-full items-center justify-center gap-1.5 rounded-[4px] bg-black text-[15px] font-semibold whitespace-nowrap text-white disabled:cursor-default disabled:bg-[#e2e2e2] disabled:text-[#a3a3a3]"
         >
           {summary.discount > 0 && (
@@ -611,7 +614,12 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
           onClose={() => setChangeOpen(false)}
         />
       )}
-      {notice && <CheckoutBlockDialog notice={notice} onClose={() => setNotice(null)} />}
+      {notice && (
+        <CheckoutBlockDialog
+          notice={notice}
+          onClose={() => (notice.kind === "slow" ? router.replace("/my/order") : setNotice(null))}
+        />
+      )}
     </form>
   );
 }

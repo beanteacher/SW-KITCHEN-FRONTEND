@@ -71,7 +71,7 @@ export default function CheckoutBlockDialog({ notice, onClose }: Props) {
         return {
           title: "결제 확인 중",
           body: "결제 확인이 늦어지고 있습니다. 마이페이지 주문 내역에서 확인해 주세요.",
-          action: { label: "주문 내역 보기", onClick: go("/my/order") },
+          action: { label: "주문 내역 보기", onClick: onClose },
         };
     }
   })();

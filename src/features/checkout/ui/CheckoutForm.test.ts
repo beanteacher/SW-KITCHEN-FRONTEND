@@ -134,3 +134,28 @@ it.each([true, false])("결제 확인 후 배송지 저장 여부(%s)에 따라 
   if (save) expect(client.invalidateQueries).toHaveBeenCalledWith(list);
   else expect(client.invalidateQueries).not.toHaveBeenCalledWith(list);
 });
+
+it("결제 확인 중 창을 닫으면 주문 내역으로 이동하며 재제출을 막는다", async () => {
+  api.placeEstimate.mockResolvedValue({ orderId: 7 });
+  payment.mockReturnValueOnce("done");
+  api.confirmPayment.mockRejectedValueOnce(new TypeError());
+  const values = { recipientName: "가", addressDetail: "나" };
+  await checkout(estimate(null))[0].props.onSubmit(values);
+  const view = checkout(estimate(null));
+  const dialog = view.find(({ props }) => "notice" in props)?.props as Props & {
+    notice: { kind: string };
+    onClose: () => void;
+  };
+  expect(dialog.notice.kind).toBe("slow");
+  dialog.onClose();
+  expect(router.replace).toHaveBeenCalledWith("/my/order");
+  const next = checkout(estimate(null));
+  expect(
+    next.some(
+      ({ props }) =>
+        "type" in props && props.type === "submit" && "disabled" in props && props.disabled,
+    ),
+  ).toBe(true);
+  await next[0].props.onSubmit(values);
+  expect(api.placeEstimate).toHaveBeenCalledTimes(1);
+});
