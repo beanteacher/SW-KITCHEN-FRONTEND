@@ -136,7 +136,8 @@ export default function EstimatePrintSheet({ estimate, recipient, staffPhone }: 
             )}
             {estimate.hasCustomItem && (
               <p className="mt-[3mm] border border-[#111] px-[3mm] py-[2.5mm] text-xs font-semibold">
-                ※ 주문제작품({customItems.join(", ")})은 제작 착수 후 취소·반품·환불되지 않습니다.
+                ※ 주문제작품({customItems.join(", ")})은 제작 착수 후 단순 변심으로 취소·반품할 수
+                없습니다.
               </p>
             )}
             <div className="mt-[4mm] flex justify-between text-xs text-[#333]">

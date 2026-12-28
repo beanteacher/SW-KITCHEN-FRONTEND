@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePendingFilters } from "@/shared/lib";
 import {
   type ProductListFilters,
   parseProductListFilters,
@@ -11,7 +12,9 @@ import {
 export function useProductListSearchParams() {
   const router = useRouter();
   const pathname = usePathname();
-  const filters = parseProductListFilters(useSearchParams());
+  const searchParams = useSearchParams();
+  const filters = parseProductListFilters(searchParams);
+  const mergeFilters = usePendingFilters(filters, searchParams.toString());
 
   const hrefWith = (next: Partial<ProductListFilters>) => {
     const query = toProductListQuery({ ...filters, ...next });
@@ -20,10 +23,12 @@ export function useProductListSearchParams() {
 
   // 조건을 바꾸면 1페이지부터 다시 본다
   const applyFilters = (next: Partial<Omit<ProductListFilters, "page">>) => {
-    router.push(hrefWith({ ...next, page: 1 }), { scroll: false });
+    const updated = mergeFilters({ ...next, page: 1 });
+    router.push(hrefWith(updated), { scroll: false });
   };
 
   const resetFilters = () => {
+    mergeFilters(parseProductListFilters(new URLSearchParams()));
     router.push(pathname, { scroll: false });
   };
 

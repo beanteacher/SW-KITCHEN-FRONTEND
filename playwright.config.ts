@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { BASE_URL } from "./e2e/helpers/local";
 
 // E2E_WATCH=1 이면 눈으로 보며 돌린다. 창 하나(e2e/watchBrowser.ts)를 띄워 두고 테스트가 거기에 붙는다
 const WATCH = !!process.env.E2E_WATCH;
@@ -10,9 +11,9 @@ export default defineConfig({
   workers: 1,
   ...(WATCH && { globalSetup: "./e2e/watchBrowser.ts" }),
   use: {
-    baseURL: "http://localhost:3000",
-    // E2E 는 늘 보이는 창에서 돈다. 창 없는 실행을 하지 않는다
-    headless: false,
+    baseURL: BASE_URL,
+    // 평소에는 보이는 창에서 돈다. 뒤에서 돌릴 때만 E2E_HEADLESS=1 로 창을 띄우지 않는다
+    headless: !!process.env.E2E_HEADLESS,
     trace: "retain-on-failure",
     // 클릭·입력·이동이 막히면 무한정 기다리지 않고 실패한다 (기본값은 제한 없음)
     actionTimeout: 15_000,
@@ -42,7 +43,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm dev",
-    url: "http://localhost:3000/login",
+    url: `${BASE_URL}/login`,
     reuseExistingServer: true,
   },
 });

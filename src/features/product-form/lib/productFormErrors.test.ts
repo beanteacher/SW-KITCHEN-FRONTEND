@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countFieldErrors, toProductFormPath } from "./productFormErrors";
+import { countFieldErrors, optionInUseMessage, toProductFormPath } from "./productFormErrors";
 
 describe("서버 칸 경로 → 폼 칸 경로", () => {
   it("보낸 옵션 번호를 폼 줄 번호로 되돌린다 (지울 옵션은 보내지 않았다)", () => {
@@ -44,5 +44,13 @@ describe("폼 오류 개수", () => {
 
   it("오류가 없으면 0", () => {
     expect(countFieldErrors({})).toBe(0);
+  });
+});
+
+describe("옵션 삭제 막힘 알림", () => {
+  it("막힌 옵션의 상품 코드를 모두 앞에 쓴다", () => {
+    expect(optionInUseMessage([{ message: "RFUR-00123-03" }, { message: "RFUR-00123-04" }])).toBe(
+      "RFUR-00123-03, RFUR-00123-04 옵션은 잡아 둔 수량이 있거나 주문·견적에 쓰여 삭제할 수 없습니다. 아무것도 저장하지 않았습니다. 그 옵션의 [되돌리기]를 누른 뒤 다시 저장해 주세요.",
+    );
   });
 });

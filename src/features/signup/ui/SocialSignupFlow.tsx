@@ -5,14 +5,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
-  IDENTITY_CANCELLED,
   type MemberDto,
   SocialLoginButtons,
   type SocialProviderPath,
   useVerifyIdentity,
 } from "@/entities/member";
 import { ApiError } from "@/shared/api";
+import { useLeaveGuard } from "@/shared/lib";
 import {
+  StoreLeaveDialog,
   StandalonePage,
   StandaloneHeading,
   StandaloneResult,
@@ -21,6 +22,7 @@ import {
   StoreFieldMessage,
   StorePasswordInput,
 } from "@/shared/ui";
+import { identityFailureMessage, linkFailureMessage } from "../lib/socialSignupFailure";
 import type { SignupDto } from "../model/dto/signupDto";
 import { useSocialLink, useSocialSignup } from "../model/useSignupActions";
 import AccountChip from "./AccountChip";
@@ -58,6 +60,8 @@ export default function SocialSignupFlow() {
   const { mutate: socialSignup, isPending: signingUp } = useSocialSignup();
   const { mutate: socialLink, isPending: linking } = useSocialLink();
 
+  const guard = useLeaveGuard(step.kind === "link" && password !== "" && !linking && !signingUp);
+
   const handleFailure = (error: unknown) => {
     if (error instanceof ApiError && error.code === "SOCIAL_SIGNUP_EXPIRED") {
       setStep({ kind: "expired" });
@@ -86,17 +90,7 @@ export default function SocialSignupFlow() {
           },
         });
       },
-      onError: (error) => {
-        if (error instanceof ApiError && error.code === "UNDER_AGE") {
-          setTermsError("만 14세 미만은 가입할 수 없습니다.");
-          return;
-        }
-        setTermsError(
-          error instanceof ApiError && error.code !== IDENTITY_CANCELLED
-            ? error.message
-            : "본인확인을 마치지 못했습니다. 다시 시도해 주세요.",
-        );
-      },
+      onError: (error) => setTermsError(identityFailureMessage(error)),
     });
   };
 
@@ -111,11 +105,7 @@ export default function SocialSignupFlow() {
         }),
       onError: (error) => {
         if (handleFailure(error)) return;
-        if (error instanceof ApiError && error.code === "PASSWORD_MISMATCH") {
-          setLinkError("비밀번호가 맞지 않습니다.");
-          return;
-        }
-        setLinkError(error.message);
+        setLinkError(linkFailureMessage(error));
       },
     });
   };
@@ -234,6 +224,7 @@ export default function SocialSignupFlow() {
   return (
     <StandalonePage title={`${providerName}로 시작하기`} backHref="/login" footer={footer}>
       {renderBody()}
+      <StoreLeaveDialog guard={guard} />
     </StandalonePage>
   );
 }

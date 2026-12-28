@@ -12,6 +12,7 @@ export default function ProductListManager() {
   const {
     filters,
     tree,
+    onRetryCategories,
     bigId,
     midId,
     mids,
@@ -30,6 +31,7 @@ export default function ProductListManager() {
       <ProductSearchBox
         filters={filters}
         tree={tree}
+        onRetryCategories={onRetryCategories}
         bigId={bigId}
         midId={midId}
         mids={mids}

@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { SalesTypeBadge } from "@/entities/product";
+import { ItemTypeBadge } from "@/entities/product";
 import { cn, formatNumber, toast } from "@/shared/lib";
 import {
   AdminButton,
   AdminDigitsInput,
   AdminFieldError,
   AdminInput,
+  AdminSection,
   AdminSidePanel,
   AdminTable,
   AdminTd,
@@ -19,7 +20,6 @@ import { lineAmount, totalAmount } from "../lib/itemAmount";
 import type { RenderProductPicker } from "../model/productPicker";
 import type { EstimateWriteSchema } from "../model/schema/estimateWriteSchema";
 import CustomItemDialog from "./CustomItemDialog";
-import WriteSection from "./WriteSection";
 
 type FormValues = EstimateWriteSchema.FormValues;
 
@@ -37,16 +37,6 @@ const COLUMNS = [
 
 const NUM = "text-right tabular-nums whitespace-nowrap";
 const DASH = <span className="text-admin-muted">-</span>;
-
-function ItemTypeTag({ itemType }: { itemType: EstimateWriteSchema.ItemValues["itemType"] }) {
-  if (itemType !== "CUSTOM") return <SalesTypeBadge salesType={itemType} variant="admin" />;
-  // 주문제작품은 제품이 아니라서 갈색 점선 도장
-  return (
-    <span className="inline-flex h-5 items-center border-[1.5px] border-dashed border-[#8a4b00] px-1.5 text-xs font-bold tracking-[0.5px] text-[#8a4b00]">
-      주문제작
-    </span>
-  );
-}
 
 interface Props {
   readOnly: boolean;
@@ -82,7 +72,7 @@ export default function ItemsSection({ readOnly, renderProductPicker, shortByKey
   };
 
   return (
-    <WriteSection
+    <AdminSection
       title="품목"
       note={`${fields.length}줄`}
       action={
@@ -132,7 +122,7 @@ export default function ItemsSection({ readOnly, renderProductPicker, shortByKey
                 <tr key={field.fieldKey} className={cn("h-10", message && "[&>td]:bg-[#fff5f5]")}>
                   <AdminTd>{index + 1}</AdminTd>
                   <AdminTd>
-                    <ItemTypeTag itemType={item.itemType} />
+                    <ItemTypeBadge itemType={item.itemType} />
                   </AdminTd>
                   <AdminTd className="text-left">
                     {custom && !readOnly ? (
@@ -312,6 +302,6 @@ export default function ItemsSection({ readOnly, renderProductPicker, shortByKey
           }}
         />
       )}
-    </WriteSection>
+    </AdminSection>
   );
 }

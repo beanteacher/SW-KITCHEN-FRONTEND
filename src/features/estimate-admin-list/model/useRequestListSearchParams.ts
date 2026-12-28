@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePendingFilters } from "@/shared/lib";
 import {
   DEFAULT_ORDER,
   type ListTab,
@@ -13,7 +14,9 @@ import {
 export function useRequestListSearchParams(tabs: readonly ListTab[]) {
   const router = useRouter();
   const pathname = usePathname();
-  const filters = parseListFilters(useSearchParams(), tabs);
+  const searchParams = useSearchParams();
+  const filters = parseListFilters(searchParams, tabs);
+  const mergeFilters = usePendingFilters(filters, searchParams.toString());
 
   const hrefWith = (next: Partial<RequestListFilters>) => {
     const query = toListQuery({ ...filters, ...next }, tabs);
@@ -21,7 +24,7 @@ export function useRequestListSearchParams(tabs: readonly ListTab[]) {
   };
 
   const push = (next: Partial<RequestListFilters>) =>
-    router.push(hrefWith(next), { scroll: false });
+    router.push(hrefWith(mergeFilters(next)), { scroll: false });
 
   // 탭을 바꾸면 검색 조건은 두고 정렬·페이지는 그 탭의 처음으로
   const tabHref = (tab: ListTab) => hrefWith({ tab, orderBy: DEFAULT_ORDER[tab], page: 1 });

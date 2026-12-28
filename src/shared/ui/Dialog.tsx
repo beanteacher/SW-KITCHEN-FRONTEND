@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/shared/lib";
 
 interface Props {
@@ -10,6 +10,8 @@ interface Props {
   titleClassName?: string;
   // store 는 쇼핑몰 화면(넓고 둥글게), admin 은 관리자 화면(좁고 각지게)
   variant?: "store" | "admin";
+  // 쇼핑몰 창 중 입력칸이 여럿인 창(배송지 등록 등)은 480px
+  wide?: boolean;
   children?: ReactNode;
   actions: ReactNode;
 }
@@ -38,6 +40,7 @@ export default function Dialog({
   title,
   titleClassName,
   variant = "admin",
+  wide = false,
   children,
   actions,
 }: Props) {
@@ -54,7 +57,8 @@ export default function Dialog({
 
   // Next 는 떠난 화면을 지우지 않고 숨겨 둔다. 열린 창은 숨겨져도 화면 전체를 막으므로 숨길 때 닫는다
   // 다시 보일 때는 위 효과가 다시 돌아 open 이면 다시 연다
-  useEffect(() => {
+  // 창이 화면에서 빠지기 전에 닫아야 브라우저가 누른 버튼으로 초점을 돌려준다 (useEffect 는 빠진 뒤에 돈다)
+  useLayoutEffect(() => {
     const dialog = ref.current;
     return () => dialog?.close();
   }, []);
@@ -67,7 +71,7 @@ export default function Dialog({
         event.preventDefault();
         onClose();
       }}
-      className={cn("m-auto text-ink", style.dialog)}
+      className={cn("m-auto text-ink", style.dialog, wide && "w-[min(480px,calc(100vw-32px))]")}
     >
       <h2 id={titleId} className={cn(style.title, titleClassName)}>
         {title}

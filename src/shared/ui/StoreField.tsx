@@ -106,3 +106,12 @@ export function StoreField({
     </div>
   );
 }
+
+// 폼 칸 모양 (견적 요청·배송지 등): 높이 40, 테두리 #d0d0d0, 둥글기 4. 오류는 빨간 테두리
+export function storeFormInputClass(invalid?: boolean, width = "w-full") {
+  return cn(
+    "h-10 rounded-[4px] border border-[#d0d0d0] px-2.5 text-sm outline-none placeholder:text-[#8a8a8a] focus:border-black read-only:bg-white",
+    width,
+    invalid && "border-store-danger focus:border-store-danger",
+  );
+}

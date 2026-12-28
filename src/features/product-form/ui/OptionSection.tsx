@@ -23,7 +23,7 @@ type BulkKey = "widthMm" | "depthMm" | "heightMm" | "listPrice" | "stockQty";
 // "모든 옵션에 같은 값" 칸. 재고는 재고품·중고품만
 const BULK_FIELDS: { key: BulkKey; label: string; unit: string; maxLength: number }[] = [
   { key: "widthMm", label: "가로", unit: "mm", maxLength: 5 },
-  { key: "depthMm", label: "깊이", unit: "mm", maxLength: 5 },
+  { key: "depthMm", label: "세로", unit: "mm", maxLength: 5 },
   { key: "heightMm", label: "높이", unit: "mm", maxLength: 5 },
   { key: "listPrice", label: "정상가", unit: "원", maxLength: 11 },
   { key: "stockQty", label: "재고", unit: "개", maxLength: 5 },
@@ -164,7 +164,7 @@ export default function OptionSection({ isEdit, onShowReservations }: Props) {
                 가로 mm<span className="text-admin-error">*</span>
               </AdminTh>
               <AdminTh>
-                깊이 mm<span className="text-admin-error">*</span>
+                세로 mm<span className="text-admin-error">*</span>
               </AdminTh>
               <AdminTh>
                 높이 mm<span className="text-admin-error">*</span>

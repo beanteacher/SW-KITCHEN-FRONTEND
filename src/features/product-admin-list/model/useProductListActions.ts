@@ -10,7 +10,7 @@ export const PAGE_SIZE = 20;
 // 제품 관리 목록: 주소의 조건을 읽고 찾기 줄·페이지 번호의 동작을 모은다. 목록 읽기·고르기·삭제는 useProductListBody
 export function useProductListActions() {
   const { filters, hrefWith, applyFilters, resetFilters } = useProductListSearchParams();
-  const { data: tree = [] } = useCategoryTree();
+  const { data: tree = [], isError: categoryError, refetch: retryCategories } = useCategoryTree();
 
   const { bigId, midId, mids } = categorySelection(tree, filters.categoryId);
 
@@ -26,6 +26,7 @@ export function useProductListActions() {
   return {
     filters,
     tree,
+    onRetryCategories: categoryError ? retryCategories : undefined,
     bigId,
     midId,
     mids,

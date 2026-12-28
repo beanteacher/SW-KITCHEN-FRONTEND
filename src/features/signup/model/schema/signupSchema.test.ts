@@ -19,3 +19,33 @@ describe("아이디·비밀번호 입력", () => {
     expect(paths({ ...valid, passwordConfirm: "abcd123?" })).toEqual(["passwordConfirm"]);
   });
 });
+
+describe("아이디·비밀번호 칸마다", () => {
+  const errors = (values: typeof valid) => {
+    const result = SignupSchema.AccountSchema.safeParse(values);
+    return result.success ? [] : result.error.issues.map((issue) => [issue.path[0], issue.message]);
+  };
+
+  it("아이디 4자·20자는 통과한다", () => {
+    expect(errors({ ...valid, userId: "abcd" })).toEqual([]);
+    expect(errors({ ...valid, userId: "a".repeat(20) })).toEqual([]);
+  });
+
+  it.each<[string, Partial<typeof valid>, string, string]>([
+    ["아이디가 3자면", { userId: "abc" }, "userId", "영문 소문자·숫자 4~20자로 입력해 주세요."],
+    [
+      "아이디가 21자면",
+      { userId: "a".repeat(21) },
+      "userId",
+      "영문 소문자·숫자 4~20자로 입력해 주세요.",
+    ],
+    [
+      "비밀번호 확인이 다르면",
+      { passwordConfirm: "abcd123?" },
+      "passwordConfirm",
+      "비밀번호가 같지 않습니다.",
+    ],
+  ])("%s 막는다", (_, change, field, message) => {
+    expect(errors({ ...valid, ...change })).toEqual([[field, message]]);
+  });
+});

@@ -6,7 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { IDENTITY_CANCELLED, type MemberDto, useVerifyIdentity } from "@/entities/member";
 import { ApiError } from "@/shared/api";
+import { useLeaveGuard } from "@/shared/lib";
 import {
+  StoreLeaveDialog,
   StandalonePage,
   StandaloneHeading,
   StandaloneResult,
@@ -48,6 +50,9 @@ export default function SignupFlow() {
   const { mutate: verify, isPending: verifying } = useVerifyIdentity("SIGNUP");
   const { mutate: signup, isPending: signingUp } = useSignup();
 
+  const [dirty, setDirty] = useState(false);
+  const guard = useLeaveGuard(step.kind === "account" && dirty && !signingUp);
+
   const handleVerify = () => {
     setTermsError(null);
     verify(undefined, {
@@ -56,6 +61,7 @@ export default function SignupFlow() {
           setStep({ kind: "exists", account: verified.existingAccount });
           return;
         }
+        setDirty(false);
         setStep({ kind: "account", verified });
       },
       onError: (error) => {
@@ -96,6 +102,7 @@ export default function SignupFlow() {
             <StandaloneHeading title="아이디·비밀번호 만들기" />
             <AccountForm
               verified={step.verified}
+              onDirtyChange={setDirty}
               onReadyChange={setAccountReady}
               onSubmit={({ userId, password }, setServerError) =>
                 signup(
@@ -211,10 +218,13 @@ export default function SignupFlow() {
     <StandalonePage
       title="회원가입"
       backHref={step.kind === "account" ? undefined : "/login"}
-      onBack={step.kind === "account" ? () => setStep({ kind: "terms" }) : undefined}
+      onBack={
+        step.kind === "account" ? () => guard.ask(() => setStep({ kind: "terms" })) : undefined
+      }
       footer={footer}
     >
       {renderBody()}
+      <StoreLeaveDialog guard={guard} />
     </StandalonePage>
   );
 }

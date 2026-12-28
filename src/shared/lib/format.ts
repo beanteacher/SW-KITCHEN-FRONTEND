@@ -39,3 +39,12 @@ export function formatDateTime(value: string) {
 export function formatPhone(value: string) {
   return value.replace(/^(01\d)(\d{3,4})(\d{4})$/, "$1-$2-$3");
 }
+
+const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
+
+// 날짜에 요일을 붙인 고객 화면 날짜 "2026.12.06(일)". "2026-12-06" 이나 한국 시각 "2026-12-06T10:12:40" 을 받는다
+export function formatStoreDay(value: string) {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const weekday = WEEKDAY[new Date(year, month - 1, day).getDay()];
+  return `${year}.${String(month).padStart(2, "0")}.${String(day).padStart(2, "0")}(${weekday})`;
+}

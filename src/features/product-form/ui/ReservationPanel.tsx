@@ -27,7 +27,7 @@ interface Props {
 
 // 재고를 잡아 둔 수량보다 줄이려다 막혔을 때, 그 옵션을 잡아 둔 견적을 옆 패널에서 보고 견적서를 고치러 간다
 export default function ReservationPanel({ target, onClose }: Props) {
-  const { data: rows, isPending, isError, refetch } = useReservations(target?.optionId ?? null);
+  const { data, isPending, isError, refetch } = useReservations(target?.optionId ?? null);
 
   const renderBody = () => {
     if (isError)
@@ -45,6 +45,7 @@ export default function ReservationPanel({ target, onClose }: Props) {
           불러오는 중…
         </p>
       );
+    const rows = data.estimates;
     if (rows.length === 0) return null;
     return (
       <AdminTable>
@@ -112,7 +113,7 @@ export default function ReservationPanel({ target, onClose }: Props) {
       open={target !== null}
       onClose={onClose}
       title={target ? `${target.productName} ${target.productCode} 잡아 둔 견적` : ""}
-      description={rows && reservationSummary(rows)}
+      description={data && reservationSummary(data)}
     >
       {renderBody()}
     </AdminSidePanel>

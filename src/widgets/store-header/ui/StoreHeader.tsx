@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BrandLogo } from "@/shared/ui";
 import HeaderAuth from "./HeaderAuth";
+import HeaderCartLink, { HeaderCartLinkWithPath } from "./HeaderCartLink";
 import StoreNav from "./StoreNav";
 import StoreNavWithPath from "./StoreNavWithPath";
 
@@ -16,23 +17,10 @@ export default function StoreHeader() {
           <StoreNavWithPath />
         </Suspense>
         <div className="flex h-full items-center">
-          <Link
-            href="/cart"
-            className="flex h-full items-center px-1 text-xs font-medium text-white/80 xl:px-1.5 xl:text-sm"
-          >
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              className="mr-0.5 hidden size-4 xl:block"
-              aria-hidden
-            >
-              <path
-                d="M6 6V4a2 2 0 1 1 4 0v2M12.8 6.3v6.6a.3.3 0 0 1-.3.3h-9a.3.3 0 0 1-.3-.3V6.3a.3.3 0 0 1 .3-.3h9a.3.3 0 0 1 .3.3Z"
-                stroke="currentColor"
-              />
-            </svg>
-            장바구니
-          </Link>
+          {/* 주소를 읽어 굵게 할지 정하므로 따로 기다린다. 기다리는 동안은 굵지 않은 링크 */}
+          <Suspense fallback={<HeaderCartLink pathname={null} />}>
+            <HeaderCartLinkWithPath />
+          </Suspense>
           <HeaderAuth />
         </div>
       </div>

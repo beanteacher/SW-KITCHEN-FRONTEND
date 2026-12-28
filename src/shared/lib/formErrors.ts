@@ -1,4 +1,4 @@
-import type { FieldPath, FieldValues, UseFormSetError } from "react-hook-form";
+import type { FieldErrors, FieldPath, FieldValues, UseFormSetError } from "react-hook-form";
 import { ApiError } from "@/shared/api";
 
 // 서버 필드 경로 "options[1].discountValue" → 폼 경로 "options.1.discountValue"
@@ -19,4 +19,17 @@ export function applyServerFieldErrors<T extends FieldValues>(
     setError(name, { type: "server", message }, { shouldFocus: index === 0 });
   });
   return error.fieldErrors.length;
+}
+
+// 첫 번째 오류 칸(data-field)으로 스크롤하고, 입력칸이면 커서를 둔다
+export function focusFirstErrorField(fieldErrors: FieldErrors) {
+  const first = document.querySelector<HTMLElement>(
+    Object.keys(fieldErrors)
+      .map((name) => `[data-field="${name}"]`)
+      .join(","),
+  );
+  first?.scrollIntoView({ block: "center" });
+  first
+    ?.querySelector<HTMLElement>("input:not([readonly]):not([type=checkbox]), textarea, button")
+    ?.focus({ preventScroll: true });
 }

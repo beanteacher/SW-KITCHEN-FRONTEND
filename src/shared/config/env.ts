@@ -7,4 +7,6 @@ export const env = {
   // 포트원 본인인증. 비어 있으면 업체 창이 열리지 않고 "본인확인을 마치지 못했습니다" 로 끝난다
   portoneStoreId: process.env.NEXT_PUBLIC_PORTONE_STORE_ID ?? "",
   portoneChannelKey: process.env.NEXT_PUBLIC_PORTONE_CHANNEL_KEY ?? "",
+  // 포트원 결제(카드·가상계좌) 채널. 본인인증 채널과 따로다
+  portonePaymentChannelKey: process.env.NEXT_PUBLIC_PORTONE_PAYMENT_CHANNEL_KEY ?? "",
 };

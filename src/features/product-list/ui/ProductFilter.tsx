@@ -24,7 +24,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <summary className="flex h-[52px] cursor-pointer list-none items-center justify-between text-base font-semibold text-[#333] [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronUp
-          className="size-4 transition-transform group-[:not([open])]:rotate-180"
+          className="size-4 transition-transform motion-reduce:transition-none group-[:not([open])]:rotate-180"
           aria-hidden
         />
       </summary>
@@ -62,7 +62,7 @@ export default function ProductFilter({ screen, query, filter }: Props) {
             초기화
           </Link>
         ) : (
-          <span className="flex items-center gap-[5px] text-sm font-semibold text-[#ddd]">
+          <span className="flex items-center gap-[5px] text-sm font-semibold text-[#737373]">
             <RotateCw className="size-3.5" aria-hidden />
             초기화
           </span>

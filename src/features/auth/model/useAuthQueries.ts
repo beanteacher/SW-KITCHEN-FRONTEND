@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useHydrated } from "@/shared/lib";
+import { toApiError } from "@/shared/api";
+import { toast, useHydrated } from "@/shared/lib";
 import { AuthApi } from "../api/authApi";
 
 // 쿼리 키 팩토리
@@ -32,10 +33,16 @@ export const useMe = () => {
 export const useLogout = () => {
   return useMutation({
     mutationFn: AuthApi.logout,
-    // 실패해도 쇼핑몰로 보낸다. / 는 다시 넘겨주기만 하므로 첫 화면으로 바로 간다
+    // 이미 로그인이 풀린 경우에도 첫 화면으로 간다
     // 페이지를 새로 불러온다. 화면 안에서 옮기면 Next 가 숨겨 둔 관리 화면이 내 정보를 다시 묻다가 401 을 받아
     // 로그인 화면으로 보내 버리고, 숨긴 화면의 입력값도 메모리에 남는다
-    onSettled: () => window.location.replace("/product/new"),
+    onSettled: (_, error) => {
+      if (error && toApiError(error).status !== 401) {
+        toast("로그아웃하지 못했습니다. 다시 시도해 주세요.", "error");
+        return;
+      }
+      window.location.replace("/product/new");
+    },
   });
 };
 

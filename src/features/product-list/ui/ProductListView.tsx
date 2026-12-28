@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ProductApi, ProductCard, type ProductDto } from "@/entities/product";
 import type { PageResponse } from "@/shared/api";
 import { buttonClass, Pagination, RefreshErrorView, StatusView } from "@/shared/ui";
+import AddToCartButton from "./AddToCartButton";
 import { LIST_SCREENS, type ListScreen, type ListScreenKey } from "../config/listScreens";
 import {
   parseProductListQuery,
@@ -11,6 +12,7 @@ import {
   toUrlSearchParams,
   withCategory,
 } from "../lib/productListQuery";
+import FilterPanel from "./FilterPanel";
 import ProductFilter from "./ProductFilter";
 import SortTabs from "./SortTabs";
 
@@ -156,7 +158,11 @@ export default async function ProductListView({ screen: screenKey, searchParams 
         <ul className="grid grid-cols-1 gap-x-[18px] gap-y-[31px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.content.map((product) => (
             <li key={product.id}>
-              <ProductCard product={product} showSalesType={screen.showSalesType} />
+              <ProductCard
+                product={product}
+                showSalesType={screen.showSalesType}
+                action={<AddToCartButton product={product} />}
+              />
             </li>
           ))}
         </ul>
@@ -176,11 +182,9 @@ export default async function ProductListView({ screen: screenKey, searchParams 
       <Crumb title={title} path={screen.path} query={query} categories={filter?.categories ?? []} />
       {filter ? (
         <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-          {/* 넓은 화면은 필터가 스크롤을 따라오고, 화면보다 길면 필터 안에서 스크롤된다 */}
-          {/* ponytail: 1024px 보다 좁으면 필터를 목록 위에 그냥 쌓는다. 모바일 화면을 다듬을 때 [필터] 버튼 + 옆 패널로 바꾼다 */}
-          <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-32px)] lg:self-start lg:overflow-y-auto">
+          <FilterPanel>
             <ProductFilter screen={screen} query={query} filter={filter} />
-          </aside>
+          </FilterPanel>
           {list}
         </div>
       ) : (

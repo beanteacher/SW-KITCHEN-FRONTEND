@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   type MemberDto,
@@ -7,9 +8,9 @@ import {
   socialProviderPath,
   SOCIAL_PROVIDER_LABEL,
 } from "@/entities/member";
-import { ApiError } from "@/shared/api";
 import { cn } from "@/shared/lib";
 import { Dialog, standaloneButtonClass, StoreFieldMessage, StorePasswordInput } from "@/shared/ui";
+import { REAUTH_FAILED_MESSAGE, withdrawFailure } from "../lib/withdrawFailure";
 import { useWithdraw } from "../model/useMyPageQueries";
 
 export const WITHDRAW_PATH = "/my?withdraw=1";
@@ -40,9 +41,9 @@ export default function WithdrawDialog({
 }: Props) {
   const { mutate: withdraw, isPending } = useWithdraw();
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(
-    reauthFailed ? "본인 확인에 실패했습니다. 가입한 계정으로 다시 로그인해 주세요." : null,
-  );
+  const [error, setError] = useState<string | null>(reauthFailed ? REAUTH_FAILED_MESSAGE : null);
+  // 진행 중인 주문·반품·교환이 있어 서버가 막았다
+  const [blocked, setBlocked] = useState(false);
   const providerName = provider ? SOCIAL_PROVIDER_LABEL[provider] : "";
   const canWithdraw = hasPassword ? password.length > 0 : reauthenticated;
 
@@ -50,6 +51,7 @@ export default function WithdrawDialog({
   const close = () => {
     setPassword("");
     setError(null);
+    setBlocked(false);
     onClose();
   };
 
@@ -58,18 +60,40 @@ export default function WithdrawDialog({
     withdraw(hasPassword ? password : undefined, {
       onSuccess: onDone,
       onError: (withdrawError) => {
-        if (withdrawError instanceof ApiError && withdrawError.code === "PASSWORD_MISMATCH") {
-          setError("비밀번호가 맞지 않습니다.");
-          return;
-        }
-        if (withdrawError instanceof ApiError && withdrawError.code === "REAUTH_REQUIRED") {
-          setError(`${providerName} 로그인을 다시 해 주세요.`);
-          return;
-        }
-        setError(withdrawError.message);
+        const failure = withdrawFailure(withdrawError, providerName);
+        if (failure.kind === "blocked") setBlocked(true);
+        else setError(failure.message);
       },
     });
   };
+
+  if (blocked)
+    return (
+      <Dialog
+        variant="store"
+        open={open}
+        onClose={close}
+        title="탈퇴 불가"
+        titleClassName="text-danger"
+        actions={
+          <>
+            <Link href="/my/order" className={cn(standaloneButtonClass("line"), SMALL_BUTTON)}>
+              주문 내역 보기
+            </Link>
+            <button
+              type="button"
+              className={cn(standaloneButtonClass(), SMALL_BUTTON)}
+              onClick={close}
+            >
+              확인
+            </button>
+          </>
+        }
+      >
+        진행 중인 주문이 있어 탈퇴할 수 없습니다. 주문이 배송 완료되고 반품·교환 처리가 끝난 뒤 다시
+        시도해 주세요.
+      </Dialog>
+    );
 
   return (
     <Dialog
@@ -103,7 +127,7 @@ export default function WithdrawDialog({
     >
       <ul className="mb-[18px] list-disc pl-[18px] text-[13px] leading-[21px] text-[#555]">
         <li>회원 정보(본인확인 정보·연결된 계정·동의 기록)를 바로 지우며 되돌릴 수 없습니다.</li>
-        <li>법으로 보관해야 하는 주문 기록은 정해진 기간 동안 따로 보관합니다.</li>
+        <li>관련 법령에 따라 주문 기록은 5년간 보관됩니다.</li>
         <li>같은 분이 다시 가입하면 새 계정으로 시작합니다.</li>
       </ul>
       {hasPassword ? (

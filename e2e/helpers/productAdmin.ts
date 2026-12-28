@@ -97,7 +97,7 @@ async function fillProduct(page: Page, key: string, product: ProductSeed) {
     if (option.modelName) await box(page, `${n}번 제조사 모델명`).fill(option.modelName);
     const [width, depth, height] = option.size;
     await box(page, `${n}번 가로 mm`).fill(String(width));
-    await box(page, `${n}번 깊이 mm`).fill(String(depth));
+    await box(page, `${n}번 세로 mm`).fill(String(depth));
     await box(page, `${n}번 높이 mm`).fill(String(height));
     await box(page, `${n}번 정상가`).fill(String(option.listPrice));
     if (option.discount) {

@@ -28,8 +28,13 @@ export const useMyEstimates = (params: EstimateDto.PageParams) =>
     placeholderData: keepPreviousData,
   });
 
-export const useMyEstimate = (id: number) =>
-  useQuery({ queryKey: estimateKeys.myDetail(id), queryFn: () => EstimateApi.myDetail(id) });
+// enabled 가 false 면 읽지 않는다 (주문서가 장바구니 주문일 때)
+export const useMyEstimate = (id: number, enabled = true) =>
+  useQuery({
+    queryKey: estimateKeys.myDetail(id),
+    queryFn: () => EstimateApi.myDetail(id),
+    enabled,
+  });
 
 export const useAdminEstimates = (params: EstimateDto.AdminSearchParams) =>
   useQuery({
@@ -51,6 +56,8 @@ export const useAdminEstimate = (id: number | null) =>
     queryKey: estimateKeys.adminDetail(id ?? 0),
     queryFn: () => EstimateApi.adminDetail(id ?? 0),
     enabled: id !== null,
+    // 견적서 작성 화면은 열고 나서 받은 값을 기다리므로 캐시가 최신이어도 다시 조회한다.
+    refetchOnMount: "always",
   });
 
 // optionId 가 없으면 읽지 않는다

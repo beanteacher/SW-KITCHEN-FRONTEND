@@ -86,8 +86,8 @@ export function useProductListBody(params: ProductDto.AdminSearchParams) {
                   title: "삭제 불가",
                   message: (
                     <>
-                      예약(잡아 둔 수량)이 있는 제품은 삭제할 수 없습니다. 아래 제품을 빼고 다시
-                      골라 주세요. 아무것도 삭제하지 않았습니다.
+                      {error.message} 아래 제품을 빼고 다시 골라 주세요. 아무것도 삭제하지
+                      않았습니다.
                       <NameList names={error.fieldErrors.map((item) => item.message)} />
                     </>
                   ),

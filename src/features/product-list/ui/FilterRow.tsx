@@ -45,7 +45,7 @@ export default function FilterRow({ href, label, count, selected, shape, indent 
         {selected && shape === "checkbox" && <Check className="size-3.5" strokeWidth={3} />}
       </span>
       {label}
-      <span className="text-xs font-normal text-[#ccc]">{count ?? 0}</span>
+      <span className="text-xs font-normal text-[#666]">{count ?? 0}</span>
     </Link>
   );
 }

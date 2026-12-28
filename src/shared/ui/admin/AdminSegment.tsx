@@ -5,6 +5,8 @@ import { cn } from "@/shared/lib";
 interface Option<V extends string> {
   value: V;
   label: string;
+  // 이 버튼만 흐리게 막는다
+  disabled?: boolean;
 }
 
 interface Props<V extends string> {
@@ -33,7 +35,7 @@ export default function AdminSegment<V extends string>({
           key={option.value}
           type="button"
           aria-pressed={option.value === value}
-          disabled={disabled}
+          disabled={disabled || option.disabled}
           onClick={() => option.value !== value && onChange(option.value)}
           className={cn(
             "h-8 cursor-pointer border border-l-0 border-admin-border bg-white text-xs text-[#555] first:rounded-l-[2px] first:border-l last:rounded-r-[2px] disabled:cursor-default disabled:opacity-45 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-white",

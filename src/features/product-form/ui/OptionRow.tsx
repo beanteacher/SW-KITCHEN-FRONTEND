@@ -27,7 +27,7 @@ const DISCOUNT_TYPES: { value: ProductDto.DiscountType; label: string }[] = [
 // 치수 칸 셋
 const SIZE_FIELDS = [
   { key: "widthMm", label: "가로" },
-  { key: "depthMm", label: "깊이" },
+  { key: "depthMm", label: "세로" },
   { key: "heightMm", label: "높이" },
 ] as const;
 

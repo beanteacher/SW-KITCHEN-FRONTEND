@@ -10,8 +10,8 @@ import {
   formatRegion,
   useMyEstimates,
 } from "@/entities/estimate";
-import { formatStoreDate, formatStoreTime, useRedirectWhenNotCustomer } from "@/shared/lib";
-import { ErrorView, Pagination, StatusView, storeButtonClass } from "@/shared/ui";
+import { useRedirectWhenNotCustomer } from "@/shared/lib";
+import { ErrorView, Pagination, StatusView, storeButtonClass, StoreDateTime } from "@/shared/ui";
 
 const PAGE_SIZE = 20;
 
@@ -121,9 +121,9 @@ function Row({ row, onOpen }: RowProps) {
         </Link>
       </td>
       <td>
-        <DateTime value={row.createdAt} />
+        <StoreDateTime value={row.createdAt} />
       </td>
-      <td className="max-md:hidden">{row.revisedAt && <DateTime value={row.revisedAt} />}</td>
+      <td className="max-md:hidden">{row.revisedAt && <StoreDateTime value={row.revisedAt} />}</td>
       <td className="max-md:hidden">{BUSINESS_TYPE_LABEL[row.businessType]}</td>
       <td className="max-xl:hidden">
         <EstimateStatusDots status={row.status} />
@@ -132,15 +132,5 @@ function Row({ row, onOpen }: RowProps) {
         <EstimateStatusBadge status={row.status} />
       </td>
     </tr>
-  );
-}
-
-// 고객 화면 일시: 위 날짜, 아래 작은 회색 시각
-function DateTime({ value }: { value: string }) {
-  return (
-    <span className="inline-flex flex-col leading-[1.35]">
-      <b className="font-medium text-[#222]">{formatStoreDate(value)}</b>
-      <small className="text-xs text-[#9a9a9a]">{formatStoreTime(value)}</small>
-    </span>
   );
 }

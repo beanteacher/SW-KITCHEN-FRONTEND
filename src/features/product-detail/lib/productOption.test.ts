@@ -21,7 +21,7 @@ describe("상세 옵션", () => {
     expect(maxQty(option(1, null))).toBe(99);
   });
 
-  it("사이즈는 천 단위 쉼표를 넣어 가로×깊이×높이 mm 로 보여준다", () => {
+  it("사이즈는 천 단위 쉼표를 넣어 가로×세로×높이 mm 로 보여준다", () => {
     expect(formatSize({ id: 1, widthMm: 1200, depthMm: 600, heightMm: 800 })).toBe(
       "1,200×600×800 mm",
     );

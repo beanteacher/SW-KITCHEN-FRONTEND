@@ -4,10 +4,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authKeys } from "@/features/auth";
-import { MyInfo, MyPageTabs, useMyInfo, WithdrawDialog } from "@/features/my-page";
+import { MyInfo, useMyInfo, WithdrawDialog } from "@/features/my-page";
 import { CustomerPasswordChangeForm } from "@/features/password-change";
 import { ApiError } from "@/shared/api";
-import { ErrorView, PageTitle, StatusView } from "@/shared/ui";
+import { ErrorView, StatusView } from "@/shared/ui";
 
 // 마이페이지 — 내 정보. 고객만 들어온다. 로그인 안 했으면 로그인 화면으로, 직원이면 관리 화면으로
 export default function MyPage() {
@@ -69,14 +69,5 @@ export default function MyPage() {
     );
   };
 
-  return (
-    // 가운데 860px. 좁으면 좌우 20px 만 남긴다
-    <div className="mx-auto max-w-[860px] px-5 pt-10 pb-20">
-      <div className="mb-[18px]">
-        <PageTitle title="마이페이지" />
-      </div>
-      <MyPageTabs />
-      {renderBody()}
-    </div>
-  );
+  return renderBody();
 }

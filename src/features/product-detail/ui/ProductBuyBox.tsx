@@ -1,5 +1,10 @@
+"use client";
+
+import { useState } from "react";
+import { cartAddError, showCartAdded, showCartStaffBlocked, useAddToCart } from "@/entities/cart";
 import type { ProductDto } from "@/entities/product";
 import { formatNumber } from "@/shared/lib";
+import { StoreFieldMessage } from "@/shared/ui";
 import { maxQty } from "../lib/productOption";
 
 // 560×56 검정 버튼. 누를 수 없으면 회색
@@ -7,6 +12,7 @@ const BUY_BUTTON_CLASS =
   "mt-3 h-14 w-full rounded-xl bg-[#1a1b1f] text-lg font-semibold text-white disabled:cursor-default disabled:bg-[#ddd]";
 
 interface Props {
+  product: ProductDto.Detail;
   option: ProductDto.Option;
   qty: number;
   onQtyChange: (qty: number) => void;
@@ -15,7 +21,11 @@ interface Props {
 }
 
 // 수량 · 총 상품금액 · [장바구니 담기]
-export default function ProductBuyBox({ option, qty, onQtyChange, soldOut }: Props) {
+export default function ProductBuyBox({ product, option, qty, onQtyChange, soldOut }: Props) {
+  const addToCart = useAddToCart();
+  // 남은 수량을 넘어 담지 못했을 때 수량 칸 아래 빨간 글씨
+  const [error, setError] = useState<string | null>(null);
+
   if (soldOut) {
     return (
       <>
@@ -38,7 +48,10 @@ export default function ProductBuyBox({ option, qty, onQtyChange, soldOut }: Pro
             type="button"
             aria-label="빼기"
             disabled={qty <= 1}
-            onClick={() => onQtyChange(qty - 1)}
+            onClick={() => {
+              setError(null);
+              onQtyChange(qty - 1);
+            }}
             className="size-8 text-lg text-[#333] disabled:text-[#ccc]"
           >
             −
@@ -50,13 +63,21 @@ export default function ProductBuyBox({ option, qty, onQtyChange, soldOut }: Pro
             type="button"
             aria-label="더하기"
             disabled={qty >= maxQty(option)}
-            onClick={() => onQtyChange(qty + 1)}
+            onClick={() => {
+              setError(null);
+              onQtyChange(qty + 1);
+            }}
             className="size-8 text-lg text-[#333] disabled:text-[#ccc]"
           >
             +
           </button>
         </span>
       </div>
+      {error && (
+        <div className="text-right">
+          <StoreFieldMessage>{error}</StoreFieldMessage>
+        </div>
+      )}
       <p className="mt-5 flex items-baseline justify-end gap-2 text-[13px]">
         총 상품금액
         <b className="text-4xl leading-[44px]">
@@ -64,8 +85,29 @@ export default function ProductBuyBox({ option, qty, onQtyChange, soldOut }: Pro
           <small className="ml-0.5 text-base">원</small>
         </b>
       </p>
-      {/* ponytail: 담기는 아직 아무 일도 하지 않는다. 주문 기능을 만들 때 장바구니에 담고 알림을 띄운다 */}
-      <button type="button" className={BUY_BUTTON_CLASS}>
+      <button
+        type="button"
+        disabled={addToCart.isPending}
+        onClick={() => {
+          setError(null);
+          addToCart.mutate(
+            { productOptionId: option.id, quantity: qty },
+            {
+              onSuccess: () =>
+                showCartAdded({
+                  title: `${product.manufacturer ?? ""} · ${product.name ?? ""}`,
+                  imageUrl: option.mainImageUrl ?? null,
+                }),
+              onError: (failure) => {
+                const result = cartAddError(failure);
+                if (result.staff) showCartStaffBlocked();
+                else setError(result.message);
+              },
+            },
+          );
+        }}
+        className={BUY_BUTTON_CLASS}
+      >
         장바구니 담기
       </button>
     </div>

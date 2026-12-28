@@ -13,20 +13,21 @@ import { useStaffList } from "@/entities/member";
 import { formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
+  AdminRetryError,
   AdminButton,
+  adminButtonClass,
   AdminCheckbox,
   AdminDatePicker,
+  AdminEmptyRow,
   AdminPageHeader,
   AdminSelect,
   AdminTable,
   AdminTd,
   AdminTh,
-  adminButtonClass,
 } from "@/shared/ui/admin";
 import { ALL_STATUSES, type AllListFilters, toAllSearchParams } from "../lib/allListFilters";
 import { useAllListSearchParams } from "../model/useAllListSearchParams";
 import ChangeStaffDialog from "./ChangeStaffDialog";
-import { EmptyRow } from "./ListParts";
 import RequestSearchBox, { TD, TH } from "./RequestSearchBox";
 
 const ORDER_OPTIONS: { value: EstimateDto.AdminOrderBy; label: string }[] = [
@@ -50,7 +51,7 @@ function ExtraRows({
   value: ExtraFilters;
   onChange: (next: ExtraFilters) => void;
 }) {
-  const { data: staffList = [] } = useStaffList();
+  const { data: staffList = [], isError: staffError, refetch: retryStaff } = useStaffList();
   const toggle = (status: EstimateDto.Status) => {
     const has = value.statuses.includes(status);
     // 하나는 남긴다 (모두 끄면 볼 것이 없다)
@@ -95,6 +96,9 @@ function ExtraRows({
             value={value.staffId ?? 0}
             onChange={(id) => onChange({ ...value, staffId: id || null })}
           />
+          {staffError && (
+            <AdminRetryError message="담당자를 불러오지 못했습니다." onRetry={retryStaff} />
+          )}
         </td>
       </tr>
       <tr>
@@ -127,7 +131,12 @@ function ExtraRows({
 export default function EstimateAllManager() {
   const { filters, hrefWith, search, sort, reset } = useAllListSearchParams();
   const { data, isPending, isError, refetch } = useAdminAllEstimates(toAllSearchParams(filters));
-  const [extra, setExtra] = useState<ExtraFilters>(filters);
+  const [extra, setExtra] = useState<ExtraFilters>({
+    statuses: filters.statuses,
+    staffId: filters.staffId,
+    from: filters.from,
+    to: filters.to,
+  });
   const [staffRow, setStaffRow] = useState<EstimateDto.AdminSummary | null>(null);
 
   const renderManage = (row: EstimateDto.AdminSummary) => {
@@ -155,17 +164,17 @@ export default function EstimateAllManager() {
   const renderRows = (): ReactNode => {
     if (isError) {
       return (
-        <EmptyRow colSpan={COLUMN_COUNT}>
+        <AdminEmptyRow colSpan={COLUMN_COUNT}>
           목록을 불러오지 못했습니다.{" "}
           <AdminButton variant="outline" size="compact" onClick={() => refetch()}>
             다시 시도
           </AdminButton>
-        </EmptyRow>
+        </AdminEmptyRow>
       );
     }
-    if (isPending) return <EmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</EmptyRow>;
+    if (isPending) return <AdminEmptyRow colSpan={COLUMN_COUNT}>불러오는 중…</AdminEmptyRow>;
     if (data.content.length === 0) {
-      return <EmptyRow colSpan={COLUMN_COUNT}>찾는 견적이 없습니다.</EmptyRow>;
+      return <AdminEmptyRow colSpan={COLUMN_COUNT}>찾는 견적이 없습니다.</AdminEmptyRow>;
     }
 
     // 번호는 지금 정렬·페이지 기준 순번
@@ -173,7 +182,9 @@ export default function EstimateAllManager() {
     return data.content.map((row, index) => (
       <tr key={row.id}>
         <AdminTd className="h-11">{formatNumber(first + index)}</AdminTd>
-        <AdminTd className="wrap-anywhere">{row.customerName}</AdminTd>
+        <AdminTd className="truncate" title={row.customerName}>
+          {row.customerName}
+        </AdminTd>
         <AdminTd className="text-left wrap-anywhere">
           {/* 아무도 맡지 않은 견적은 열 곳이 없어 글자만 */}
           {!row.storeName ? (
@@ -227,8 +238,12 @@ export default function EstimateAllManager() {
       />
 
       <div className="mb-2 flex items-end justify-between gap-2">
-        <p>
-          검색 결과 <b className="text-admin-error">{formatNumber(data?.totalElements ?? 0)}</b>건
+        <p className="min-h-[1lh]">
+          {data && !isError && (
+            <>
+              검색 결과 <b className="text-admin-error">{formatNumber(data.totalElements)}</b>건
+            </>
+          )}
         </p>
         <AdminSelect
           aria-label="정렬"
@@ -242,7 +257,7 @@ export default function EstimateAllManager() {
         <table className="w-full table-fixed border-collapse text-[13px] leading-[18px]">
           <colgroup>
             <col className="w-12" />
-            <col className="w-[68px]" />
+            <col className="w-[88px]" />
             <col />
             <col className="w-[104px]" />
             <col className="w-24" />

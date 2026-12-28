@@ -7,6 +7,7 @@ import {
 } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { BASE_URL, STORAGE_ORIGIN } from "./helpers/local";
 import { WATCH_BROWSER_URL } from "./watchBrowser";
 
 // 로컬 첫 관리자 계정. DB 에 다른 비밀번호로 만들어져 있으면 E2E_PASSWORD 로 넘긴다
@@ -109,12 +110,22 @@ const EXPECTED = [
   /Failed to execute 'measure' on 'Performance': '\u200b.+ \[Prerender\]' cannot have a negative time stamp/,
 ];
 
+// Safari 만 남기는 두 가지. 화면 동작과 상관없다
+// - 위 React 성능 기록 버그를 Safari 는 "Type error" 로만 적는다. 같은 버그인지는 그 함수 이름으로 가린다
+// - 화면을 떠나며(다음 테스트가 빈 화면으로 감) 끊긴 이 앱 주소 요청을 Safari 는 "access control checks" 로 적는다.
+//   이 앱은 프론트와 같은 주소로만 요청하므로 진짜 접근 제어 오류가 아니다
+const isSafariNoise = (error: Error) =>
+  (error.message === "Type error" && !!error.stack?.includes("flushComponentPerformance")) ||
+  isCanceledRequest(error.stack?.split("\n")[0] ?? "");
+const isCanceledRequest = (line: string) =>
+  line.startsWith(`Fetch API cannot load ${BASE_URL}/api/`) &&
+  line.endsWith(" due to access control checks.");
+
 // 로컬 이미지 저장소(LocalStack 무료판)는 다시 켜면 올린 파일이 사라진다. 로컬에서는 사진이 없어도 되므로
 // 그 저장소의 파일을 못 불러온 오류는 세지 않는다 (다른 주소의 404 는 그대로 센다)
-const LOCAL_STORAGE_ORIGIN = "http://localhost:4566/";
 const isLocalStorageMiss = (message: ConsoleMessage) =>
   message.text().startsWith("Failed to load resource") &&
-  message.location().url.startsWith(LOCAL_STORAGE_ORIGIN);
+  message.location().url.startsWith(STORAGE_ORIGIN);
 
 // 눈으로 보며 돌릴 때(E2E_WATCH=1)는 미리 띄운 Chrome 에 붙어 첫 탭 하나에서 이어 간다. 테스트가 실패해도 창은 닫지 않는다.
 // 테스트 사이에는 쿠키와 바꿔 끼운 응답(page.route)을 지운다. 다른 사람으로 로그인해 보는 테스트(browser.newPage)만 창이 하나 더 뜬다
@@ -182,6 +193,7 @@ export const test = base.extend<{ consoleErrors: string[]; expectedConsoleErrors
       };
       const onPageError = (error: Error) => {
         if (expected.some((pattern) => pattern.test(error.message))) return;
+        if (isSafariNoise(error)) return;
         errors.push(`${new URL(page.url()).pathname}: ${error.message}`);
       };
       page.on("console", onConsole);

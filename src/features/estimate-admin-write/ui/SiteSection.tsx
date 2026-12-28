@@ -14,11 +14,11 @@ import {
   AdminDatePicker,
   AdminFieldError,
   AdminInput,
+  AdminSection,
   AdminSegment,
   AdminTable,
 } from "@/shared/ui/admin";
 import type { EstimateWriteSchema } from "../model/schema/estimateWriteSchema";
-import WriteSection from "./WriteSection";
 
 const TH =
   "w-[140px] border-b border-admin-head-line bg-admin-fill px-4 py-2 text-center font-semibold text-admin-text";
@@ -78,7 +78,7 @@ export default function SiteSection({ request, readOnly }: Props) {
 
   if (readOnly) {
     return (
-      <WriteSection title="현장 확인 정보">
+      <AdminSection title="현장 확인 정보">
         <AdminTable>
           <table className="w-full border-collapse [&_tr:last-child>*]:border-b-0">
             <tbody>
@@ -109,12 +109,12 @@ export default function SiteSection({ request, readOnly }: Props) {
             </tbody>
           </table>
         </AdminTable>
-      </WriteSection>
+      </AdminSection>
     );
   }
 
   return (
-    <WriteSection
+    <AdminSection
       title="현장 확인 정보"
       note="처음에는 요청서 값이 들어 있습니다. 현장에서 확인한 값으로 고쳐 주세요"
     >
@@ -237,6 +237,6 @@ export default function SiteSection({ request, readOnly }: Props) {
           </tbody>
         </table>
       </AdminTable>
-    </WriteSection>
+    </AdminSection>
   );
 }
