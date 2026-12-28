@@ -69,7 +69,7 @@ interface Props {
   waitingInquiryCount?: number;
 }
 
-// 고른 메뉴는 회색 바탕 + 굵게 + 왼쪽 검정 막대
+// 묶음 이름과 구분하도록 고른 메뉴는 파란 글자와 왼쪽 선으로 강조한다
 export default function AdminMenu({
   activePath,
   role,
@@ -90,9 +90,7 @@ export default function AdminMenu({
     <nav aria-label="관리 메뉴">
       {MENU_GROUPS.map((group) => (
         <div key={group.title} className="[&+&]:mt-3">
-          <p className="px-5 py-2 text-xs leading-[normal] font-semibold text-admin-muted">
-            {group.title}
-          </p>
+          <p className="px-5 py-1.5 text-base leading-[normal] font-bold text-ink">{group.title}</p>
           <ul>
             {group.items
               .filter((item) => !item.adminOnly || role === "ADMIN")
@@ -107,7 +105,7 @@ export default function AdminMenu({
                       className={cn(
                         "block px-5 py-2.5 text-sm leading-[normal]",
                         active
-                          ? "bg-admin-cell-vline font-bold text-black shadow-[inset_3px_0_0_var(--color-ink)]"
+                          ? "bg-admin-menu-active font-bold text-edit shadow-[inset_3px_0_0_currentColor]"
                           : "text-admin-text hover:bg-gray-50",
                       )}
                     >
