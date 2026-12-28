@@ -56,6 +56,8 @@ export const useAdminEstimate = (id: number | null) =>
     queryKey: estimateKeys.adminDetail(id ?? 0),
     queryFn: () => EstimateApi.adminDetail(id ?? 0),
     enabled: id !== null,
+    // 견적서 작성 화면은 열고 나서 받은 값을 기다리므로 캐시가 최신이어도 다시 조회한다.
+    refetchOnMount: "always",
   });
 
 // optionId 가 없으면 읽지 않는다

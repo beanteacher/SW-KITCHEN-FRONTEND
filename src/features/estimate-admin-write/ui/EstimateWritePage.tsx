@@ -34,7 +34,7 @@ export default function EstimateWritePage({ renderProductPicker }: Props) {
   // 주소의 id. 숫자가 아니면 없는 견적으로 본다
   const id = Number(useParams<{ id: string }>().id);
   const validId = Number.isInteger(id) && id > 0;
-  const { data, error, isPending, isFetchedAfterMount, refetch } = useAdminEstimate(
+  const { data, error, isPending, isFetching, isFetchedAfterMount, refetch } = useAdminEstimate(
     validId ? id : null,
   );
 
@@ -47,8 +47,8 @@ export default function EstimateWritePage({ renderProductPicker }: Props) {
       <ErrorView message="견적을 불러오지 못했습니다." onRetry={() => refetch()} variant="admin" />
     );
   }
-  // 폼은 처음 받은 값으로만 채워진다. 전에 받아 둔 값이 있어도 이번에 새로 받을 때까지 기다린다
-  if (isPending || !isFetchedAfterMount) {
+  // 폼은 처음 받은 값으로만 채워진다. 받아 둔 값이 있으면 화면을 연 뒤 첫 조회가 진행 중일 때만 기다린다
+  if (isPending || (isFetching && !isFetchedAfterMount)) {
     return <StatusView message="불러오는 중…" />;
   }
   if (data.status === "REQUESTED") {
