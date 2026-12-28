@@ -242,7 +242,9 @@ test("고객이 제품 카드의 [담기]로 신제품·재고품을 담고, 장
   await addFromCard(page, "worktable", 1);
   await addFromCard(page, "showcase", 1);
 
-  await page.goto("/cart");
+  await expect(page.getByRole("link", { name: "장바구니 2개" })).toBeVisible();
+  await page.getByRole("link", { name: /장바구니에 상품을 담았습니다/ }).click();
+  await expect(page).toHaveURL(/\/cart$/);
   const worktable = page
     .locator("div.relative")
     .filter({ has: page.getByRole("link", { name: PRODUCTS.worktable.name }) });

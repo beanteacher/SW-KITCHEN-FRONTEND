@@ -51,7 +51,12 @@ const buttons = (elements: Element[]) =>
 const button = (elements: Element[], name: string) =>
   buttons(elements).find((p) => p["aria-label"] === name || p.children === name)!;
 const router = { replace: vi.fn(), push: vi.fn() };
-const client = { invalidateQueries: vi.fn(), setQueryData: vi.fn(), fetchQuery: vi.fn() };
+const client = {
+  cancelQueries: vi.fn(),
+  invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  fetchQuery: vi.fn(),
+};
 const mutation = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@tanstack/react-query", () => ({
@@ -61,7 +66,7 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/shared/lib", async (original) => ({
   ...(await original<typeof import("@/shared/lib")>()),
   useRedirectWhenNotCustomer: () => false,
-  useLeaveGuard: () => ({}),
+  useLeaveGuard: () => ({ navigate: router.push }),
   toast: vi.fn(),
 }));
 const api = { claim: vi.fn(), recart: vi.fn() };

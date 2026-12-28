@@ -8,13 +8,16 @@ export const cartKeys = {
   all: ["cart"] as const,
 };
 
-export const useCart = () =>
-  useQuery({ queryKey: cartKeys.all, queryFn: CartApi.get, retry: false });
+export const useCart = (enabled = true) =>
+  useQuery({ queryKey: cartKeys.all, queryFn: CartApi.get, retry: false, enabled });
 
 // 바꾸는 요청은 모두 바뀐 장바구니를 돌려주므로 그것으로 바꿔 둔다
 export const useSetCart = () => {
   const queryClient = useQueryClient();
-  return (cart: CartDto.Cart) => queryClient.setQueryData(cartKeys.all, cart);
+  return (cart: CartDto.Cart) => {
+    void queryClient.cancelQueries({ queryKey: cartKeys.all });
+    queryClient.setQueryData(cartKeys.all, cart);
+  };
 };
 
 export const useAddToCart = () => useMutation({ mutationFn: CartApi.add, onSuccess: useSetCart() });

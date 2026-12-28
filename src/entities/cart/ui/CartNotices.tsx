@@ -1,35 +1,60 @@
 "use client";
 
-import { Refrigerator } from "lucide-react";
+import { useEffect } from "react";
+import Link from "next/link";
+import { ChevronRight, Refrigerator } from "lucide-react";
 import { cn } from "@/shared/lib";
 import { Dialog, storeButtonClass } from "@/shared/ui";
-import { useCartNoticeStore } from "../model/cartNoticeStore";
+import {
+  closeCartAdded,
+  setCartNoticeFocused,
+  setCartNoticeHovered,
+  useCartNoticeStore,
+} from "../model/cartNoticeStore";
 
 // 쇼핑몰에 한 번 붙인다. 담은 뒤 오른쪽 위 알림(머리글이 스크롤되므로 화면에 고정)과 담당자 담기 막힘 창
 export default function CartNotices() {
-  const { added, staffBlocked, closeStaffBlocked } = useCartNoticeStore();
+  const { added, visible, sequence, staffBlocked, closeStaffBlocked } = useCartNoticeStore();
+  useEffect(() => closeCartAdded, []);
 
   return (
     <>
-      {added && (
-        <div
-          role="status"
-          className="fixed top-4 right-4 z-30 flex w-[304px] items-center gap-3 border border-[#ddd] bg-white px-4 py-3 text-sm text-[#333] shadow-[0_2px_8px_rgba(0,0,0,.12)]"
+      <div role="status" className="fixed top-16 right-4 z-30 pointer-events-none">
+        <Link
+          href="/cart"
+          prefetch={false}
+          inert={!visible}
+          aria-hidden={!visible}
+          onClick={closeCartAdded}
+          onMouseEnter={() => setCartNoticeHovered(true)}
+          onMouseLeave={() => setCartNoticeHovered(false)}
+          onFocus={() => setCartNoticeFocused(true)}
+          onBlur={() => setCartNoticeFocused(false)}
+          className={cn(
+            "flex w-[min(340px,calc(100vw-32px))] items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_8px_32px_rgba(0,0,0,0.12)] ring-1 ring-ink hover:bg-neutral-50",
+            "transition-[opacity,translate,scale,background-color,visibility] ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:active:scale-[0.98] motion-reduce:transition-[opacity,visibility]",
+            visible
+              ? "pointer-events-auto opacity-100 duration-200"
+              : "invisible opacity-0 duration-150 motion-safe:-translate-y-2",
+          )}
         >
-          <span className="grid h-[60px] w-[46px] flex-none place-items-center overflow-hidden bg-[#f5f5f5] text-[#a3a3a3]">
-            {added.imageUrl ? (
+          <span className="grid size-12 flex-none place-items-center overflow-hidden rounded-lg bg-[#f5f5f5] text-[#a3a3a3]">
+            {added?.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={added.imageUrl} alt="" className="size-full object-cover" />
             ) : (
-              <Refrigerator className="w-[70%]" strokeWidth={1.5} aria-hidden />
+              <Refrigerator className="w-[60%]" strokeWidth={1.5} aria-hidden />
             )}
           </span>
-          <p className="min-w-0 leading-normal">
-            <span className="block truncate text-[#999]">{added.title}</span>
-            장바구니에 상품을 담았습니다.
-          </p>
-        </div>
-      )}
+          <span key={sequence} className="min-w-0 flex-1 leading-normal">
+            <span className="block text-sm font-bold text-ink">
+              {added && "장바구니에 상품을 담았습니다."}
+            </span>
+            <span className="block truncate text-[13px] text-[#565e67]">{added?.title}</span>
+          </span>
+          <ChevronRight className="size-5 flex-none text-gray-400" aria-hidden />
+        </Link>
+      </div>
       <Dialog
         variant="store"
         open={staffBlocked}

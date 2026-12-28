@@ -64,6 +64,7 @@ export default function OrderActions({ order, memberName, layout }: Props) {
     setBusy(true);
     try {
       const result = await OrderApi.recart(order.id);
+      await queryClient.cancelQueries({ queryKey: cartKeys.all });
       queryClient.invalidateQueries({ queryKey: cartKeys.all });
       if (result.skipped.length === 0) {
         const more = order.itemCount > 1 ? ` 외 ${order.itemCount - 1}건` : "";

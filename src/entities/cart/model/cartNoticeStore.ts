@@ -1,13 +1,15 @@
 import { create } from "zustand";
 
 interface Added {
-  // 위 회색 줄 ("제조사 · 제품명", 주문 다시 담기는 "대표 품명 외 N건")
+  // 아래 회색 줄 ("제조사 · 제품명", 주문 다시 담기는 "대표 품명 외 N건")
   title: string;
   imageUrl: string | null;
 }
 
 interface CartNoticeState {
   added: Added | null;
+  visible: boolean;
+  sequence: number;
   // 담당자·관리자가 담으려 했다 (안내 창 "담기 불가")
   staffBlocked: boolean;
   closeStaffBlocked: () => void;
@@ -18,15 +20,42 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 export const useCartNoticeStore = create<CartNoticeState>()((set) => ({
   added: null,
+  visible: false,
+  sequence: 0,
   staffBlocked: false,
   closeStaffBlocked: () => set({ staffBlocked: false }),
 }));
 
-// 담은 뒤 화면 오른쪽 위에 3초 동안 "{title} / 장바구니에 상품을 담았습니다."
-export function showCartAdded(added: Added) {
+let hovered = false;
+let focused = false;
+
+export function closeCartAdded() {
   clearTimeout(timer);
-  useCartNoticeStore.setState({ added });
-  timer = setTimeout(() => useCartNoticeStore.setState({ added: null }), NOTICE_MS);
+  hovered = focused = false;
+  // 퇴장 전환 중에도 마지막 상품을 보여 준다.
+  useCartNoticeStore.setState({ visible: false });
+}
+
+function restartTimer() {
+  clearTimeout(timer);
+  if (!hovered && !focused && useCartNoticeStore.getState().visible) {
+    timer = setTimeout(closeCartAdded, NOTICE_MS);
+  }
+}
+
+export function setCartNoticeHovered(value: boolean) {
+  hovered = value;
+  restartTimer();
+}
+
+export function setCartNoticeFocused(value: boolean) {
+  focused = value;
+  restartTimer();
+}
+
+export function showCartAdded(added: Added) {
+  useCartNoticeStore.setState(({ sequence }) => ({ added, visible: true, sequence: sequence + 1 }));
+  restartTimer();
 }
 
 export function showCartStaffBlocked() {

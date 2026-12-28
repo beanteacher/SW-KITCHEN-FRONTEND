@@ -25,7 +25,7 @@ export default function StoreNav({ activePath }: Props) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-full items-center px-1 text-xs xl:px-2 xl:text-base",
+              "flex h-full items-center px-1 whitespace-nowrap text-xs max-[780px]:text-[11px] xl:px-2 xl:text-base",
               active ? "font-bold text-white" : "font-medium text-white/80",
             )}
           >
