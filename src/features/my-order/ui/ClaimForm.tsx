@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { notFound, useRouter } from "next/navigation";
+import { notFound } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
   CLAIM_REASON_LABEL,
@@ -14,7 +14,14 @@ import {
 } from "@/entities/order";
 import { ApiError, toApiError } from "@/shared/api";
 import { cn, formatPrice, toast, useLeaveGuard, useRedirectWhenNotCustomer } from "@/shared/lib";
-import { Dialog, ErrorView, StatusView, storeButtonClass, StoreFieldMessage } from "@/shared/ui";
+import {
+  Dialog,
+  ErrorView,
+  StatusView,
+  storeButtonClass,
+  StoreFieldMessage,
+  StoreLeaveDialog,
+} from "@/shared/ui";
 import {
   blockedNote,
   checkClaim,
@@ -40,7 +47,6 @@ export default function ClaimForm({ id, memberName }: { id: number; memberName: 
 }
 
 function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberName: string }) {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ClaimDraft>({
     claimType: "RETURN",
@@ -120,7 +126,7 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
       queryClient.setQueryData(orderKeys.detail(order.id), detail);
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
       toast(isReturn ? "반품을 신청했습니다." : "교환을 신청했습니다.");
-      router.push(`/my/order/${order.id}`);
+      leaveGuard.navigate(`/my/order/${order.id}`);
     } catch (error) {
       const found = claimFailure(
         toApiError(error),
@@ -413,7 +419,7 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
       <Dialog
         variant="store"
         open={blocked !== null}
-        onClose={() => router.push(`/my/order/${order.id}`)}
+        onClose={() => leaveGuard.navigate(`/my/order/${order.id}`)}
         title="신청 불가"
         titleClassName="text-danger"
         actions={
@@ -421,7 +427,7 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
             type="button"
             onClick={() => {
               queryClient.invalidateQueries({ queryKey: orderKeys.all });
-              router.push(`/my/order/${order.id}`);
+              leaveGuard.navigate(`/my/order/${order.id}`);
             }}
             className={cn(storeButtonClass({ size: "sm" }), "px-6")}
           >
@@ -431,32 +437,7 @@ function ClaimFormBody({ order, memberName }: { order: OrderDto.Detail; memberNa
       >
         {blocked}
       </Dialog>
-      <Dialog
-        variant="store"
-        open={leaveGuard.pendingHref !== null}
-        onClose={leaveGuard.stay}
-        title="작성을 그만둘까요?"
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={leaveGuard.stay}
-              className={cn(storeButtonClass({ variant: "line", size: "sm" }), "px-6")}
-            >
-              계속 작성
-            </button>
-            <button
-              type="button"
-              onClick={leaveGuard.leave}
-              className={cn(storeButtonClass({ variant: "danger", size: "sm" }), "px-6")}
-            >
-              나가기
-            </button>
-          </>
-        }
-      >
-        입력한 내용은 저장되지 않습니다.
-      </Dialog>
+      <StoreLeaveDialog guard={leaveGuard} />
     </>
   );
 }

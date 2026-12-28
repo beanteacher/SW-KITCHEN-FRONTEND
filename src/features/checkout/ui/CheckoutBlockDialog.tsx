@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { cn } from "@/shared/lib";
 import { Dialog, storeButtonClass } from "@/shared/ui";
 
@@ -15,11 +14,11 @@ export type BlockNotice =
 interface Props {
   notice: BlockNotice;
   onClose: () => void;
+  onNavigate: (href: string) => void;
 }
 
-export default function CheckoutBlockDialog({ notice, onClose }: Props) {
-  const router = useRouter();
-  const go = (href: string) => () => router.push(href);
+export default function CheckoutBlockDialog({ notice, onClose, onNavigate }: Props) {
+  const go = (href: string) => () => onNavigate(href);
 
   const { title, body, action } = (() => {
     switch (notice.kind) {

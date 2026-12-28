@@ -23,8 +23,9 @@ import {
   requestPayment,
   todayIso,
   formatStoreDay,
+  useLeaveGuard,
 } from "@/shared/lib";
-import { StoreFieldMessage, storeFormInputClass } from "@/shared/ui";
+import { StoreLeaveDialog, StoreFieldMessage, storeFormInputClass } from "@/shared/ui";
 import { toCheckoutError } from "../lib/checkoutError";
 import { depositDueDate } from "../lib/depositDue";
 import { CheckoutSchema } from "../model/schema/checkoutSchema";
@@ -77,7 +78,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
     reset,
     watch,
     getValues,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm<FormValues>({
     resolver: zodResolver(CheckoutSchema.FormSchema),
     defaultValues: {
@@ -98,6 +99,19 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
   }, [basedOn, hasCustom, setValue]);
   const paymentMethod = watch("paymentMethod");
   const save = watch("save");
+  // 배송지를 바꿀 때 reset 으로 유지한 요청 사항도 고객이 직접 입력한 값이다.
+  const request = watch("deliveryRequest");
+  const edited = Boolean(
+    request ||
+    (!chosen &&
+      (dirtyFields.recipientName ||
+        dirtyFields.recipientPhone ||
+        dirtyFields.zipCode ||
+        dirtyFields.address ||
+        dirtyFields.addressDetail ||
+        (save && dirtyFields.saveLabel))),
+  );
+  const guard = useLeaveGuard(edited && !paying && notice?.kind !== "slow");
   const full = addresses.length >= MAX_DELIVERY_ADDRESSES;
 
   // 주문 상품 줄과 금액 칸
@@ -201,6 +215,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
     if (paying || notice?.kind === "slow") return;
     setPayError(null);
     setPaying(true);
+    await guard.finish();
     const base: OrderDto.CheckoutBase = {
       paymentMethod: values.paymentMethod,
       recipientName: values.recipientName.trim(),
@@ -215,6 +230,7 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
           saveAddress: { label: values.saveLabel.trim(), asDefault: values.saveAsDefault },
         }),
     };
+    let completed = false;
     let confirming = false;
     try {
       const window =
@@ -256,11 +272,12 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
         queryClient.invalidateQueries({ queryKey: deliveryAddressKeys.list() });
       }
       queryClient.setQueryData(orderKeys.detail(detail.id), detail);
+      completed = true;
       router.replace(`/order/${detail.id}/complete`);
     } catch (error) {
       showError(error, confirming);
     } finally {
-      setPaying(false);
+      if (!completed) setPaying(false);
     }
   });
 
@@ -617,9 +634,11 @@ export default function CheckoutForm({ target, member, addresses }: Props) {
       {notice && (
         <CheckoutBlockDialog
           notice={notice}
+          onNavigate={guard.ask}
           onClose={() => (notice.kind === "slow" ? router.replace("/my/order") : setNotice(null))}
         />
       )}
+      <StoreLeaveDialog guard={guard} />
     </form>
   );
 }

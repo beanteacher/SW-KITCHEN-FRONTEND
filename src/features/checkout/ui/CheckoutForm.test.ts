@@ -41,6 +41,8 @@ function draw(render: () => Element) {
 }
 const router = { replace: vi.fn(), push: vi.fn() };
 const client = { invalidateQueries: vi.fn(), setQueryData: vi.fn() };
+const guard = vi.hoisted(() => vi.fn(() => ({ finish: vi.fn() })));
+const fields = new Set<string>();
 const payment = vi.fn(() => "closed");
 const query = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -52,6 +54,7 @@ vi.mock("@/shared/lib", async (original) => ({
   ...(await original<typeof import("@/shared/lib")>()),
   useRedirectWhenNotCustomer: () => false,
   requestPayment: () => payment(),
+  useLeaveGuard: guard,
 }));
 const api = { placeEstimate: vi.fn(), confirmPayment: vi.fn() };
 vi.mock("@/entities/order", async (original) => ({
@@ -63,9 +66,12 @@ vi.mock("@/entities/order", async (original) => ({
 const setValue = vi.fn();
 vi.mock("react-hook-form", () => ({
   useForm: () => ({
-    watch: (key: string) => (key === "paymentMethod" ? "VIRTUAL_ACCOUNT" : false),
+    watch: (key: string) => (key === "paymentMethod" ? "VIRTUAL_ACCOUNT" : fields.has(key)),
     register: vi.fn(),
-    formState: { errors: {} },
+    formState: {
+      errors: {},
+      dirtyFields: Object.fromEntries([...fields].map((field) => [field, true])),
+    },
     handleSubmit: (fn: unknown) => fn,
     setValue,
   }),
@@ -73,6 +79,7 @@ vi.mock("react-hook-form", () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   state.length = 0;
+  fields.clear();
   query.mockReturnValue({});
 });
 
@@ -158,4 +165,34 @@ it("결제 확인 중 창을 닫으면 주문 내역으로 이동하며 재제�
   ).toBe(true);
   await next[0].props.onSubmit(values);
   expect(api.placeEstimate).toHaveBeenCalledTimes(1);
+});
+
+it("기본 배송지와 동의만 있으면 묻지 않고 배송지나 요청 사항을 직접 쓰면 묻는다", () => {
+  checkout(estimate(null));
+  expect(guard).toHaveBeenLastCalledWith(false);
+  fields.add("customAgreed");
+  fields.add("escrow");
+  checkout(estimate(null));
+  expect(guard).toHaveBeenLastCalledWith(false);
+  fields.add("addressDetail");
+  checkout(estimate(null));
+  expect(guard).toHaveBeenLastCalledWith(true);
+  fields.clear();
+  fields.add("deliveryRequest");
+  checkout(estimate(null));
+  expect(guard).toHaveBeenLastCalledWith(true);
+});
+
+it("요청 사항이 있어도 결제 중과 성공 뒤에는 묻지 않는다", async () => {
+  fields.add("deliveryRequest");
+  api.placeEstimate.mockResolvedValue({ orderId: 7 });
+  payment.mockReturnValueOnce("done");
+  api.confirmPayment.mockResolvedValue({ id: 7 });
+  const target = estimate(null);
+  const submit = checkout(target)[0].props.onSubmit({ recipientName: "가", addressDetail: "나" });
+  checkout(target);
+  expect(guard).toHaveBeenLastCalledWith(false);
+  await submit;
+  checkout(target);
+  expect(guard).toHaveBeenLastCalledWith(false);
 });

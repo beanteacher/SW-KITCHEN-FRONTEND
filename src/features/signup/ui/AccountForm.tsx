@@ -24,12 +24,13 @@ interface Props {
     values: SignupSchema.AccountFormValues,
     setServerError: (error: unknown) => void,
   ) => void;
+  onDirtyChange?: (dirty: boolean) => void;
   // 아이디 중복 확인을 통과하고 규칙을 다 채웠는지. 아래 [가입하기] 를 켜고 끈다
   onReadyChange: (ready: boolean) => void;
 }
 
 // ③ 아이디·비밀번호. 맨 위에 본인확인으로 받은 정보를 고칠 수 없는 칸으로 둔다
-export default function AccountForm({ verified, onSubmit, onReadyChange }: Props) {
+export default function AccountForm({ verified, onSubmit, onReadyChange, onDirtyChange }: Props) {
   const { mutate: checkUserId, isPending: checking } = useCheckUserId();
   // 중복 확인을 통과한 아이디. 아이디를 고치면 다시 확인해야 한다
   const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
@@ -49,6 +50,8 @@ export default function AccountForm({ verified, onSubmit, onReadyChange }: Props
     control,
     name: ["userId", "password", "passwordConfirm"],
   });
+  const dirty = Boolean(userId || password || passwordConfirm);
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const userIdOk = checkedUserId !== null && checkedUserId === userId.trim();
   const ready =
     userIdOk && SignupSchema.AccountSchema.safeParse({ userId, password, passwordConfirm }).success;

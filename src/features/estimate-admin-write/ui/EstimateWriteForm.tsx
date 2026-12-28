@@ -65,7 +65,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
   const [shortByKey, setShortByKey] = useState<Record<string, number>>({});
   const noticeRef = useRef<HTMLDivElement>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
-  // 고친 게 있는 채 [← 목록]·메뉴를 누르면 묻고, 창 닫기·새로 고침은 브라우저가 묻는다
+  // 고친 게 있는 채 [← 목록]·메뉴·뒤로 가기를 누르면 묻고, 창 닫기·새로 고침은 브라우저가 묻는다
   const leaveGuard = useLeaveGuard(!readOnly && form.formState.isDirty);
 
   const showNotice = (message: string, reload = false) => {
@@ -214,6 +214,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
       </div>
       {!readOnly && (
         <CancelEstimateDialog
+          onCanceled={() => leaveGuard.navigate("/admin/estimate?tab=canceled")}
           open={cancelOpen}
           onClose={() => setCancelOpen(false)}
           estimateId={detail.id}

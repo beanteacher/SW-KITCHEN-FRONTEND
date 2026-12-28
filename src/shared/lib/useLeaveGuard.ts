@@ -1,20 +1,27 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { createLeaveHistory } from "./leaveHistory";
 
-// 고친 내용이 있는 채 떠나려 하면 묻는다.
-// 화면 안 링크(메뉴·머리글 등)는 가로채서 pendingHref 를 주고, 창 닫기·새로 고침은 브라우저 확인 창에 맡긴다
-// ponytail: 브라우저 뒤로 가기는 가로채지 않는다. 필요하면 history 를 쌓아 막는 방식을 더한다
+// 링크와 뒤로 가기는 화면에서 묻고 새로 고침·창 닫기는 브라우저가 묻는다.
 export function useLeaveGuard(dirty: boolean) {
   const router = useRouter();
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [pending, setPending] = useState<string | (() => void) | null>(null);
+  const guard = useRef<ReturnType<typeof createLeaveHistory> | null>(null);
+  const leaving = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!dirty) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    leaving.current = false;
+    guard.current ??= createLeaveHistory(window, () => setPending("back"));
+    const stop = guard.current.start();
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!leaving.current) event.preventDefault();
+    };
     const onClick = (event: MouseEvent) => {
       if (
+        leaving.current ||
         event.defaultPrevented ||
         event.button !== 0 ||
         event.metaKey ||
@@ -28,23 +35,46 @@ export function useLeaveGuard(dirty: boolean) {
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
       event.preventDefault();
       event.stopPropagation();
-      setPendingHref(url.pathname + url.search);
+      setPending(url.pathname + url.search + url.hash);
     };
     window.addEventListener("beforeunload", onBeforeUnload);
     document.addEventListener("click", onClick, true);
     return () => {
+      stop();
       window.removeEventListener("beforeunload", onBeforeUnload);
       document.removeEventListener("click", onClick, true);
     };
   }, [dirty]);
 
+  const finish = async () => {
+    leaving.current = true;
+    setPending(null);
+    await guard.current?.clear();
+  };
+  const navigate = async (href: string) => {
+    await finish();
+    router.push(href);
+  };
   return {
-    pendingHref,
-    stay: () => setPendingHref(null),
-    leave: () => {
-      const href = pendingHref;
-      setPendingHref(null);
-      if (href) router.push(href);
+    pendingHref:
+      dirty && pending !== null ? (typeof pending === "string" ? pending : "action") : null,
+    stay: () => setPending(null),
+    ask: (target: string | (() => void)) => {
+      if (dirty) setPending(() => target);
+      else if (typeof target === "string") void navigate(target);
+      else target();
+    },
+    finish,
+    navigate,
+    leave: async () => {
+      leaving.current = true;
+      setPending(null);
+      if (pending === "back") await guard.current?.back();
+      else if (typeof pending === "string") await navigate(pending);
+      else if (pending) {
+        await finish();
+        pending();
+      }
     },
   };
 }

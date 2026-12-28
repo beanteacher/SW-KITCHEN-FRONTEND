@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { BUSINESS_TYPE_LABEL, type EstimateDto } from "@/entities/estimate";
@@ -71,7 +70,6 @@ interface Props {
 
 // 견적 요청·요청서 수정 (한 페이지 네 묶음 + 처음 요청 때만 주문제작품 동의)
 export default function EstimateRequestForm({ mode, customerName, customerPhone }: Props) {
-  const router = useRouter();
   const editing = mode.kind === "edit";
   const create = useCreateEstimate();
   const update = useUpdateEstimate(editing ? mode.id : 0);
@@ -113,13 +111,13 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
       if (editing) {
         await update.mutateAsync({ ...body, version: mode.version });
         toast("요청서를 수정했습니다.");
-        router.push(`/support/estimate/${mode.id}`);
+        leaveGuard.navigate(`/support/estimate/${mode.id}`);
       } else {
         const created = await create.mutateAsync({
           ...body,
           customAgreement: values.customAgreement,
         });
-        router.push(`/support/estimate/done?id=${created.id}`);
+        leaveGuard.navigate(`/support/estimate/done?id=${created.id}`);
       }
     } catch (error) {
       onServerError(error);
@@ -465,7 +463,7 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
             <>
               <button
                 type="button"
-                onClick={() => router.push(`/support/estimate/${mode.id}`)}
+                onClick={() => leaveGuard.ask(`/support/estimate/${mode.id}`)}
                 className={storeButtonClass({ variant: "line" })}
               >
                 취소
@@ -491,13 +489,13 @@ export default function EstimateRequestForm({ mode, customerName, customerPhone 
         <Dialog
           variant="store"
           open={blocked}
-          onClose={() => router.push(`/support/estimate/${mode.id}`)}
+          onClose={() => leaveGuard.navigate(`/support/estimate/${mode.id}`)}
           title="수정할 수 없음"
           titleClassName="text-danger"
           actions={
             <button
               type="button"
-              onClick={() => router.push(`/support/estimate/${mode.id}`)}
+              onClick={() => leaveGuard.navigate(`/support/estimate/${mode.id}`)}
               className={cn(storeButtonClass({ size: "sm" }), "px-6")}
             >
               확인

@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toApiError } from "@/shared/api";
@@ -39,7 +38,6 @@ interface Props {
 
 // 문의 작성. 등록하면 고치거나 지울 수 없어 한 번 묻는다
 export default function InquiryForm({ board }: Props) {
-  const router = useRouter();
   const id = useId();
   const { name, path, placeholder } = INQUIRY_BOARD[board];
   const create = useCreateInquiry();
@@ -66,7 +64,7 @@ export default function InquiryForm({ board }: Props) {
       const created = await create.mutateAsync(InquirySchema.toCreateBody(getValues()));
       setConfirming(false);
       toast("문의를 등록했습니다.");
-      router.push(`${path}/${created.id}`);
+      leaveGuard.navigate(`${path}/${created.id}`);
     } catch (error) {
       setConfirming(false);
       if (toApiError(error).status === 401) {

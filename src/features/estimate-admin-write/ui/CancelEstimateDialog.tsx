@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toApiError } from "@/shared/api";
 import { toast } from "@/shared/lib";
@@ -11,6 +10,7 @@ import { useAdminCancelEstimate } from "../model/useAdminCancelEstimate";
 interface Props {
   open: boolean;
   onClose: () => void;
+  onCanceled: () => void;
   estimateId: number;
   name: string;
   // 잡아 둔 재고품·중고품 ("스텐 작업대 1개 · 상부선반 2개"). 없으면 그 줄을 뺀다
@@ -18,8 +18,14 @@ interface Props {
 }
 
 // 되돌릴 수 없어 묻는다. 취소하면 견적서 화면 [취소] 탭으로 간다
-export default function CancelEstimateDialog({ open, onClose, estimateId, name, reserved }: Props) {
-  const router = useRouter();
+export default function CancelEstimateDialog({
+  open,
+  onClose,
+  onCanceled,
+  estimateId,
+  name,
+  reserved,
+}: Props) {
   const cancel = useAdminCancelEstimate(estimateId);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +39,7 @@ export default function CancelEstimateDialog({ open, onClose, estimateId, name, 
     cancel.mutate(undefined, {
       onSuccess: () => {
         toast("견적을 취소했습니다.");
-        router.push("/admin/estimate?tab=canceled");
+        onCanceled();
       },
       onError: (cause) => setError(`견적을 취소하지 못했습니다. ${toApiError(cause).message}`),
     });

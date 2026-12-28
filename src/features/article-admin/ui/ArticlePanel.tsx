@@ -31,7 +31,11 @@ interface Props {
 // 공지·FAQ 를 쓰고 고치는 옆 패널. 고친 내용이 있으면 닫기 전에 묻는다
 export default function ArticlePanel({ board, id, onClose, onSaved }: Props) {
   const [dirty, setDirty] = useState(false);
-  const [asking, setAsking] = useState(false);
+  const guard = useLeaveGuard(dirty);
+  const saved = async () => {
+    await guard.finish();
+    onSaved();
+  };
   const { shortName } = ARTICLE_BOARD[board];
 
   return (
@@ -40,26 +44,29 @@ export default function ArticlePanel({ board, id, onClose, onSaved }: Props) {
         open
         narrow
         title={`${shortName} ${id === undefined ? "작성" : "수정"}`}
-        onClose={() => (dirty ? setAsking(true) : onClose())}
+        onClose={() => guard.ask(onClose)}
       >
         {id === undefined ? (
           <ArticleForm
             board={board}
             initial={ArticleSchema.EMPTY}
             onDirtyChange={setDirty}
-            onSaved={onSaved}
+            onSaved={saved}
           />
         ) : (
-          <EditForm board={board} id={id} onDirtyChange={setDirty} onSaved={onSaved} />
+          <EditForm board={board} id={id} onDirtyChange={setDirty} onSaved={saved} />
         )}
       </AdminSidePanel>
       <AdminConfirmDialog
-        open={asking}
+        open={guard.pendingHref !== null}
         title="저장하지 않고 나갈까요?"
         cancelLabel="계속 작성"
         confirmLabel="나가기"
-        onCancel={() => setAsking(false)}
-        onConfirm={onClose}
+        onCancel={guard.stay}
+        onConfirm={async () => {
+          await guard.leave();
+          onClose();
+        }}
       >
         입력한 내용은 저장되지 않습니다.
       </AdminConfirmDialog>
@@ -106,8 +113,6 @@ function ArticleForm({ board, id, initial, onDirtyChange, onSaved }: FormProps) 
     defaultValues: initial,
   });
   const [title, body] = useWatch({ control, name: ["title", "body"] });
-  // 새로 고침·창 닫기는 브라우저 확인 창이 막는다
-  useLeaveGuard(isDirty);
   // 고친 내용이 있는지는 닫기를 다루는 패널이 알아야 한다. 처음 값으로 되돌리면 묻지 않는다
   useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
 

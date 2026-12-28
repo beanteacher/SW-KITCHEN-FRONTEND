@@ -11,7 +11,9 @@ import {
   useVerifyIdentity,
 } from "@/entities/member";
 import { ApiError } from "@/shared/api";
+import { useLeaveGuard } from "@/shared/lib";
 import {
+  StoreLeaveDialog,
   StandalonePage,
   StandaloneHeading,
   StandaloneResult,
@@ -57,6 +59,8 @@ export default function SocialSignupFlow() {
   const { mutate: verify, isPending: verifying } = useVerifyIdentity("SIGNUP");
   const { mutate: socialSignup, isPending: signingUp } = useSocialSignup();
   const { mutate: socialLink, isPending: linking } = useSocialLink();
+
+  const guard = useLeaveGuard(step.kind === "link" && password !== "" && !linking && !signingUp);
 
   const handleFailure = (error: unknown) => {
     if (error instanceof ApiError && error.code === "SOCIAL_SIGNUP_EXPIRED") {
@@ -220,6 +224,7 @@ export default function SocialSignupFlow() {
   return (
     <StandalonePage title={`${providerName}로 시작하기`} backHref="/login" footer={footer}>
       {renderBody()}
+      <StoreLeaveDialog guard={guard} />
     </StandalonePage>
   );
 }

@@ -114,10 +114,21 @@ async function assignToMe(page: Page, seed: EstimateRequestSeed) {
   await expect(sheet).toContainText(seed.mainMenu);
   await sheet.getByRole("button", { name: "담당 배정" }).click();
   await expectToast(page, `${seed.storeName} 견적을 내 담당으로 배정했습니다.`);
-  await expect(sheet.getByRole("link", { name: "견적서 작성" })).toHaveAttribute(
-    "href",
-    `/admin/estimate/${idOf.get(seed.storeName)}`,
-  );
+  const write = sheet.getByRole("link", { name: "견적서 작성" });
+  await expect(write).toHaveAttribute("href", `/admin/estimate/${idOf.get(seed.storeName)}`);
+  if (seed.storeName === store(MAIN).storeName) {
+    await write.click();
+    await expect(
+      page.getByRole("heading", { name: `${seed.storeName} 견적서 작성` }),
+    ).toBeVisible();
+    await page
+      .getByRole("navigation", { name: "관리 메뉴" })
+      .getByRole("link", { name: /^견적 요청/ })
+      .click();
+    await expect(page.getByRole("heading", { name: "견적 요청", exact: true })).toBeVisible();
+    await expect(sheet).toHaveCount(0);
+    return;
+  }
   await page.keyboard.press("Escape");
 }
 
@@ -342,6 +353,11 @@ test("재고를 잡아 둔 수량보다 줄이려 하면 막히고, 잡아 둔 �
   await expect(mine).toContainText("(나)");
   await expect(mine).toContainText("2");
   await mine.getByRole("link", { name: "견적 수정" }).click();
+  // 고친 재고 수량을 저장하지 않아 먼저 묻는다
+  await page
+    .getByRole("dialog", { name: "저장하지 않고 나갈까요?" })
+    .getByRole("button", { name: "나가기" })
+    .click();
   await expect(page).toHaveURL(new RegExp(`/admin/estimate/${idFor(MAIN)}$`));
 });
 
@@ -385,8 +401,12 @@ test("다른 가게는 신제품·주문제작만으로 견적을 완료하고, 
   await page.getByRole("button", { name: "+ 제품에서 추가" }).click();
   await addFromCatalog(page, PRODUCTS.warmer.options[0].modelName);
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "← 목록" }).click();
+  await page.goBack();
   const leave = page.getByRole("dialog", { name: "저장하지 않고 나갈까요?" });
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "취소" }).click();
+  await expect(leave).toBeHidden();
+  await page.getByRole("link", { name: "← 목록" }).click();
   await expect(leave).toBeVisible();
   await leave.getByRole("button", { name: "나가기" }).click();
   await expect(page).not.toHaveURL(new RegExp(`/admin/estimate/${idFor(IN_PROGRESS)}$`));
@@ -480,7 +500,10 @@ test("관리자 목록: 대기 중인 요청, 견적서 검색, 전체 견적의
   await page.getByRole("button", { name: "검색", exact: true }).click();
   await expect(page).toHaveURL((url) => url.searchParams.get("keyword") === storeName);
   await expect(row(MAIN)).toContainText(storeName);
-  const results = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: "가게" }) }).locator("tbody tr");
+  const results = page
+    .getByRole("table")
+    .filter({ has: page.getByRole("columnheader", { name: "가게" }) })
+    .locator("tbody tr");
   await expect(
     results.filter({ hasNot: page.getByRole("cell", { name: storeName, exact: true }) }),
   ).toHaveCount(0);

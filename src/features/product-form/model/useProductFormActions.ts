@@ -2,12 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useIsMutating, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { ProductApi, productKeys, type ProductDto } from "@/entities/product";
 import { toApiError, type ApiError } from "@/shared/api";
-import { toast } from "@/shared/lib";
+import { toast, useLeaveGuard } from "@/shared/lib";
 import { countFieldErrors, optionInUseMessage, toProductFormPath } from "../lib/productFormErrors";
 import { toFormValues, toSaveForm } from "../lib/productFormValues";
 import { ProductSchema } from "./schema/productSchema";
@@ -40,16 +39,12 @@ function toSaveAlert(error: ApiError): SaveAlert {
 
 // 제품 등록·수정 화면의 폼과 상태. product 가 있으면 수정 화면이다
 export function useProductFormActions(initialProduct?: ProductDto.AdminDetail) {
-  const router = useRouter();
   const queryClient = useQueryClient();
   // 등록하고 나면 같은 화면이 그 제품의 수정 화면이 된다
   const [product, setProduct] = useState(initialProduct);
   // 다시 채울 때 올려 구역 안 화면 상태(고른 대분류, 펼친 줄 등)도 새로 시작한다
   const [formKey, setFormKey] = useState(0);
   const [alert, setAlert] = useState<SaveAlert | null>(null);
-  // [취소]·[← 목록]을 눌렀는데 고친 게 있으면 묻는 창
-  const [leaveOpen, setLeaveOpen] = useState(false);
-
   const form = useForm<FormValues>({
     resolver: zodResolver(ProductSchema.ProductFormSchema),
     defaultValues: toFormValues(initialProduct),
@@ -59,13 +54,7 @@ export function useProductFormActions(initialProduct?: ProductDto.AdminDetail) {
   const isUploading = useIsMutating({ mutationKey: UPLOAD_IMAGE_KEY }) > 0;
   const { isDirty, errors } = form.formState;
 
-  // 고친 게 있으면 창을 닫거나 새로 고칠 때 브라우저가 확인을 띄운다
-  useEffect(() => {
-    if (!isDirty) return;
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [isDirty]);
+  const guard = useLeaveGuard(isDirty);
 
   const isEdit = product !== undefined;
   // 판매 구분을 잠글지 보는 데 쓴다. 등록 화면은 셋 다 고를 수 있다
@@ -114,7 +103,8 @@ export function useProductFormActions(initialProduct?: ProductDto.AdminDetail) {
       return;
     }
     create(data, {
-      onSuccess: (saved) => {
+      onSuccess: async (saved) => {
+        await guard.finish();
         // 화면은 그대로 두고 주소만 수정 화면으로 바꾼다. 새로 고치면 수정 화면이 열린다
         window.history.replaceState(null, "", `${LIST_PATH}/${saved.id}/edit`);
         fillWith(saved);
@@ -140,15 +130,7 @@ export function useProductFormActions(initialProduct?: ProductDto.AdminDetail) {
     }
   };
 
-  // ponytail: [취소]·[← 목록] 만 확인을 띄운다. 왼쪽 메뉴 링크로 나가는 것은 아직 막지 않는다
-  // ponytail: 관리 목록의 검색 조건은 아직 이어받지 않는다. 관리 목록 화면을 만들 때 붙인다
-  const handleLeave = () => {
-    if (isDirty) {
-      setLeaveOpen(true);
-      return;
-    }
-    router.push(LIST_PATH);
-  };
+  const handleLeave = () => guard.ask(LIST_PATH);
 
   return {
     form,
@@ -158,17 +140,14 @@ export function useProductFormActions(initialProduct?: ProductDto.AdminDetail) {
     originalSalesType,
     hasReserved,
     alert,
-    leaveOpen,
+    leaveOpen: guard.pendingHref !== null,
     errorCount: countFieldErrors(errors),
     isUploading,
     isSaving: isCreating || isEditing,
     handleSave,
     handleReload,
     handleLeave,
-    handleConfirmLeave: () => {
-      setLeaveOpen(false);
-      router.push(LIST_PATH);
-    },
-    handleCancelLeave: () => setLeaveOpen(false),
+    handleConfirmLeave: guard.leave,
+    handleCancelLeave: guard.stay,
   };
 }

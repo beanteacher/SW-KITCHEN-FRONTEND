@@ -33,13 +33,13 @@ export default function InquiryPanel({ id, onClose }: Props) {
   const [draft, setDraft] = useState("");
   const [fieldError, setFieldError] = useState<string>();
   const [notice, setNotice] = useState<string | null>(null);
-  const [asking, setAsking] = useState<"answer" | "leave" | null>(null);
+  const [asking, setAsking] = useState(false);
   const waiting = data?.status === "WAITING";
   const dirty = waiting && draft !== "";
-  // 새로 고침·창 닫기는 브라우저 확인 창이 막는다. 패널이 화면을 덮어 다른 링크는 누를 수 없다
-  useLeaveGuard(dirty);
+  const guard = useLeaveGuard(dirty);
+  const leaving = guard.pendingHref !== null;
 
-  const handleClose = () => (dirty ? setAsking("leave") : onClose());
+  const handleClose = () => guard.ask(onClose);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -49,7 +49,7 @@ export default function InquiryPanel({ id, onClose }: Props) {
       fieldRef.current?.focus();
       return;
     }
-    setAsking("answer");
+    setAsking(true);
   };
 
   const handleAnswer = () =>
@@ -62,7 +62,7 @@ export default function InquiryPanel({ id, onClose }: Props) {
         if (invalid) return setFieldError(invalid.message);
         setNotice(message);
       },
-      onSettled: () => setAsking(null),
+      onSettled: () => setAsking(false),
     });
 
   return (
@@ -128,23 +128,29 @@ export default function InquiryPanel({ id, onClose }: Props) {
       </AdminSidePanel>
 
       <AdminConfirmDialog
-        open={!missing && asking === "answer"}
+        open={!missing && !leaving && asking}
         title="답변을 등록할까요?"
         cancelLabel="취소"
         confirmLabel="답변 등록"
         pending={answer.isPending}
-        onCancel={() => setAsking(null)}
+        onCancel={() => setAsking(false)}
         onConfirm={handleAnswer}
       >
         고객이 바로 답변을 볼 수 있습니다. 등록한 답변은 수정하거나 삭제할 수 없습니다.
       </AdminConfirmDialog>
       <AdminConfirmDialog
-        open={!missing && asking === "leave"}
+        open={!missing && leaving}
         title="작성을 그만둘까요?"
         cancelLabel="계속 작성"
         confirmLabel="나가기"
-        onCancel={() => setAsking(null)}
-        onConfirm={onClose}
+        onCancel={() => {
+          setAsking(false);
+          guard.stay();
+        }}
+        onConfirm={async () => {
+          await guard.leave();
+          onClose();
+        }}
       >
         입력한 내용은 저장되지 않습니다.
       </AdminConfirmDialog>

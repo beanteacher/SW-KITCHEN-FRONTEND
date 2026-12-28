@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Refrigerator, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   CartApi,
   cartAddError,
@@ -11,7 +11,7 @@ import {
   useSetCart,
 } from "@/entities/cart";
 import { ProductApi, productKeys, type ProductDto } from "@/entities/product";
-import { formatPrice } from "@/shared/lib";
+import { formatPrice, useOnLeave } from "@/shared/lib";
 import { StoreFieldMessage } from "@/shared/ui";
 
 // 신제품은 재고를 세지 않아 99개까지 고른다
@@ -26,6 +26,7 @@ interface Props {
 // 카드의 [담기]. 누르면 상품 선택 창을 연다 (컬리형)
 export default function AddToCartButton({ product }: Props) {
   const [open, setOpen] = useState(false);
+  useOnLeave(() => setOpen(false));
   return (
     <>
       <button
@@ -56,8 +57,10 @@ function PickDialog({ product, onClose }: { product: ProductDto.Summary; onClose
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    ref.current?.showModal();
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
   }, []);
 
   // 아직 손대지 않은 옵션: 옵션이 하나뿐이고 살 수 있으면 1, 아니면 0
