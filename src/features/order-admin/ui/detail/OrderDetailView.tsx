@@ -309,7 +309,7 @@ export default function OrderDetailView({ order, onReload }: Props) {
       )}
 
       <AdminSection title="상태 기록">
-        <AdminTable>
+        <AdminTable className="mb-7">
           <table className="w-full table-fixed border-collapse text-[13px] leading-[18px]">
             <colgroup>
               <col className="w-[200px]" />

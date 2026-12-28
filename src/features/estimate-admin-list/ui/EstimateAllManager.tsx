@@ -182,7 +182,9 @@ export default function EstimateAllManager() {
     return data.content.map((row, index) => (
       <tr key={row.id}>
         <AdminTd className="h-11">{formatNumber(first + index)}</AdminTd>
-        <AdminTd className="wrap-anywhere">{row.customerName}</AdminTd>
+        <AdminTd className="truncate" title={row.customerName}>
+          {row.customerName}
+        </AdminTd>
         <AdminTd className="text-left wrap-anywhere">
           {/* 아무도 맡지 않은 견적은 열 곳이 없어 글자만 */}
           {!row.storeName ? (
@@ -255,7 +257,7 @@ export default function EstimateAllManager() {
         <table className="w-full table-fixed border-collapse text-[13px] leading-[18px]">
           <colgroup>
             <col className="w-12" />
-            <col className="w-[68px]" />
+            <col className="w-[88px]" />
             <col />
             <col className="w-[104px]" />
             <col className="w-24" />
