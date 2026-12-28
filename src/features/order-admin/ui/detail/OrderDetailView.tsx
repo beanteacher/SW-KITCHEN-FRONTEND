@@ -15,6 +15,7 @@ import {
 } from "@/entities/order";
 import { formatDate, formatDateTime, formatNumber, formatPhone } from "@/shared/lib";
 import {
+  AdminActionBar,
   AdminButton,
   AdminEmptyRow,
   AdminErrorNotice,
@@ -172,7 +173,7 @@ export default function OrderDetailView({ order, onReload }: Props) {
 
   const renderNextAction = (): ReactNode => {
     if (can("READY")) {
-      return <MainButton onClick={() => setDialog("ready")}>배송 준비 완료</MainButton>;
+      return <AdminButton onClick={() => setDialog("ready")}>배송 준비 완료</AdminButton>;
     }
     const tracking = can("TRACKING");
     const deliver = can("DELIVER");
@@ -180,20 +181,17 @@ export default function OrderDetailView({ order, onReload }: Props) {
       return (
         <>
           {tracking && (
-            <AdminButton
-              variant="change"
-              className="h-9 min-w-[100px]"
-              onClick={() => setDialog("tracking")}
-            >
+            <AdminButton variant="change" onClick={() => setDialog("tracking")}>
               운송장 변경
             </AdminButton>
           )}
-          {deliver && <MainButton onClick={() => setDialog("deliver")}>배송 완료</MainButton>}
+          {deliver && <AdminButton onClick={() => setDialog("deliver")}>배송 완료</AdminButton>}
         </>
       );
     }
-    if (tracking) return <MainButton onClick={() => setDialog("tracking")}>운송장 등록</MainButton>;
-    if (deliver) return <MainButton onClick={() => setDialog("deliver")}>배송 완료</MainButton>;
+    if (tracking)
+      return <AdminButton onClick={() => setDialog("tracking")}>운송장 등록</AdminButton>;
+    if (deliver) return <AdminButton onClick={() => setDialog("deliver")}>배송 완료</AdminButton>;
     return null;
   };
 
@@ -340,19 +338,22 @@ export default function OrderDetailView({ order, onReload }: Props) {
         </AdminTable>
       </AdminSection>
 
-      <div className="sticky bottom-0 z-[5] -mx-6 mt-auto -mb-[60px] flex items-center justify-between border-t border-admin-line bg-white px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,.05)]">
-        <div className="flex gap-1.5">
-          <Link href={listHref} className={adminButtonClass({ variant: "outline" })}>
-            ← 목록
-          </Link>
-          {can("CANCEL") && (
-            <AdminButton variant="dangerOutline" onClick={() => setDialog("cancel")}>
-              주문 취소
-            </AdminButton>
-          )}
-        </div>
-        <div className="flex gap-1.5">{renderNextAction()}</div>
-      </div>
+      <AdminActionBar
+        className="mt-auto"
+        left={
+          <>
+            <Link href={listHref} className={adminButtonClass({ variant: "outline" })}>
+              ← 목록
+            </Link>
+            {can("CANCEL") && (
+              <AdminButton variant="dangerOutline" onClick={() => setDialog("cancel")}>
+                주문 취소
+              </AdminButton>
+            )}
+          </>
+        }
+        right={renderNextAction()}
+      />
 
       {dialog === "ready" && <ReadyDialog {...dialogProps} />}
       {dialog === "tracking" && <TrackingDialog {...dialogProps} />}
@@ -366,14 +367,6 @@ export default function OrderDetailView({ order, onReload }: Props) {
         />
       )}
     </div>
-  );
-}
-
-function MainButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <AdminButton className="h-9 min-w-[100px]" onClick={onClick}>
-      {children}
-    </AdminButton>
   );
 }
 

@@ -16,6 +16,7 @@ import { toApiError } from "@/shared/api";
 import { applyServerFieldErrors, useLeaveGuard } from "@/shared/lib";
 import { AlertDialog } from "@/shared/ui";
 import {
+  AdminActionBar,
   AdminButton,
   adminButtonClass,
   AdminErrorNotice,
@@ -190,27 +191,28 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
           )}
         </AdminSection>
 
-        <div className="sticky bottom-0 z-[5] -mx-6 mt-7 -mb-[60px] flex items-center justify-between border-t border-admin-line bg-white px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,.05)]">
-          <div className="flex gap-1.5">
-            <Link href={listHref} className={adminButtonClass({ variant: "outline" })}>
-              ← 목록
-            </Link>
-            {!readOnly && (
-              <AdminButton variant="dangerOutline" onClick={() => setCancelOpen(true)}>
-                견적 취소
+        <AdminActionBar
+          className="mt-7"
+          left={
+            <>
+              <Link href={listHref} className={adminButtonClass({ variant: "outline" })}>
+                ← 목록
+              </Link>
+              {!readOnly && (
+                <AdminButton variant="dangerOutline" onClick={() => setCancelOpen(true)}>
+                  견적 취소
+                </AdminButton>
+              )}
+            </>
+          }
+          right={
+            !readOnly && (
+              <AdminButton disabled={complete.isPending} onClick={handleComplete}>
+                {first ? "견적 완료" : "다시 견적 완료"}
               </AdminButton>
-            )}
-          </div>
-          {!readOnly && (
-            <AdminButton
-              className="h-9 min-w-[100px]"
-              disabled={complete.isPending}
-              onClick={handleComplete}
-            >
-              {first ? "견적 완료" : "다시 견적 완료"}
-            </AdminButton>
-          )}
-        </div>
+            )
+          }
+        />
       </div>
       {!readOnly && (
         <CancelEstimateDialog
