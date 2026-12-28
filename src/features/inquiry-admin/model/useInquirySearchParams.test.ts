@@ -50,5 +50,7 @@ it("주소가 바뀌면 새 주소의 종류에 상태를 적용한다", () => {
   useInquirySearchParams().apply({ kind: "AS" });
   query = "kind=custom&page=3";
   useInquirySearchParams().apply({ status: "WAITING" });
-  expect(replace).toHaveBeenNthCalledWith(2, "/inquiry?kind=custom&status=waiting", { scroll: false });
+  expect(replace).toHaveBeenNthCalledWith(2, "/inquiry?kind=custom&status=waiting", {
+    scroll: false,
+  });
 });

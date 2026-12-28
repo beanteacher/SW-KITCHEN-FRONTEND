@@ -81,12 +81,7 @@ export default function InquiryManager() {
       />
       {data && (
         <div className="mt-5">
-          <Pagination
-            page={filter.page}
-            totalPages={data.totalPages}
-            size="sm"
-            getHref={getHref}
-          />
+          <Pagination page={filter.page} totalPages={data.totalPages} size="sm" getHref={getHref} />
         </div>
       )}
       {openId !== null && <InquiryPanel id={openId} onClose={() => setOpenId(null)} />}

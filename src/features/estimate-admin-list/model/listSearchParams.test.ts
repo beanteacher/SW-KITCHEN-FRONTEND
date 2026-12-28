@@ -25,7 +25,8 @@ it.each([
   if ("tabHref" in list) list.search({ keyword: " sink ", sido: "", sigungu: "" });
   else list.search({ ...list.filters, keyword: " sink " });
   expect(list.hrefWith({ page: 2 })).toBe("/estimates?keyword=old&page=2");
-  if ("tabHref" in list) expect(list.tabHref("assigned")).toBe("/estimates?tab=assigned&keyword=old");
+  if ("tabHref" in list)
+    expect(list.tabHref("assigned")).toBe("/estimates?tab=assigned&keyword=old");
   list.sort("OPEN_DATE_ASC");
   expect(push).toHaveBeenLastCalledWith("/estimates?keyword=sink&order=OPEN_DATE_ASC", {
     scroll: false,
