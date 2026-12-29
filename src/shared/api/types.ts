@@ -26,3 +26,14 @@ export interface PageResponse<T> {
   totalElements: number;
   totalPages: number;
 }
+
+export interface BulkDeleteResponse {
+  deletedCount: number;
+  failedCount: number;
+  failed: {
+    id: number;
+    name: string | null;
+    code: string;
+    message: string;
+  }[];
+}
