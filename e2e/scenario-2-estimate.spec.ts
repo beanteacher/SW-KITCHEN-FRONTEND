@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import { PRODUCTS } from "./data/catalog";
 import { CUSTOM_ITEMS, type EstimateRequestSeed, SECOND_STAFF, STORES } from "./data/estimates";
 import { expect, login, loginAsCustomer, test } from "./fixtures";
+import { openAdminGroup } from "./helpers/adminMenu";
 import { daysLater, pickDate, stubPostcode } from "./helpers/forms";
 import { expectToast, pick } from "./helpers/productAdmin";
 import { ensureStaff } from "./helpers/staff";
@@ -121,6 +122,7 @@ async function assignToMe(page: Page, seed: EstimateRequestSeed) {
     await expect(
       page.getByRole("heading", { name: `${seed.storeName} 견적서 작성` }),
     ).toBeVisible();
+    await openAdminGroup(page, "견적");
     await page
       .getByRole("navigation", { name: "관리 메뉴" })
       .getByRole("link", { name: /^견적 요청/ })

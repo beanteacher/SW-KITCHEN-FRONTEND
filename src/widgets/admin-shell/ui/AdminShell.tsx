@@ -13,7 +13,7 @@ interface Props {
   children: ReactNode;
 }
 
-// 관리 화면 틀: 검정 위 띠 56px + 왼쪽 메뉴 200px + 회색 본문
+// 관리 화면 틀: 검정 위 띠 56px + 왼쪽 메뉴 + 회색 본문
 // 화면 너비와 상관없이 1440px 화면의 배치 그대로 둔다. 어떤 칸도 줄어들지 않고, 화면이 좁으면 페이지 전체가 스크롤된다
 export default function AdminShell({ children }: Props) {
   useAdminAuthGuard();
@@ -29,11 +29,9 @@ export default function AdminShell({ children }: Props) {
           <AccountInfo />
         </header>
         <div className="flex flex-1">
-          <aside className="w-[200px] shrink-0 border-r border-admin-line bg-white py-4">
-            <Suspense fallback={<AdminMenu />}>
-              <AdminMenuWithPath />
-            </Suspense>
-          </aside>
+          <Suspense fallback={<AdminMenu />}>
+            <AdminMenuWithPath />
+          </Suspense>
           <main className="flex-1 bg-admin-bg px-6 pt-5 pb-[60px]">{children}</main>
         </div>
       </div>

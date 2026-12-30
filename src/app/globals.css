@@ -25,6 +25,10 @@
   --color-admin-head-line: #e5e7eb; /* 머리 칸 세로선, 잠긴 버튼 테두리 */
   --color-admin-cell-line: #eceef0; /* 본문 칸 가로선 */
   --color-admin-cell-vline: #f1f2f4; /* 본문 칸 세로선 */
+  --color-admin-menu-title: #33373d;
+  --color-admin-menu-icon: #6b7280;
+  --color-admin-menu-arrow: #8a919b;
+  --color-admin-menu-link: #555b63;
   --color-admin-menu-active: #eaf1fd; /* 고른 메뉴 바탕 */
   --color-admin-error: #e5484d; /* 입력칸 오류 */
   --font-sans: var(--font-pretendard), sans-serif;

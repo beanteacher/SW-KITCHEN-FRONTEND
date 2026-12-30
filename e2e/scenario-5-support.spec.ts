@@ -14,6 +14,7 @@ import {
   NOTICE,
 } from "./data/support";
 import { expect, login, loginAsCustomer, loginWith, test } from "./fixtures";
+import { openAdminGroup } from "./helpers/adminMenu";
 import { runSql } from "./helpers/local";
 import { expectToast, pick } from "./helpers/productAdmin";
 import { ensureStaff } from "./helpers/staff";
@@ -322,6 +323,7 @@ test("담당자가 답변 대기인 A/S 문의에 답하면 대기 수가 줄고
     SECOND_STAFF.password,
     "/login?redirect=%2Fadmin%2Finquiry",
   );
+  await openAdminGroup(page, "고객센터");
   const menu = page
     .getByRole("navigation", { name: "관리 메뉴" })
     .getByRole("link", { name: /문의 관리/ });
