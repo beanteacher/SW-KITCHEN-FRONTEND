@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FormProvider } from "react-hook-form";
 import type { ProductDto } from "@/entities/product";
 import { AlertDialog } from "@/shared/ui";
-import { AdminButton, AdminErrorNotice, AdminPageHeader } from "@/shared/ui/admin";
+import { AdminActionBar, AdminButton, AdminErrorNotice, AdminPageHeader } from "@/shared/ui/admin";
 import { useProductFormActions } from "../model/useProductFormActions";
 import BasicInfoSection from "./BasicInfoSection";
 import DescriptionSection from "./DescriptionSection";
@@ -18,7 +18,6 @@ interface Props {
   product?: ProductDto.AdminDetail;
 }
 
-// 제품 등록·수정: 위에서 아래로 기본 정보 · 상품 상세정보 · 옵션 · 이미지 · 설명, 맨 아래 [취소] [저장] 줄
 export default function ProductForm({ product: initialProduct }: Props) {
   const {
     form,
@@ -48,11 +47,6 @@ export default function ProductForm({ product: initialProduct }: Props) {
           title={isEdit ? "제품 수정" : "제품 등록"}
           sub={product ? `#${product.id}` : undefined}
           tight
-          action={
-            <AdminButton variant="outline" onClick={handleLeave}>
-              ← 목록
-            </AdminButton>
-          }
         />
         {alert && (
           <AdminErrorNotice
@@ -84,27 +78,26 @@ export default function ProductForm({ product: initialProduct }: Props) {
           <ImageSection />
           <DescriptionSection />
         </div>
-        <div className="sticky bottom-0 z-[5] -mx-6 mt-7 -mb-[60px] flex items-center justify-center gap-1.5 border-t border-admin-line bg-white px-6 py-3">
-          {errorCount > 0 ? (
-            <span className="absolute left-6 text-admin-error">
-              입력값을 확인해 주세요 ({errorCount}곳)
-            </span>
-          ) : (
-            isUploading && (
-              <span className="absolute left-6 text-admin-muted">이미지를 올리는 중…</span>
-            )
-          )}
-          <AdminButton variant="outline" className="h-9 min-w-[90px]" onClick={handleLeave}>
-            취소
-          </AdminButton>
-          <AdminButton
-            className="h-9 min-w-[90px]"
-            disabled={isUploading || isSaving}
-            onClick={handleSave}
-          >
-            {isEdit ? "저장" : "등록"}
-          </AdminButton>
-        </div>
+        <AdminActionBar
+          className="mt-7"
+          left={
+            <AdminButton variant="outline" onClick={handleLeave}>
+              ← 목록
+            </AdminButton>
+          }
+          right={
+            <>
+              {errorCount > 0 ? (
+                <span className="text-admin-error">입력값을 확인해 주세요 ({errorCount}곳)</span>
+              ) : (
+                isUploading && <span className="text-admin-muted">이미지를 올리는 중…</span>
+              )}
+              <AdminButton disabled={isUploading || isSaving} onClick={handleSave}>
+                {isEdit ? "저장" : "등록"}
+              </AdminButton>
+            </>
+          }
+        />
       </form>
       <ReservationPanel target={reservationTarget} onClose={() => setReservationTarget(null)} />
       <AlertDialog

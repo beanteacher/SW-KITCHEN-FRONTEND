@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { nextStaff, type StaffSeed } from "./data/staff";
 import { expect, login, loginAsCustomer, loginWith, test, USER_ID } from "./fixtures";
+import { openAdminGroup } from "./helpers/adminMenu";
 import { expectToast, pick } from "./helpers/productAdmin";
 
 // 계정 흐름: 로그인·로그아웃·토큰 재발급, 관리자가 새 직원을 들여 연락처·역할·비밀번호를 관리하고 정지·해제한다.
@@ -55,6 +56,7 @@ test("접속 토큰이 만료돼도(30분) 로그인 유지 토큰으로 이어�
   await context.clearCookies({ name: "access_token" });
 
   // 제목은 데이터 없이 먼저 그려진다. 분류 표가 보이면 재발급을 거쳐 데이터를 받은 것이다
+  await openAdminGroup(page, "제품");
   await page.getByRole("link", { name: "분류 관리" }).click();
   await expect(page.getByRole("region", { name: "대분류" }).getByRole("row").nth(1)).toBeVisible();
   await expect
@@ -106,7 +108,9 @@ test("새 직원이 받은 비밀번호로 들어와 내 비밀번호로 바꾸�
   await expect(page.getByText(`${staff.userId} · 담당자`)).toBeVisible();
 
   // 담당자에게는 관리자 메뉴(전체 견적·직원 계정)가 없다
+  await openAdminGroup(page, "회원");
   await expect(page.getByRole("link", { name: "직원 계정" })).toHaveCount(0);
+  await openAdminGroup(page, "견적");
   await expect(page.getByRole("link", { name: "전체 견적" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "비밀번호 변경" }).click();

@@ -2,8 +2,8 @@
 
 import { type ReactNode, useState } from "react";
 import { type ProductDto, useAdminProducts } from "@/entities/product";
-import { ApiError, toApiError } from "@/shared/api";
-import { toast } from "@/shared/lib";
+import { toApiError } from "@/shared/api";
+import { notifyBulkDelete } from "@/shared/ui";
 import { useDeleteProducts } from "./useProductAdminListQueries";
 
 // 묻기 창에 이름을 보여 줄 제품 수. 넘으면 "외 N개"
@@ -53,7 +53,6 @@ export function useProductListBody(params: ProductDto.AdminSearchParams) {
   const handleTogglePickAll = () =>
     setPicked(allPicked ? new Set() : new Set(products.map((product) => product.id)));
 
-  // 예약이 있는 제품은 서버가 막는다. 막힌 제품 이름은 서버가 errors 에 담아 준다
   const handleDelete = () => {
     const targets = products.filter((product) => picked.has(product.id));
     if (targets.length === 0) return;
@@ -75,25 +74,11 @@ export function useProductListBody(params: ProductDto.AdminSearchParams) {
         removeProducts(
           targets.map((product) => product.id),
           {
-            onSuccess: () => {
+            onSuccess: (result) => {
               setPicked(new Set());
-              toast(`제품 ${targets.length}개를 삭제했습니다.`);
+              setAlert(notifyBulkDelete("제품", result));
             },
             onError: (error) => {
-              if (error instanceof ApiError && error.code === "PRODUCT_IN_USE") {
-                setAlert({
-                  kind: "warning",
-                  title: "삭제 불가",
-                  message: (
-                    <>
-                      {error.message} 아래 제품을 빼고 다시 골라 주세요. 아무것도 삭제하지
-                      않았습니다.
-                      <NameList names={error.fieldErrors.map((item) => item.message)} />
-                    </>
-                  ),
-                });
-                return;
-              }
               setDeleteError(toApiError(error).message);
             },
           },

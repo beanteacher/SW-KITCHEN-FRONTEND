@@ -1,4 +1,5 @@
 import { expect, login, test } from "./fixtures";
+import { openAdminGroup } from "./helpers/adminMenu";
 
 // 흐름 시나리오에 넣기 어려운 실패·오류 화면 확인. 서버 응답을 일부러 바꿔 끼우거나 없는 주소로 들어간다
 
@@ -45,6 +46,7 @@ test.describe("오류 화면", () => {
       await expect(page.getByRole("heading", { name: "페이지를 찾을 수 없습니다." })).toBeVisible();
       await expect(page.getByText("왼쪽 메뉴에서 이동해 주세요.")).toBeVisible();
       // 관리 틀(왼쪽 메뉴)은 그대로다
+      await openAdminGroup(page, "제품");
       await expect(page.getByRole("link", { name: "제품 관리" })).toBeVisible();
       await expect(page.getByRole("main").getByRole("button")).toHaveText(["이전 화면"]);
       await expect(page.getByRole("main").getByRole("link")).toHaveCount(0);
@@ -89,6 +91,7 @@ test.describe("오류 화면", () => {
       await expect(
         page.getByRole("heading", { name: "화면을 불러오지 못했습니다." }),
       ).toBeVisible();
+      await openAdminGroup(page, "제품");
       await expect(page.getByRole("link", { name: "제품 관리" })).toBeVisible();
       await expect(page.getByRole("main").getByRole("button")).toHaveText(["이전 화면"]);
 
@@ -182,6 +185,7 @@ test.describe("분류 순서 바꾸기 실패", () => {
         },
       }),
     );
+    await openAdminGroup(page, "제품");
     await page.getByRole("link", { name: "분류 관리" }).click();
 
     await page.getByRole("button", { name: "시험 대분류 2 위로" }).click();
