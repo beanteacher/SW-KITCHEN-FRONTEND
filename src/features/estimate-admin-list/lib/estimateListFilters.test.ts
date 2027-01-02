@@ -39,7 +39,7 @@ describe("견적 주소 조건", () => {
     expect(new URLSearchParams(toEstimateListQuery(filters))).toEqual(new URLSearchParams(query));
   });
 
-  it("이상한 상태·담당자·날짜는 없는 것으로 보고, 상태가 하나도 안 남으면 모두로 본다", () => {
+  it("이상한 상태·담당자·날짜는 없는 것으로 본다", () => {
     expect(parse("status=PAID,,QUOTED&staff=abc&from=2026-13-01&to=어제")).toMatchObject({
       status: null,
       staffId: null,
@@ -51,7 +51,7 @@ describe("견적 주소 조건", () => {
 });
 
 describe("견적 서버 조건", () => {
-  it("상태가 모두면 보내지 않고, 일부면 고른 것만 보낸다. 빈 조건은 보내지 않는다", () => {
+  it("고른 상태만 보내고 빈 조건은 보내지 않는다", () => {
     expect(toEstimateSearchParams(parse(""))).toEqual({
       orderBy: "CREATED_DESC",
       page: 1,

@@ -21,11 +21,17 @@ it.each([
   ["견적 요청", () => useRequestListSearchParams()],
 ] as const)("%s에서 검색 직후 정렬해도 검색어를 유지한다", (_, useList) => {
   const list = useList();
-  if ("tabHref" in list) list.search({ keyword: " sink ", sido: "", sigungu: "" });
-  else list.search({ ...list.filters, keyword: " sink " });
+  const search = {
+    keyword: " sink ",
+    sido: "",
+    sigungu: "",
+    status: null,
+    staffId: null,
+    from: "",
+    to: "",
+  };
+  list.search(search);
   expect(list.hrefWith({ page: 2 })).toBe("/estimates?keyword=old&page=2");
-  if ("tabHref" in list)
-    expect(list.tabHref("assigned")).toBe("/estimates?tab=assigned&keyword=old");
   list.sort("OPEN_DATE_ASC");
   expect(push).toHaveBeenLastCalledWith("/estimates?keyword=sink&order=OPEN_DATE_ASC", {
     scroll: false,
