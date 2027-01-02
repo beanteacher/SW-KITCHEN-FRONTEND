@@ -2,8 +2,7 @@ import type { EstimateDto } from "@/entities/estimate";
 import { normalizeRegion } from "@/shared/config";
 import { PAGE_SIZE } from "./requestListFilters";
 
-// 상태 체크 순서 (화면에 보이는 순서)
-export const ALL_STATUSES: EstimateDto.Status[] = [
+export const ESTIMATE_STATUSES: EstimateDto.Status[] = [
   "REQUESTED",
   "ASSIGNED",
   "QUOTED",
@@ -11,16 +10,21 @@ export const ALL_STATUSES: EstimateDto.Status[] = [
   "CANCELED",
 ];
 
-const ORDERS: EstimateDto.AdminOrderBy[] = ["CREATED_DESC", "CREATED_ASC", "OPEN_DATE_ASC"];
+const ORDERS: EstimateDto.AdminOrderBy[] = [
+  "CREATED_DESC",
+  "CREATED_ASC",
+  "OPEN_DATE_ASC",
+  "QUOTED_DESC",
+  "QUOTED_ASC",
+];
 const DEFAULT_ORDER: EstimateDto.AdminOrderBy = "CREATED_DESC";
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
-export interface AllListFilters {
+export interface EstimateListFilters {
   keyword: string;
   sido: string;
   sigungu: string;
-  // 늘 하나 이상. 다섯 개 모두면 거르지 않는다
-  statuses: EstimateDto.Status[];
+  status: EstimateDto.Status | null;
   staffId: number | null;
   from: string;
   to: string;
@@ -28,12 +32,15 @@ export interface AllListFilters {
   page: number;
 }
 
-const isAll = (statuses: EstimateDto.Status[]) => statuses.length === ALL_STATUSES.length;
-
 // 주소를 손으로 고쳐 이상한 값이 들어오면 그 조건은 없는 것으로 본다
-export function parseAllListFilters(searchParams: URLSearchParams): AllListFilters {
-  const picked = (searchParams.get("status") ?? "").split(",");
-  const statuses = ALL_STATUSES.filter((status) => picked.includes(status));
+export function parseEstimateListFilters(
+  searchParams: URLSearchParams,
+  isAdmin: boolean,
+): EstimateListFilters {
+  const status =
+    ESTIMATE_STATUSES.find(
+      (item) => item === searchParams.get("status") && (isAdmin || item !== "REQUESTED"),
+    ) ?? null;
   const staffId = Number(searchParams.get("staff"));
   const order = searchParams.get("order");
   const page = Number(searchParams.get("page"));
@@ -44,8 +51,8 @@ export function parseAllListFilters(searchParams: URLSearchParams): AllListFilte
   return {
     keyword: searchParams.get("keyword")?.trim().slice(0, 20) ?? "",
     ...normalizeRegion(searchParams.get("sido") ?? "", searchParams.get("sigungu") ?? ""),
-    statuses: statuses.length ? statuses : ALL_STATUSES,
-    staffId: Number.isInteger(staffId) && staffId > 0 ? staffId : null,
+    status,
+    staffId: isAdmin && Number.isInteger(staffId) && staffId > 0 ? staffId : null,
     from: date("from"),
     to: date("to"),
     orderBy: ORDERS.find((item) => item === order) ?? DEFAULT_ORDER,
@@ -54,12 +61,12 @@ export function parseAllListFilters(searchParams: URLSearchParams): AllListFilte
 }
 
 // 빈 값, 상태 모두, 기본 정렬, 1페이지는 주소에서 뺀다
-export function toAllListQuery(filters: AllListFilters) {
+export function toEstimateListQuery(filters: EstimateListFilters) {
   const params = new URLSearchParams();
   if (filters.keyword) params.set("keyword", filters.keyword);
   if (filters.sido) params.set("sido", filters.sido);
   if (filters.sido && filters.sigungu) params.set("sigungu", filters.sigungu);
-  if (!isAll(filters.statuses)) params.set("status", filters.statuses.join(","));
+  if (filters.status) params.set("status", filters.status);
   if (filters.staffId) params.set("staff", String(filters.staffId));
   if (filters.from) params.set("from", filters.from);
   if (filters.to) params.set("to", filters.to);
@@ -69,9 +76,11 @@ export function toAllListQuery(filters: AllListFilters) {
 }
 
 // 서버로 보내는 조건. 빈 조건은 넣지 않는다
-export function toAllSearchParams(filters: AllListFilters): EstimateDto.AllSearchParams {
+export function toEstimateSearchParams(
+  filters: EstimateListFilters,
+): EstimateDto.AdminSearchParams {
   return {
-    ...(!isAll(filters.statuses) && { status: filters.statuses }),
+    ...(filters.status && { status: filters.status }),
     ...(filters.staffId && { staffId: filters.staffId }),
     ...(filters.from && { from: filters.from }),
     ...(filters.to && { to: filters.to }),

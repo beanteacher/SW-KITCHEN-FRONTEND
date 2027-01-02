@@ -129,29 +129,18 @@ export interface ItemBody {
   unitPrice?: number;
 }
 
-// 백오피스 탭 목록 (견적 요청·담당자 배정·견적 완료 …). 정렬을 보내지 않으면 서버가 탭마다 정한다
+// 견적 요청과 견적 목록의 정렬
 // QUOTED_* 는 견적일(처음 견적 완료한 시각) 순
 export type AdminOrderBy =
   "CREATED_ASC" | "CREATED_DESC" | "OPEN_DATE_ASC" | "QUOTED_DESC" | "QUOTED_ASC";
 
 export interface AdminSearchParams {
-  status: Status;
-  keyword?: string;
-  // 시·군·구는 시·도와 함께만 보낸다 (같은 이름이 여러 시·도에 있다)
-  regionSido?: string;
-  regionSigungu?: string;
-  orderBy?: AdminOrderBy;
-  page?: number;
-  size?: number;
-}
-
-// 관리자의 전체 견적. 상태는 여러 개(없으면 모두), 요청 기간은 요청일 기준이고 끝날도 넣는다 ("YYYY-MM-DD")
-export interface AllSearchParams {
-  status?: Status[];
+  status?: Status;
   staffId?: number;
   from?: string;
   to?: string;
   keyword?: string;
+  // 시·군·구는 시·도와 함께만 보낸다 (같은 이름이 여러 시·도에 있다)
   regionSido?: string;
   regionSigungu?: string;
   orderBy?: AdminOrderBy;

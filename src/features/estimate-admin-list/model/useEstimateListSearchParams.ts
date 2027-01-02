@@ -3,40 +3,39 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { usePendingFilters } from "@/shared/lib";
 import {
-  type AllListFilters,
-  ALL_STATUSES,
-  parseAllListFilters,
-  toAllListQuery,
-} from "../lib/allListFilters";
+  type EstimateListFilters,
+  parseEstimateListFilters,
+  toEstimateListQuery,
+} from "../lib/estimateListFilters";
 
 // 검색 조건·정렬·페이지를 주소에 남긴다
-export function useAllListSearchParams() {
+export function useEstimateListSearchParams(isAdmin: boolean) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const filters = parseAllListFilters(searchParams);
+  const filters = parseEstimateListFilters(searchParams, isAdmin);
   const mergeFilters = usePendingFilters(filters, searchParams.toString());
 
-  const hrefWith = (next: Partial<AllListFilters>) => {
-    const query = toAllListQuery({ ...filters, ...next });
+  const hrefWith = (next: Partial<EstimateListFilters>) => {
+    const query = toEstimateListQuery({ ...filters, ...next });
     return query ? `${pathname}?${query}` : pathname;
   };
-  const push = (next: Partial<AllListFilters>) =>
+  const push = (next: Partial<EstimateListFilters>) =>
     router.push(hrefWith(mergeFilters(next)), { scroll: false });
 
   return {
     filters,
     hrefWith,
     // 검색·정렬을 바꾸면 1페이지부터 다시 본다
-    search: (next: Omit<AllListFilters, "orderBy" | "page">) =>
+    search: (next: Omit<EstimateListFilters, "orderBy" | "page">) =>
       push({ ...next, keyword: next.keyword.trim(), page: 1 }),
-    sort: (orderBy: AllListFilters["orderBy"]) => push({ orderBy, page: 1 }),
+    sort: (orderBy: EstimateListFilters["orderBy"]) => push({ orderBy, page: 1 }),
     reset: () =>
       push({
         keyword: "",
         sido: "",
         sigungu: "",
-        statuses: ALL_STATUSES,
+        status: null,
         staffId: null,
         from: "",
         to: "",

@@ -24,7 +24,7 @@ import {
   AdminTd,
   AdminTh,
 } from "@/shared/ui/admin";
-import { REQUEST_TABS, toAdminSearchParams, toListQuery } from "../lib/requestListFilters";
+import { toAdminSearchParams, toListQuery } from "../lib/requestListFilters";
 import { useRequestListSearchParams } from "../model/useRequestListSearchParams";
 import RequestSearchBox from "./RequestSearchBox";
 import RequestSheetModal from "./RequestSheetModal";
@@ -42,9 +42,8 @@ interface Props {
 
 // 견적 요청 화면: [견적 요청] 탭에서 요청서를 읽고 맡고, [담당자 배정] 탭에서 맡은 견적의 견적서를 쓰러 간다
 export default function EstimateRequestManager({ isAdmin }: Props) {
-  const { filters, hrefWith, tabHref, search, sort, reset } =
-    useRequestListSearchParams(REQUEST_TABS);
-  const query = toListQuery(filters, REQUEST_TABS);
+  const { filters, hrefWith, tabHref, search, sort, reset } = useRequestListSearchParams();
+  const query = toListQuery(filters);
   const { data, isPending, isError, refetch } = useAdminEstimates(toAdminSearchParams(filters));
   const { data: requestedCount } = useRequestedCount();
   const [openRow, setOpenRow] = useState<EstimateDto.AdminSummary | null>(null);

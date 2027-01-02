@@ -72,9 +72,13 @@ it("주문의 두 대기 수를 표시 상한 적용 전에 합친다", () => {
   expect(groups[0].total).toBe(0);
 });
 
-it.each([true, false])("관리자 여부에 따라 전체 견적과 직원 계정을 표시한다 (%s)", (admin) => {
+it.each([true, false])("견적 메뉴는 두 개이고 직원 계정은 관리자에게만 보인다 (%s)", (admin) => {
   const labels = menuGroups(undefined, admin, {}).flatMap((g) => g.links.map((link) => link.label));
-  expect(labels.includes("전체 견적")).toBe(admin);
+  expect(
+    menuGroups(undefined, admin, {})
+      .find((g) => g.title === "견적")
+      ?.links.map((link) => link.label),
+  ).toEqual(["견적 요청", "견적"]);
   expect(labels.includes("직원 계정")).toBe(admin);
   expect(labels).toContain("회원 목록");
 });

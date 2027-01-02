@@ -20,7 +20,6 @@ export {
 export type { EstimateDto } from "./model/dto/estimateDto";
 export {
   estimateKeys,
-  useAdminAllEstimates,
   useAdminEstimate,
   useAdminEstimates,
   useMyEstimate,

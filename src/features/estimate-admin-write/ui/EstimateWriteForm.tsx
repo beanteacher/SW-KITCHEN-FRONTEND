@@ -216,7 +216,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
       </div>
       {!readOnly && (
         <CancelEstimateDialog
-          onCanceled={() => leaveGuard.navigate("/admin/estimate?tab=canceled")}
+          onCanceled={() => leaveGuard.navigate("/admin/estimate?status=CANCELED")}
           open={cancelOpen}
           onClose={() => setCancelOpen(false)}
           estimateId={detail.id}
