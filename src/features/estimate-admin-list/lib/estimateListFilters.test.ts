@@ -39,6 +39,13 @@ describe("견적 주소 조건", () => {
     expect(new URLSearchParams(toEstimateListQuery(filters))).toEqual(new URLSearchParams(query));
   });
 
+  it("관리자도 견적 요청 상태를 무시하고 담당자 조건은 유지한다", () => {
+    const filters = parse("status=REQUESTED&staff=4");
+    expect(filters.status).toBeNull();
+    expect(toEstimateListQuery(filters)).toBe("staff=4");
+    expect(toEstimateSearchParams(filters)).not.toHaveProperty("status");
+  });
+
   it("이상한 상태·담당자·날짜는 없는 것으로 본다", () => {
     expect(parse("status=PAID,,QUOTED&staff=abc&from=2026-13-01&to=어제")).toMatchObject({
       status: null,

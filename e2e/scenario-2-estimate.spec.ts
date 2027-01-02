@@ -490,16 +490,18 @@ test("관리자 목록: 대기 중인 요청, 견적 검색, 견적의 상태가
 
   await expect(adminRow(page, idFor(QUOTED)).getByRole("link", { name: "수정" })).toBeVisible();
 
-  // 견적: 이번 실행 가게들의 상태. 배정 전 견적은 링크가 없어 가게 이름으로 본다 (대기 가게는 이름이 겹치지 않는다)
-  await page.goto("/admin/estimate");
+  await page.goto("/admin/estimate?status=REQUESTED");
+  await expect(page.getByRole("radio", { name: "전체", exact: true })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "견적 요청" })).toHaveCount(0);
   const row = (index: number) => adminRow(page, idFor(index));
   await expect(row(MAIN)).toContainText("견적 완료");
   await expect(row(ASSIGNED)).toContainText(SECOND_STAFF.name);
-  await expect(row(CANCELED_BY_CUSTOMER)).toContainText("취소");
+  const canceled = row(CANCELED_BY_CUSTOMER);
+  await expect(canceled).toContainText("취소");
+  await expect(canceled.getByRole("cell").nth(5)).toHaveText("-");
+  await expect(canceled.getByRole("link", { name: "조회" })).toBeVisible();
   await expect(row(IN_PROGRESS)).toContainText("취소");
-  await expect(
-    page.getByRole("row").filter({ hasText: store(WAITING[0]).storeName }),
-  ).toContainText("배정 전");
+  await expect(page.getByRole("cell", { name: "견적 요청", exact: true })).toHaveCount(0);
 
   const storeName = store(MAIN).storeName;
   await keyword.fill(storeName);

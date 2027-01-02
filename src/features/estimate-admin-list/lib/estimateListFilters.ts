@@ -3,7 +3,6 @@ import { normalizeRegion } from "@/shared/config";
 import { PAGE_SIZE } from "./requestListFilters";
 
 export const ESTIMATE_STATUSES: EstimateDto.Status[] = [
-  "REQUESTED",
   "ASSIGNED",
   "QUOTED",
   "ORDERED",
@@ -37,10 +36,7 @@ export function parseEstimateListFilters(
   searchParams: URLSearchParams,
   isAdmin: boolean,
 ): EstimateListFilters {
-  const status =
-    ESTIMATE_STATUSES.find(
-      (item) => item === searchParams.get("status") && (isAdmin || item !== "REQUESTED"),
-    ) ?? null;
+  const status = ESTIMATE_STATUSES.find((item) => item === searchParams.get("status")) ?? null;
   const staffId = Number(searchParams.get("staff"));
   const order = searchParams.get("order");
   const page = Number(searchParams.get("page"));
