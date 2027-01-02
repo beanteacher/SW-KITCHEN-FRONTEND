@@ -22,8 +22,7 @@ const MENU_GROUPS: { title: string; items: MenuItem[] }[] = [
     title: "견적",
     items: [
       { href: "/admin/estimate/request", label: "견적 요청", countOf: "requested" },
-      { href: "/admin/estimate", label: "견적서" },
-      { href: "/admin/estimate/all", label: "전체 견적", adminOnly: true },
+      { href: "/admin/estimate", label: "견적" },
     ],
   },
   {

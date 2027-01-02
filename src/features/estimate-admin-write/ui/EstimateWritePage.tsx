@@ -9,7 +9,7 @@ import { adminButtonClass } from "@/shared/ui/admin";
 import type { RenderProductPicker } from "../model/productPicker";
 import EstimateWriteForm from "./EstimateWriteForm";
 
-const BACK = { href: "/admin/estimate/request?tab=assigned", label: "← 목록" };
+const BACK = { href: "/admin/estimate", label: "← 목록" };
 
 function Notice({ message, back = BACK }: { message: string; back?: typeof BACK }) {
   return (

@@ -1,3 +1,2 @@
-export { default as EstimateAllManager } from "./ui/EstimateAllManager";
-export { default as EstimateQuotedManager } from "./ui/EstimateQuotedManager";
+export { default as EstimateManager } from "./ui/EstimateManager";
 export { default as EstimateRequestManager } from "./ui/EstimateRequestManager";

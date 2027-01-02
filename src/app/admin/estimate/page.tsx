@@ -1,11 +1,15 @@
 import { Suspense } from "react";
-import { EstimateQuotedManager } from "@/features/estimate-admin-list";
+import { EstimateAdmin } from "@/widgets/estimate-admin";
+import { FreshPage } from "@/shared/ui";
 
-export default function AdminEstimateQuotedPage() {
-  // 탭·검색 조건·페이지를 주소창에서 읽으므로 기다린다
+export default function AdminEstimatePage() {
+  // 검색 조건·페이지를 주소창에서 읽으므로 기다린다
+  // 다른 화면에 다녀오면 담당자 변경 창을 닫는다
   return (
     <Suspense>
-      <EstimateQuotedManager />
+      <FreshPage>
+        <EstimateAdmin />
+      </FreshPage>
     </Suspense>
   );
 }

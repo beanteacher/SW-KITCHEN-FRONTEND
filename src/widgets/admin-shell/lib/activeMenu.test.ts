@@ -5,7 +5,6 @@ const HREFS = [
   "/admin/product",
   "/admin/estimate/request",
   "/admin/estimate",
-  "/admin/estimate/all",
   "/admin/order",
   "/admin/order-claim",
 ];

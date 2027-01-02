@@ -414,13 +414,13 @@ test("다른 가게는 신제품·주문제작만으로 견적을 완료하고, 
   await expect(page).not.toHaveURL(new RegExp(`/admin/estimate/${idFor(IN_PROGRESS)}$`));
 });
 
-test("관리자가 전체 견적에서 한 가게의 담당자를 다른 직원으로 변경한다", async ({ page }) => {
+test("관리자가 견적에서 한 가게의 담당자를 다른 직원으로 변경한다", async ({ page }) => {
   const seed = store(ASSIGNED);
   await login(page, "/login?redirect=%2Fadmin%2Fstaff");
   await ensureStaff(page, SECOND_STAFF);
 
-  await page.goto("/admin/estimate/all");
-  await expect(page.getByRole("heading", { name: "전체 견적" })).toBeVisible();
+  await page.goto("/admin/estimate");
+  await expect(page.getByRole("heading", { name: "견적", exact: true })).toBeVisible();
   const row = adminRow(page, idFor(ASSIGNED));
   await row.getByRole("button", { name: "담당자 변경" }).click();
   const dialog = page.getByRole("dialog", { name: "담당자 변경" });
@@ -457,11 +457,11 @@ test("고객이 배정 전 견적을 취소했다가 같은 가게로 다시 요
   await expect(confirm).toContainText(byStaff.storeName);
   await confirm.getByRole("button", { name: "견적 취소" }).click();
   await expectToast(page, "견적을 취소했습니다.");
-  await expect(page).toHaveURL(/tab=canceled/);
+  await expect(page).toHaveURL(/status=CANCELED/);
   await expect(adminRow(page, idFor(IN_PROGRESS))).toContainText(byStaff.storeName);
 });
 
-test("관리자 목록: 대기 중인 요청, 견적서 검색, 전체 견적의 상태가 진행 상황과 맞는다", async ({
+test("관리자 목록: 대기 중인 요청, 견적 검색, 견적의 상태가 진행 상황과 맞는다", async ({
   page,
 }) => {
   await login(page, "/login?redirect=%2Fadmin%2Festimate%2Frequest");
@@ -477,17 +477,21 @@ test("관리자 목록: 대기 중인 요청, 견적서 검색, 전체 견적의
     ).toBeVisible();
   }
 
-  // 견적서 목록 [견적 완료] 탭에서 가게 이름으로 찾는다
+  // 상태를 고르면 입력한 가게 이름도 함께 검색한다
   await page.goto("/admin/estimate");
   const keyword = page.getByRole("textbox", { name: "검색어" });
   await keyword.fill(store(QUOTED).storeName);
-  await keyword.press("Enter");
-  // 찾는 줄은 검색 전 목록에도 보일 수 있어, 검색 주소로 넘어간 뒤에 본다
-  await expect(page).toHaveURL(/keyword=/);
+  await page.getByRole("radio", { name: "견적 완료" }).check();
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get("status") === "QUOTED" &&
+      url.searchParams.get("keyword") === store(QUOTED).storeName,
+  );
+
   await expect(adminRow(page, idFor(QUOTED)).getByRole("link", { name: "수정" })).toBeVisible();
 
-  // 전체 견적: 이번 실행 가게들의 상태. 배정 전 견적은 링크가 없어 가게 이름으로 본다 (대기 가게는 이름이 겹치지 않는다)
-  await page.goto("/admin/estimate/all");
+  // 견적: 이번 실행 가게들의 상태. 배정 전 견적은 링크가 없어 가게 이름으로 본다 (대기 가게는 이름이 겹치지 않는다)
+  await page.goto("/admin/estimate");
   const row = (index: number) => adminRow(page, idFor(index));
   await expect(row(MAIN)).toContainText("견적 완료");
   await expect(row(ASSIGNED)).toContainText(SECOND_STAFF.name);

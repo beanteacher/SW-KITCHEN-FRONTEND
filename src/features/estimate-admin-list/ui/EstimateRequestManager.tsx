@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   BUSINESS_TYPE_LABEL,
@@ -8,23 +7,20 @@ import {
   STORE_STATE_LABEL,
   formatRegion,
   useAdminEstimates,
-  useRequestedCount,
 } from "@/entities/estimate";
 import { formatDate, formatDateTime, formatNumber } from "@/shared/lib";
 import { Pagination } from "@/shared/ui";
 import {
   AdminButton,
-  adminButtonClass,
   AdminEmptyRow,
   AdminErrorNotice,
   AdminPageHeader,
   AdminSelect,
   AdminTable,
-  AdminTabLink,
   AdminTd,
   AdminTh,
 } from "@/shared/ui/admin";
-import { REQUEST_TABS, toAdminSearchParams, toListQuery } from "../lib/requestListFilters";
+import { toAdminSearchParams, toListQuery } from "../lib/requestListFilters";
 import { useRequestListSearchParams } from "../model/useRequestListSearchParams";
 import RequestSearchBox from "./RequestSearchBox";
 import RequestSheetModal from "./RequestSheetModal";
@@ -35,32 +31,15 @@ const ORDER_OPTIONS: { value: EstimateDto.AdminOrderBy; label: string }[] = [
   { value: "OPEN_DATE_ASC", label: "오픈 예정일순" },
 ];
 
-interface Props {
-  // 관리자는 모든 담당자의 견적을 보고, 담당자 칸이 더 있다
-  isAdmin: boolean;
-}
-
-// 견적 요청 화면: [견적 요청] 탭에서 요청서를 읽고 맡고, [담당자 배정] 탭에서 맡은 견적의 견적서를 쓰러 간다
-export default function EstimateRequestManager({ isAdmin }: Props) {
-  const { filters, hrefWith, tabHref, search, sort, reset } =
-    useRequestListSearchParams(REQUEST_TABS);
-  const query = toListQuery(filters, REQUEST_TABS);
+export default function EstimateRequestManager() {
+  const { filters, hrefWith, search, sort, reset } = useRequestListSearchParams();
+  const query = toListQuery(filters);
   const { data, isPending, isError, refetch } = useAdminEstimates(toAdminSearchParams(filters));
-  const { data: requestedCount } = useRequestedCount();
   const [openRow, setOpenRow] = useState<EstimateDto.AdminSummary | null>(null);
-  // 표 위 빨간 안내. 조건·탭·페이지가 바뀌면(다시 하면) 사라진다
+  // 표 위 빨간 안내. 조건·페이지가 바뀌면(다시 하면) 사라진다
   const [notice, setNotice] = useState<{ query: string; message: string } | null>(null);
 
-  const requested = filters.tab === "requested";
-  const showStaff = !requested && isAdmin;
-  const columnCount = showStaff ? 11 : 10;
   const searching = !!(filters.keyword || filters.sido);
-
-  const description = requested
-    ? "[상세조회]로 요청서를 확인하고 [담당 배정]을 누르면 내 견적이 됩니다."
-    : isAdmin
-      ? undefined
-      : "내가 맡은 견적만 보입니다.";
 
   const handleStale = (message: string) => {
     setOpenRow(null);
@@ -70,7 +49,7 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
   const renderRows = () => {
     if (isError) {
       return (
-        <AdminEmptyRow colSpan={columnCount}>
+        <AdminEmptyRow colSpan={10}>
           목록을 불러오지 못했습니다.{" "}
           <AdminButton variant="outline" size="compact" onClick={() => refetch()}>
             다시 시도
@@ -78,14 +57,10 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
         </AdminEmptyRow>
       );
     }
-    if (isPending) return <AdminEmptyRow colSpan={columnCount}>불러오는 중…</AdminEmptyRow>;
+    if (isPending) return <AdminEmptyRow colSpan={10}>불러오는 중…</AdminEmptyRow>;
     if (data.content.length === 0) {
-      const message = searching
-        ? "찾는 견적이 없습니다."
-        : requested
-          ? "새 견적 요청이 없습니다."
-          : "배정된 견적이 없습니다.";
-      return <AdminEmptyRow colSpan={columnCount}>{message}</AdminEmptyRow>;
+      const message = searching ? "찾는 견적이 없습니다." : "새 견적 요청이 없습니다.";
+      return <AdminEmptyRow colSpan={10}>{message}</AdminEmptyRow>;
     }
 
     // 번호는 지금 정렬·페이지 기준 순번
@@ -97,7 +72,7 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
         <AdminTd className="text-left wrap-anywhere">
           {!row.storeName ? (
             <span className="text-admin-muted">가게 이름 없음</span>
-          ) : requested ? (
+          ) : (
             <button
               type="button"
               onClick={() => setOpenRow(row)}
@@ -105,8 +80,6 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
             >
               {row.storeName}
             </button>
-          ) : (
-            row.storeName
           )}
         </AdminTd>
         <AdminTd>{BUSINESS_TYPE_LABEL[row.businessType]}</AdminTd>
@@ -121,20 +94,10 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
         <AdminTd className="whitespace-nowrap tabular-nums">
           {formatDateTime(row.createdAt)}
         </AdminTd>
-        {showStaff && <AdminTd>{row.staffName}</AdminTd>}
         <AdminTd>
-          {requested ? (
-            <AdminButton variant="outline" size="xs" onClick={() => setOpenRow(row)}>
-              상세조회
-            </AdminButton>
-          ) : (
-            <Link
-              href={`/admin/estimate/${row.id}`}
-              className={adminButtonClass({ variant: "edit", size: "xs" })}
-            >
-              견적서 작성
-            </Link>
-          )}
+          <AdminButton variant="outline" size="xs" onClick={() => setOpenRow(row)}>
+            상세조회
+          </AdminButton>
         </AdminTd>
       </tr>
     ));
@@ -142,26 +105,13 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
 
   return (
     <>
-      <AdminPageHeader title="견적 요청" description={description} />
-
-      <nav aria-label="견적 요청 탭" className="mb-3.5 flex border-b border-admin-border">
-        <AdminTabLink href={tabHref("requested")} active={requested}>
-          견적 요청
-          {requestedCount !== undefined && (
-            <b className="ml-1 text-admin-error">
-              <span className="sr-only">대기 </span>
-              {formatNumber(requestedCount)}
-              <span className="sr-only">건</span>
-            </b>
-          )}
-        </AdminTabLink>
-        <AdminTabLink href={tabHref("assigned")} active={!requested}>
-          담당자 배정
-        </AdminTabLink>
-      </nav>
+      <AdminPageHeader
+        title="견적 요청"
+        description="[상세조회]로 요청서를 확인하고 [담당 배정]을 누르면 내 견적이 됩니다."
+      />
 
       <RequestSearchBox
-        // 주소가 바뀌면(초기화·뒤로 가기·탭) 칸을 주소 값으로 다시 채운다
+        // 주소가 바뀌면(초기화·뒤로 가기) 칸을 주소 값으로 다시 채운다
         key={`${filters.keyword}|${filters.sido}|${filters.sigungu}`}
         keyword={filters.keyword}
         sido={filters.sido}
@@ -202,8 +152,7 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
             <col className="w-24" />
             <col className="w-24" />
             <col className="w-[150px]" />
-            {showStaff && <col className="w-20" />}
-            <col className={requested ? "w-20" : "w-[108px]"} />
+            <col className="w-20" />
           </colgroup>
           <thead>
             <tr>
@@ -216,7 +165,6 @@ export default function EstimateRequestManager({ isAdmin }: Props) {
               <AdminTh>매장·주방</AdminTh>
               <AdminTh>오픈 예정</AdminTh>
               <AdminTh>요청일</AdminTh>
-              {showStaff && <AdminTh>담당자</AdminTh>}
               <AdminTh>관리</AdminTh>
             </tr>
           </thead>

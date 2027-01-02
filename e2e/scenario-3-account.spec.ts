@@ -107,11 +107,12 @@ test("새 직원이 받은 비밀번호로 들어와 내 비밀번호로 바꾸�
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page.getByText(`${staff.userId} · 담당자`)).toBeVisible();
 
-  // 담당자에게는 관리자 메뉴(전체 견적·직원 계정)가 없다
+  // 담당자에게는 직원 계정 메뉴가 없다
   await openAdminGroup(page, "회원");
   await expect(page.getByRole("link", { name: "직원 계정" })).toHaveCount(0);
   await openAdminGroup(page, "견적");
-  await expect(page.getByRole("link", { name: "전체 견적" })).toHaveCount(0);
+  await expect(page.locator('nav a[href^="/admin/estimate"]')).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "견적", exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "비밀번호 변경" }).click();
   await field(page, "현재 비밀번호").fill(staff.firstPassword);

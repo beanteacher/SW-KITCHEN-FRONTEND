@@ -38,10 +38,6 @@ import SiteSection from "./SiteSection";
 // 주문 완료·취소된 견적은 같은 화면을 읽기만 한다
 const READ_ONLY: EstimateDto.Status[] = ["ORDERED", "CANCELED"];
 
-// 담당자 배정 상태는 견적 요청 화면의 [담당자 배정] 탭에서, 견적 완료부터는 견적서 화면에서 온다
-export const listHrefOf = (status: EstimateDto.Status) =>
-  status === "ASSIGNED" ? "/admin/estimate/request?tab=assigned" : "/admin/estimate";
-
 interface Props {
   detail: EstimateDto.AdminDetail;
   renderProductPicker: RenderProductPicker;
@@ -56,7 +52,6 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
     defaultValues: toWriteFormValues(detail.request, detail.estimate),
   });
   const name = estimateName(detail.request.storeName, detail.customerName);
-  const listHref = listHrefOf(detail.status);
   const comment = useWatch({ control: form.control, name: "staffComment" });
   const queryClient = useQueryClient();
   const complete = useCompleteEstimate(detail.id);
@@ -195,7 +190,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
           className="mt-7"
           left={
             <>
-              <Link href={listHref} className={adminButtonClass({ variant: "outline" })}>
+              <Link href="/admin/estimate" className={adminButtonClass({ variant: "outline" })}>
                 ← 목록
               </Link>
               {!readOnly && (
@@ -216,7 +211,7 @@ export default function EstimateWriteForm({ detail, renderProductPicker }: Props
       </div>
       {!readOnly && (
         <CancelEstimateDialog
-          onCanceled={() => leaveGuard.navigate("/admin/estimate?tab=canceled")}
+          onCanceled={() => leaveGuard.navigate("/admin/estimate?status=CANCELED")}
           open={cancelOpen}
           onClose={() => setCancelOpen(false)}
           estimateId={detail.id}
