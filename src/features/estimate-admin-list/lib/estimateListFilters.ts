@@ -1,5 +1,6 @@
 import type { EstimateDto } from "@/entities/estimate";
 import { normalizeRegion } from "@/shared/config";
+import { parseDateRange } from "@/shared/lib";
 import { PAGE_SIZE } from "./requestListFilters";
 
 export const ESTIMATE_STATUSES: EstimateDto.Status[] = [
@@ -17,7 +18,6 @@ const ORDERS: EstimateDto.AdminOrderBy[] = [
   "QUOTED_ASC",
 ];
 const DEFAULT_ORDER: EstimateDto.AdminOrderBy = "CREATED_DESC";
-const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 export interface EstimateListFilters {
   keyword: string;
@@ -40,17 +40,12 @@ export function parseEstimateListFilters(
   const staffId = Number(searchParams.get("staff"));
   const order = searchParams.get("order");
   const page = Number(searchParams.get("page"));
-  const date = (key: string) => {
-    const value = searchParams.get(key) ?? "";
-    return DATE.test(value) ? value : "";
-  };
   return {
     keyword: searchParams.get("keyword")?.trim().slice(0, 20) ?? "",
     ...normalizeRegion(searchParams.get("sido") ?? "", searchParams.get("sigungu") ?? ""),
     status,
     staffId: isAdmin && Number.isInteger(staffId) && staffId > 0 ? staffId : null,
-    from: date("from"),
-    to: date("to"),
+    ...parseDateRange(searchParams),
     orderBy: ORDERS.find((item) => item === order) ?? DEFAULT_ORDER,
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
