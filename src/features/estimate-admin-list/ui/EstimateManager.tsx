@@ -96,17 +96,15 @@ function ExtraRows({
           상태
         </th>
         <td className={TD}>
-          {[null, ...ESTIMATE_STATUSES]
-            .filter((item) => isAdmin || item !== "REQUESTED")
-            .map((item) => (
-              <AdminRadio
-                key={item ?? ""}
-                name="status"
-                label={item ? STATUS_LABEL[item] : "전체"}
-                checked={status === item}
-                onChange={() => onStatus(item)}
-              />
-            ))}
+          {[null, ...ESTIMATE_STATUSES].map((item) => (
+            <AdminRadio
+              key={item ?? ""}
+              name="status"
+              label={item ? STATUS_LABEL[item] : "전체"}
+              checked={status === item}
+              onChange={() => onStatus(item)}
+            />
+          ))}
         </td>
       </tr>
       {isAdmin && <StaffRow value={value} onChange={onChange} />}
@@ -194,7 +192,6 @@ export default function EstimateManager({ isAdmin }: { isAdmin: boolean }) {
 
   const renderManage = (row: EstimateDto.AdminSummary) => {
     const href = `/admin/estimate/${row.id}`;
-    if (row.status === "REQUESTED") return <span className="text-admin-muted">배정 전</span>;
     if (!STAFF_CHANGEABLE.includes(row.status)) {
       return (
         <Link href={href} className={adminButtonClass({ variant: "outline", size: "xs" })}>
@@ -241,11 +238,8 @@ export default function EstimateManager({ isAdmin }: { isAdmin: boolean }) {
           {row.customerName}
         </AdminTd>
         <AdminTd className="text-left wrap-anywhere">
-          {/* 아무도 맡지 않은 견적은 열 곳이 없어 글자만 */}
           {!row.storeName ? (
             <span className="text-admin-muted">가게 이름 없음</span>
-          ) : row.status === "REQUESTED" ? (
-            row.storeName
           ) : (
             <Link href={`/admin/estimate/${row.id}`} className="text-[#1a56c4] underline">
               {row.storeName}

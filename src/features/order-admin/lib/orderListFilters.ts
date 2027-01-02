@@ -1,4 +1,5 @@
 import type { OrderDto } from "@/entities/order";
+import { parseDateRange } from "@/shared/lib";
 
 // 주문 관리 탭. [환불 대기]는 주문 상태가 아니라 이체할 환불 목록이다
 export type OrderTab =
@@ -42,21 +43,14 @@ export interface OrderListFilters {
 
 export const PAGE_SIZE = 20;
 
-const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-
 // 주소를 손으로 고쳐 이상한 값이 들어오면 그 조건은 없는 것으로 본다
 export function parseOrderListFilters(searchParams: URLSearchParams): OrderListFilters {
   const tab = ORDER_TABS.find((item) => item === searchParams.get("tab")) ?? DEFAULT_TAB;
   const page = Number(searchParams.get("page"));
-  const date = (key: string) => {
-    const value = searchParams.get(key) ?? "";
-    return DATE.test(value) ? value : "";
-  };
   return {
     tab,
     keyword: searchParams.get("keyword")?.trim().slice(0, 20) ?? "",
-    from: date("from"),
-    to: date("to"),
+    ...parseDateRange(searchParams),
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
 }

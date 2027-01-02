@@ -10,6 +10,20 @@ import {
 const parse = (query: string) => parseOrderListFilters(new URLSearchParams(query));
 
 describe("주문 관리 주소 조건", () => {
+  it.each([
+    ["from=2026-02-31", undefined, undefined],
+    ["to=2026-02-29", undefined, undefined],
+    ["from=2026-02-31&to=2028-02-29", undefined, "2028-02-29"],
+    ["from=2026-12-02&to=2026-12-01", undefined, undefined],
+    ["from=2028-02-29&to=2028-02-29", "2028-02-29", "2028-02-29"],
+    ["from=2028-02-29", "2028-02-29", undefined],
+    ["to=2026-12-01", undefined, "2026-12-01"],
+  ] as const)("주소 %s에서 유효한 기간만 서버에 보낸다", (query, from, to) => {
+    const params = toOrderSearchParams({ ...parse(query), tab: "paid" });
+    expect(params.from).toBe(from);
+    expect(params.to).toBe(to);
+  });
+
   it("처음 열면 결제 완료 탭 1페이지이고 주소에 아무것도 남기지 않는다", () => {
     const filters = parse("");
     expect(filters).toEqual({ tab: "paid", keyword: "", from: "", to: "", page: 1 });

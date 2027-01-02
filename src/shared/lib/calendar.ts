@@ -32,3 +32,17 @@ export function monthCells(year: number, month: number) {
   );
   return { blanks, dates };
 }
+
+function validIsoDate(value: string | null) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+  // 2월 31일처럼 다음 달로 넘어간 날짜는 UTC로 다시 쓴 값이 달라진다.
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : "";
+}
+
+export function parseDateRange(searchParams: URLSearchParams) {
+  const from = validIsoDate(searchParams.get("from"));
+  const to = validIsoDate(searchParams.get("to"));
+  if (from && to && from > to) return { from: "", to: "" };
+  return { from, to };
+}

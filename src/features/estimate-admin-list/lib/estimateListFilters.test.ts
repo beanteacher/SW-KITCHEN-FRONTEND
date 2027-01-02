@@ -8,6 +8,20 @@ import {
 const parse = (query: string) => parseEstimateListFilters(new URLSearchParams(query), true);
 
 describe("견적 주소 조건", () => {
+  it.each([
+    ["from=2026-02-31", undefined, undefined],
+    ["to=2026-02-29", undefined, undefined],
+    ["from=2026-02-31&to=2028-02-29", undefined, "2028-02-29"],
+    ["from=2026-12-02&to=2026-12-01", undefined, undefined],
+    ["from=2028-02-29&to=2028-02-29", "2028-02-29", "2028-02-29"],
+    ["from=2028-02-29", "2028-02-29", undefined],
+    ["to=2026-12-01", undefined, "2026-12-01"],
+  ] as const)("주소 %s에서 유효한 기간만 서버에 보낸다", (query, from, to) => {
+    const params = toEstimateSearchParams(parse(query));
+    expect(params.from).toBe(from);
+    expect(params.to).toBe(to);
+  });
+
   it("아무것도 없으면 상태 모두·최근 요청순·1페이지이고, 주소에 아무것도 남기지 않는다", () => {
     const filters = parse("");
     expect(filters).toEqual({
@@ -37,6 +51,13 @@ describe("견적 주소 조건", () => {
       page: 2,
     });
     expect(new URLSearchParams(toEstimateListQuery(filters))).toEqual(new URLSearchParams(query));
+  });
+
+  it("관리자도 견적 요청 상태를 무시하고 담당자 조건은 유지한다", () => {
+    const filters = parse("status=REQUESTED&staff=4");
+    expect(filters.status).toBeNull();
+    expect(toEstimateListQuery(filters)).toBe("staff=4");
+    expect(toEstimateSearchParams(filters)).not.toHaveProperty("status");
   });
 
   it("이상한 상태·담당자·날짜는 없는 것으로 본다", () => {
